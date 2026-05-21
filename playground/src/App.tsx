@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Editor } from '@caeher/react-tiptap-editor'
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor'
 import { Sun, Moon } from 'lucide-react'
 
 function App() {
@@ -65,14 +65,16 @@ function App() {
           <div className="space-y-6">
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
               <h3 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                Markdown Output
+                <span className="w-2 h-2 bg-cyan-500 rounded-full"></span>
+                Content Preview
               </h3>
-              <div className="relative">
-                <pre className="text-xs font-mono p-4 bg-slate-50 dark:bg-slate-950 rounded-xl overflow-auto max-h-[400px] text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-900">
-                  {content}
-                </pre>
-              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                Rendered view of saved markdown — code blocks, tables, and formatting match the editor.
+              </p>
+              <ContentEditorPreview
+                content={content}
+                config={{ theme: isDark ? 'dark' : 'light' }}
+              />
             </div>
 
             <div className="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-cyan-500/20">

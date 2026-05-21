@@ -1,4 +1,5 @@
 export { Editor, type EditorProps } from './Editor';
+export { ContentEditorPreview, type ContentEditorPreviewProps } from './ContentEditorPreview';
 export { type EditorConfig, type EditorFeatures, type EditorImageConfig, type ImageMode, type ImageUploadResult, DEFAULT_EDITOR_CONFIG, useEditorConfig } from './EditorConfig';
 export { EditorImagePopover } from './EditorImagePopover';
 export { EditorImageUpload } from './EditorImageUpload';

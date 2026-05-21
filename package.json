@@ -34,6 +34,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "peerDependencies": {
     "@tiptap/core": "^3.0.0",
     "@tiptap/extension-dropcursor": "^3.0.0",

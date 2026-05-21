@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { DEFAULT_CODE_BLOCK_SHIKI_THEME } from './EditorConfig';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronDown, Search, Palette, Code2 } from 'lucide-react';
 
@@ -230,7 +231,7 @@ export function EditorCodeBlockBar({ editor }: EditorCodeBlockBarProps) {
 
   const attrs = editor.getAttributes('codeBlock');
   const currentLanguage = (attrs.language as string) || '';
-  const currentTheme = (attrs.theme as string) || 'material-theme-darker';
+  const currentTheme = (attrs.theme as string) || DEFAULT_CODE_BLOCK_SHIKI_THEME;
 
   const handleLanguageChange = (lang: string) => {
     editor

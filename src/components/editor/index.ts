@@ -1,6 +1,19 @@
 export { Editor, type EditorProps } from './Editor';
 export { ContentEditorPreview, type ContentEditorPreviewProps } from './ContentEditorPreview';
-export { type EditorConfig, type EditorFeatures, type EditorImageConfig, type ImageMode, type ImageUploadResult, DEFAULT_EDITOR_CONFIG, useEditorConfig } from './EditorConfig';
+export {
+  type EditorConfig,
+  type EditorFeatures,
+  type EditorImageConfig,
+  type ImageMode,
+  type ImageUploadResult,
+  type EditorTheme,
+  DEFAULT_EDITOR_CONFIG,
+  DEFAULT_CODE_BLOCK_SHIKI_THEME,
+  CODE_BLOCK_SHIKI_THEME_LIGHT,
+  CODE_BLOCK_SHIKI_THEME_DARK,
+  codeBlockShikiThemeForEditorTheme,
+  useEditorConfig,
+} from './EditorConfig';
 export { EditorImagePopover } from './EditorImagePopover';
 export { EditorImageUpload } from './EditorImageUpload';
 export { EditorToolbar } from './EditorToolbar';

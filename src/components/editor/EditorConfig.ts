@@ -75,6 +75,24 @@ export interface EditorConfig {
   customSlashItems?: SlashItem[];
 }
 
+/** Shiki theme used for code blocks when the editor UI theme is `light`. */
+export const CODE_BLOCK_SHIKI_THEME_LIGHT = 'github-light';
+
+/** Shiki theme used for code blocks when the editor UI theme is `dark` or `system`. */
+export const CODE_BLOCK_SHIKI_THEME_DARK = 'material-theme-darker';
+
+/**
+ * Default Shiki theme for new code blocks (editor chrome).
+ * `ContentEditorPreview` uses {@link codeBlockShikiThemeForEditorTheme} instead.
+ */
+export const DEFAULT_CODE_BLOCK_SHIKI_THEME = CODE_BLOCK_SHIKI_THEME_DARK;
+
+/** Maps UI `config.theme` to the Shiki `defaultTheme` for read-only preview. */
+export function codeBlockShikiThemeForEditorTheme(theme: EditorTheme | undefined): string {
+  if (theme === 'light') return CODE_BLOCK_SHIKI_THEME_LIGHT;
+  return CODE_BLOCK_SHIKI_THEME_DARK;
+}
+
 export const DEFAULT_EDITOR_CONFIG: EditorConfig = {
   features: {
     textFormatting: true,

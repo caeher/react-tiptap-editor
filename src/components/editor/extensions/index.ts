@@ -11,16 +11,20 @@ import { Markdown } from 'tiptap-markdown';
 import type { Extension } from '@tiptap/core';
 import { createSlashCommandExtension } from './slashCommandExtension';
 import type { EditorConfig } from '../EditorConfig';
+import { DEFAULT_CODE_BLOCK_SHIKI_THEME } from '../EditorConfig';
 
 export type CreateEditorExtensionsOptions = {
   placeholder?: string;
   /** Omit slash menu by passing false or via config */
   slashCommand?: boolean;
   config?: EditorConfig;
+  /** Shiki default theme for code blocks. Editor omits this to use {@link DEFAULT_CODE_BLOCK_SHIKI_THEME}. */
+  codeBlockDefaultTheme?: string;
 };
 
 export function createEditorExtensions(options: CreateEditorExtensionsOptions = {}) {
-  const { placeholder = 'Write something…', config } = options;
+  const { placeholder = 'Write something…', config, codeBlockDefaultTheme } = options;
+  const shikiDefaultTheme = codeBlockDefaultTheme ?? DEFAULT_CODE_BLOCK_SHIKI_THEME;
   const features = config?.features;
 
   const extensions: Extension[] = [];
@@ -64,7 +68,7 @@ export function createEditorExtensions(options: CreateEditorExtensionsOptions = 
         };
       },
     }).configure({
-      defaultTheme: 'material-theme-darker',
+      defaultTheme: shikiDefaultTheme,
     }) as Extension);
   }
 

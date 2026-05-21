@@ -3,7 +3,12 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo } from 'react';
 import { createEditorExtensions } from './extensions';
 import './editor.css';
-import { EditorConfigContext, DEFAULT_EDITOR_CONFIG, type EditorConfig } from './EditorConfig';
+import {
+  EditorConfigContext,
+  DEFAULT_EDITOR_CONFIG,
+  codeBlockShikiThemeForEditorTheme,
+  type EditorConfig,
+} from './EditorConfig';
 
 function getMarkdown(editor: TiptapEditor): string {
   const storage = editor.storage as { markdown?: { getMarkdown?: () => string } };
@@ -39,7 +44,12 @@ export function ContentEditorPreview({
 }: ContentEditorPreviewProps) {
   const config = useMemo(() => mergeConfig(DEFAULT_EDITOR_CONFIG, userConfig), [userConfig]);
   const extensions = useMemo(
-    () => createEditorExtensions({ config, slashCommand: false }),
+    () =>
+      createEditorExtensions({
+        config,
+        slashCommand: false,
+        codeBlockDefaultTheme: codeBlockShikiThemeForEditorTheme(config.theme),
+      }),
     [config]
   );
 

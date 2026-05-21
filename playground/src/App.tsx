@@ -3,7 +3,9 @@ import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor'
 import { Sun, Moon } from 'lucide-react'
 
 function App() {
-  const [content, setContent] = useState('# Welcome to the Playground\n\nThis is a demonstration of the `@caeher/react-tiptap-editor` library with **Dark Mode** support.\n\n### Features:\n- 🎨 Custom CSS Variables\n- 🌙 Native Dark Mode\n- 📝 Markdown Support\n- 🖼️ Image Uploads & URLs\n- 🛠️ Extensive Toolbar\n\nTry toggling the theme using the button in the top right corner!')
+  const [content, setContent] = useState(
+    '# Welcome to the Playground\n\nThis is a demonstration of the `@caeher/react-tiptap-editor` library with **Dark Mode** support.\n\n### Features:\n- 🎨 Custom CSS Variables\n- 🌙 Native Dark Mode\n- 📝 Markdown Support\n- 🖼️ Image Uploads & URLs\n- 🛠️ Extensive Toolbar\n\n```typescript\nconst preview = \'syntax highlighted\';\n```\n\nTry toggling the theme using the button in the top right corner!'
+  )
   const [isDark, setIsDark] = useState(false)
 
   useEffect(() => {

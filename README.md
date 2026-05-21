@@ -6,7 +6,8 @@ A feature-rich, Tailwind CSS-styled React rich text editor built on top of Tipta
 - Fully customizable and configurable
 - Built-in Tailwind CSS styling (supports v4.x)
 - Markdown output out of the box
-- Built-in toolbar, bubble menu, slash commands, and code block formatting
+- Built-in toolbar, bubble menu, slash commands, and Shiki-powered code blocks
+- Read-only `ContentEditorPreview` for rendering saved markdown with the same stack as the editor
 
 ## Installation
 
@@ -17,17 +18,26 @@ npm install @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/start
 ```
 
 > [!NOTE]
-> This library has **zero runtime dependencies** other than its peer dependencies, which significantly reduces the risk of version conflicts in complex projects like Next.js.
+> The package ships **no bundled runtime dependencies**; everything runs through declared peer dependencies, which helps avoid version conflicts in apps like Next.js.
 
 ### Peer Dependencies
 
 Ensure you have the following installed in your project:
+
 - `react` (v18 or v19)
 - `react-dom` (v18 or v19)
 - `@tiptap/core`
 - `@tiptap/react`
 - `@tiptap/starter-kit`
 - `@tiptap/pm`
+
+**Code blocks (syntax highlighting)** use [Shiki](https://shiki.style/) via `tiptap-extension-code-block-shiki`. If you leave `config.features.codeBlock` enabled (the default), install these as well:
+
+```bash
+npm install shiki tiptap-extension-code-block-shiki tiptap-markdown
+```
+
+The published `package.json` may mark `shiki` and `tiptap-extension-code-block-shiki` as optional peers, but they are **required whenever code blocks are enabled**.
 
 If you encounter `ERESOLVE` warnings during installation, you can use the `--legacy-peer-deps` flag.
 
@@ -66,6 +76,32 @@ export default {
 }
 ```
 
+## Syntax highlighting (Shiki)
+
+Fenced markdown with a language id becomes a code block with Shiki highlighting, for example:
+
+````markdown
+```js
+const x = 1;
+```
+````
+
+Set `config.features.codeBlock` to `false` to disable code blocks in both the editor and `ContentEditorPreview`.
+
+In the full **Editor**, each block can also get its own Shiki theme from the code-block toolbar. That per-block `theme` is stored in the serialized markdown when present.
+
+In **`ContentEditorPreview`**, there is no toolbar: the Shiki `defaultTheme` follows `config.theme`:
+
+| `config.theme` | Shiki default theme |
+|----------------|---------------------|
+| `light` | `github-light` |
+| `dark` | `material-theme-darker` |
+| `system` or omitted | `material-theme-darker` |
+
+The preview does not read `prefers-color-scheme` for `system`. For a preview that tracks OS dark mode, resolve light vs dark in your app and pass `config={{ theme: 'light' | 'dark' }}` explicitly.
+
+Per-block theme from the editor still wins when it is stored on the node.
+
 ## Basic Usage
 
 Here is a quick example of how to use the `Editor` component in your React application:
@@ -93,6 +129,27 @@ function App() {
 export default App;
 ```
 
+## Content preview (read-only)
+
+Use `ContentEditorPreview` to render the same markdown the editor produces, without toolbar, bubble menu, or slash commands. Shiki highlighting applies when code blocks are enabled and peers are installed.
+
+```tsx
+import { useState } from 'react';
+import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
+import '@caeher/react-tiptap-editor/dist/index.css';
+
+function App() {
+  const [content, setContent] = useState('# Title\n\n```ts\nconst ok = true;\n```');
+
+  return (
+    <div className="grid max-w-5xl gap-6 md:grid-cols-2">
+      <Editor content={content} onChange={setContent} config={{ theme: 'dark' }} />
+      <ContentEditorPreview content={content} config={{ theme: 'dark' }} />
+    </div>
+  );
+}
+```
+
 ## Props Reference
 
 ### `<Editor />`
@@ -105,6 +162,14 @@ export default App;
 | `editable` | `boolean` | `true` | Whether the editor is read-only or not. |
 | `className` | `string` | `''` | Additional CSS classes for the editor container. |
 | `config` | `Partial<EditorConfig>` | `{}` | Advanced configuration for features and images. |
+
+### `<ContentEditorPreview />`
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `content` | `string` | `''` | Markdown source to render. |
+| `className` | `string` | `''` | Additional CSS classes for the outer container. |
+| `config` | `Partial<EditorConfig>` | `{}` | Same shape as for `Editor` (features, image, `theme`). Slash commands are always off in preview. |
 
 ## Contributing
 

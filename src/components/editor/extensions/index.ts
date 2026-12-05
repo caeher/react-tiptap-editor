@@ -31,6 +31,7 @@ export function createEditorExtensions(options: CreateEditorExtensionsOptions = 
 
   // StarterKit is always included but we configure sub-extensions based on features
   extensions.push(StarterKit.configure({
+    underline: false, // supplied explicitly below
     codeBlock: false, // replaced by Shiki
     heading: features?.headings !== false ? {
       levels: [1, 2, 3, 4],

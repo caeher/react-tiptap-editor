@@ -24,18 +24,17 @@ const tarball = join(workspace, packed[0].filename);
 const results = [];
 for (const major of [18, 19]) {
   const consumer = join(workspace, `react-${major}`); mkdirSync(consumer);
-  const dependencies = Object.fromEntries(Object.entries(manifest.peerDependencies).filter(([name]) => name !== 'streamdown' && !name.startsWith('@streamdown/')));
+  const dependencies = {};
   Object.assign(dependencies, {
     [manifest.name]: `file:${tarball.replaceAll('\\', '/')}`,
     react: `${major}`, 'react-dom': `${major}`, '@types/react': `${major}`, '@types/react-dom': `${major}`,
     typescript: manifest.devDependencies.typescript, jsdom: manifest.devDependencies.jsdom,
   });
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }, null, 2));
-  console.log(`Installing isolated React ${major} consumer (without Streamdown)...`);
-  run('npm', ['install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund'], consumer);
+  console.log(`Installing isolated React ${major} consumer with the editor as its only editor dependency...`);
+  run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
   writeFileSync(join(consumer, 'traditional.mjs'), readFileSync(join(root, 'scripts', 'package-traditional.mjs'), 'utf8'));
   const traditional = JSON.parse(run(process.execPath, ['traditional.mjs'], consumer).split('\n').at(-1));
-  run('npm', ['install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund', `streamdown@${manifest.peerDependencies.streamdown}`], consumer);
   const fixture = readFileSync(join(root, 'scripts', 'package-consumer.mjs'), 'utf8');
   writeFileSync(join(consumer, 'streaming.mjs'), fixture);
   const streaming = JSON.parse(run(process.execPath, ['streaming.mjs'], consumer).split('\n').at(-1));

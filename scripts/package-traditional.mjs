@@ -7,7 +7,9 @@ import { renderToString } from 'react-dom/server';
 import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
 
 const require = createRequire(import.meta.url);
-assert.throws(() => require.resolve('streamdown'));
+for (const name of ['streamdown', '@streamdown/code', '@streamdown/math', '@streamdown/mermaid', '@streamdown/cjk', 'shiki', 'tiptap-extension-code-block-shiki', 'tiptap-markdown']) {
+  assert.ok(import.meta.resolve(name), `${name} must be installed transitively`);
+}
 assert.equal(typeof Editor, 'function');
 let commonJS = true; let commonJSError;
 try { assert.equal(typeof require('@caeher/react-tiptap-editor').Editor, 'function'); }
@@ -31,4 +33,4 @@ assert.match(document.body.textContent, /Editable traditional consumer/);
 assert.match(document.body.textContent, /Preview traditional consumer/);
 await act(async () => root.unmount());
 dom.window.close();
-console.log(JSON.stringify({ react: React.version, streamdownAbsent: true, traditionalSSR: true, traditionalMount: true, commonJS, ...(commonJSError ? { commonJSError } : {}) }));
+console.log(JSON.stringify({ react: React.version, runtimeDependenciesInstalled: true, traditionalSSR: true, traditionalMount: true, commonJS, ...(commonJSError ? { commonJSError } : {}) }));

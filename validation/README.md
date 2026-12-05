@@ -15,12 +15,12 @@ to regenerate the JSON measurements on another machine.
 | `pnpm build` | Pass, including declarations for public CSS exports |
 | `pnpm build:playground` | Pass; large-chunk warning from optional plugin/language bundles |
 | `pnpm test:package` | ESM imports/mount, styles/types, streaming SSR/hydration pass on React 18.3.1 and 19.3.1 |
-| Traditional consumer without Streamdown | Both Editor and ContentEditorPreview mount; ESM and SSR pass |
+| Single-package installation | Runtime dependencies install transitively; Editor, ContentEditorPreview, and streaming are checked on React 18 and 19 |
 | Additional traditional CommonJS probe | Known dependency failure; see follow-up below |
 
 The tarball smoke installs real isolated consumers in the OS temporary directory,
-asserts that `streamdown` cannot resolve before testing the traditional entry,
-then installs it to test streaming. It uses only public package imports, including
+installs the editor without separately listing any of its runtime dependencies,
+then checks traditional and streaming entries. It uses only public package imports, including
 both CSS export paths. SSR uses `renderToPipeableStream` and hydrates into jsdom
 with zero recoverable errors. Detailed results: [package-smoke.json](package-smoke.json).
 

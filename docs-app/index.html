@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <script>
+      try {
+        const root = document.documentElement
+        const saved = localStorage.getItem("caeher-docs-theme")
+        const preference = ["light", "dark", "system"].includes(saved) ? saved : "system"
+        const dark =
+          preference === "dark" || (preference === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+        root.dataset.theme = preference
+        root.classList.toggle("dark", dark)
+        root.classList.toggle("light", !dark)
+      } catch {
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.dataset.theme = "system"
+        document.documentElement.classList.toggle("dark", dark)
+        document.documentElement.classList.toggle("light", !dark)
+      }
+    </script>
+    <title>React Tiptap Editor | Markdown editor for React</title>
+    <meta
+      name="description"
+      content="Feature-rich Tailwind-styled Tiptap editor with markdown I/O, preview, and optional streaming preview for LLM output."
+    />
+    <meta property="og:site_name" content="React Tiptap Editor" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="React Tiptap Editor | Markdown editor for React" />
+    <meta
+      property="og:description"
+      content="Feature-rich Tailwind-styled Tiptap editor with markdown I/O, preview, and optional streaming preview for LLM output."
+    />
+    <meta property="og:url" content="https://caeher.github.io/react-tiptap-editor/" />
+    <meta property="og:image" content="https://caeher.github.io/react-tiptap-editor/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="React Tiptap Editor | Markdown editor for React" />
+    <meta
+      name="twitter:description"
+      content="Feature-rich Tailwind-styled Tiptap editor with markdown I/O, preview, and optional streaming preview for LLM output."
+    />
+    <meta name="twitter:image" content="https://caeher.github.io/react-tiptap-editor/og-image.png" />
+    <link rel="canonical" href="https://caeher.github.io/react-tiptap-editor/" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

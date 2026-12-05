@@ -3,7 +3,7 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "skipLibCheck": true,
 
     /* Bundler mode */
@@ -14,7 +14,13 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "noFallthroughCasesInSwitch": true,
-    "ignoreDeprecations": "6.0"
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@caeher/react-tiptap-editor": ["./src/index.ts"],
+      "@caeher/react-tiptap-editor/streaming": ["./src/streaming/index.ts"],
+      "@caeher/react-tiptap-editor/style": ["./src/components/editor/editor.css"],
+      "@caeher/react-tiptap-editor/streaming/style": ["./src/streaming/streaming.css"]
+    }
   },
-  "include": ["src", "tsup.config.ts"]
+  "include": ["src", "tsup.config.ts", "docs-app", "vite.config.docs.ts"]
 }

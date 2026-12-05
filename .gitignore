@@ -11,6 +11,8 @@ node_modules
 .verdaccio
 dist
 dist-ssr
+docs-dist
+docs-app/dist
 *.local
 
 # Editor directories and files

@@ -31,11 +31,18 @@
   "files": [
     "dist"
   ],
+  "homepage": "https://caeher.github.io/react-tiptap-editor/",
+  "bugs": {
+    "url": "https://github.com/caeher/react-tiptap-editor/issues"
+  },
   "scripts": {
     "test": "vitest run && node --experimental-strip-types --test tests/streaming-session.test.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "dev": "vite playground",
     "playground": "vite playground",
+    "dev:docs": "vite --config vite.config.docs.ts",
+    "build:docs": "vite build --config vite.config.docs.ts",
+    "preview:docs": "vite preview --config vite.config.docs.ts",
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
@@ -112,6 +119,7 @@
     }
   },
   "devDependencies": {
+    "@caeher/ui": "^0.3.1",
     "@eslint/js": "^10.0.1",
     "@streamdown/cjk": "^1.0.5",
     "@streamdown/code": "^2.0.1",
@@ -137,6 +145,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "clsx": "^2.1.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
@@ -146,13 +155,16 @@
     "lucide-react": "^1.14.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
+    "react-router": "^7.6.3",
     "shiki": "^4.0.2",
     "standard-version": "^9.5.0",
     "streamdown": "^2.8.1",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.2.4",
     "tiptap-extension-code-block-shiki": "^1.1.0",
     "tiptap-markdown": "^0.9.0",
     "tsup": "^9.0.0",
+    "tw-animate-css": "^1.4.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.74.0",
     "verdaccio": "^6.2.4",

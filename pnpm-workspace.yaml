@@ -1,6 +1,7 @@
 packages:
   - "."
   - "playground"
+  - "docs-app"
 
 allowBuilds:
   "@parcel/watcher": true

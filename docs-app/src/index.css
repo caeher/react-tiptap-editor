@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@caeher/ui/styles.css";
+@import "@caeher/ui/theme.css";
+@source "./";
+@source "../../node_modules/@caeher/ui/dist";
+
+@import "@caeher/react-tiptap-editor/style";
+@source "../../src/**";
+@source "../../node_modules/streamdown/dist/*.js";
+
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html.light {
+  color-scheme: light;
+  --background: #faf9f5;
+  --foreground: #1b1b19;
+  --card: #ffffff;
+  --card-foreground: #1b1b19;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b19;
+  --primary: #1b1b19;
+  --primary-foreground: #faf9f5;
+  --secondary: #efeee8;
+  --secondary-foreground: #262622;
+  --muted: #f0efe9;
+  --muted-foreground: #5c5c54;
+  --accent: #e8e7e0;
+  --accent-foreground: #1b1b19;
+  --border: #dddbd1;
+  --input: #cfcdc2;
+  --ring: #0891b2;
+  --sidebar: #faf9f5;
+  --sidebar-foreground: #1b1b19;
+  --sidebar-primary: #1b1b19;
+  --sidebar-primary-foreground: #faf9f5;
+  --sidebar-accent: #ecebe4;
+  --sidebar-accent-foreground: #1b1b19;
+  --sidebar-border: #dddbd1;
+  --sidebar-ring: #0891b2;
+  --border-card: #dddbd1;
+  --text-soft: #5c5c54;
+  --text-dim: #6e6e63;
+  --tag: #ecebe4;
+  --tag-foreground: #1b1b19;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Streamdown, type ControlsConfig, type MermaidOptions, type PluginConfig } from 'streamdown';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Block, Streamdown, type BlockProps, type ControlsConfig, type MermaidOptions, type PluginConfig } from 'streamdown';
 import type { StreamingSessionState, StreamingStatus, StreamingTheme } from './types';
 
 /**
@@ -15,6 +15,10 @@ export type StreamingPreviewPlugins = PluginConfig;
 
 interface StreamingContentPreviewBaseProps {
   className?: string;
+  /** Minimum visual refresh interval in milliseconds. Default: 32. */
+  updateInterval?: number;
+  /** Follow updates while the reader remains at the bottom of this scroll container. */
+  autoScroll?: boolean;
   /** Same values as `EditorConfig.theme`. Default: `'system'`. */
   theme?: StreamingTheme;
   plugins?: StreamingPreviewPlugins;
@@ -61,6 +65,23 @@ const ROOT_CLASS =
 const CONTENT_CLASS =
   'te-streaming-content prose max-w-none px-4 py-3 text-[15px] leading-relaxed text-inherit';
 
+class PreviewBoundary extends Component<{ children: ReactNode; source: string }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <pre>{this.props.source}</pre> : this.props.children; }
+}
+
+function safeUrl(url: string, key: string) {
+  try {
+    const parsed = new URL(url);
+    return (key === 'src' ? ['https:'] : ['https:', 'http:', 'mailto:']).includes(parsed.protocol) ? url : '';
+  } catch { return ''; }
+}
+
+function SafeBlock(props: BlockProps) {
+  return <PreviewBoundary source={props.content}><Block {...props} /></PreviewBoundary>;
+}
+
 /**
  * Read-only progressive Markdown renderer powered by Streamdown.
  *
@@ -83,6 +104,21 @@ export function StreamingContentPreview(props: StreamingContentPreviewProps) {
   const markdown = props.session ? props.session.markdown : (props.content ?? '');
   const status: StreamingStatus = props.session ? props.session.status : (props.status ?? 'idle');
   const isStreaming = status === 'streaming';
+  const root = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const [displayed, setDisplayed] = useState(markdown);
+  const latest = useRef(markdown);
+  useEffect(() => { latest.current = markdown; }, [markdown]);
+  const interval = props.updateInterval ?? 32;
+  useEffect(() => {
+    if (!isStreaming) return;
+    const timer = setInterval(() => setDisplayed(latest.current), Math.max(16, Number.isFinite(interval) ? interval : 32));
+    return () => clearInterval(timer);
+  }, [isStreaming, interval]);
+  const visible = isStreaming ? displayed : markdown;
+  useEffect(() => {
+    if (props.autoScroll && following.current && root.current) root.current.scrollTop = root.current.scrollHeight;
+  }, [visible, props.autoScroll]);
 
   const mermaidOptions = useMemo<MermaidOptions>(
     () => ({ ...mermaid, config: { ...mermaid?.config, securityLevel: 'strict' } }),
@@ -93,13 +129,22 @@ export function StreamingContentPreview(props: StreamingContentPreviewProps) {
 
   return (
     <div
+      ref={root}
+      tabIndex={props.autoScroll ? 0 : undefined}
+      onScroll={() => {
+        const el = root.current;
+        if (el) following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
+      }}
       className={`${ROOT_CLASS} ${themeClass} ${className}`}
       data-status={status}
       data-session-id={props.session?.sessionId ?? undefined}
       aria-busy={isStreaming}
       aria-label={props['aria-label']}
     >
+      {isStreaming && <span className="te-streaming-indicator" aria-hidden="true">Generating…</span>}
+      <PreviewBoundary source={visible}>
       <Streamdown
+        BlockComponent={SafeBlock}
         className={CONTENT_CLASS}
         mode="streaming"
         isAnimating={isStreaming}
@@ -107,12 +152,14 @@ export function StreamingContentPreview(props: StreamingContentPreviewProps) {
         caret={caret ? 'block' : undefined}
         parseIncompleteMarkdown
         skipHtml
+        urlTransform={safeUrl}
         plugins={plugins}
         controls={controls}
         mermaid={mermaidOptions}
       >
-        {markdown}
+        {isStreaming ? displayed : markdown}
       </Streamdown>
+      </PreviewBoundary>
     </div>
   );
 }

@@ -108,3 +108,13 @@
     animation: none !important;
   }
 }
+
+.te-streaming { overflow: auto; background: var(--te-bg-surface); color: var(--te-text); border: 1px solid var(--te-border); border-radius: 1rem; }
+.te-streaming-content { padding: .75rem 1rem; font-family: inherit; line-height: 1.65; }
+.te-streaming-indicator { display: block; padding: .5rem 1rem; color: var(--te-text-muted); font-size: .875rem; }
+@media (prefers-color-scheme: dark) {
+  .te-streaming:not(.light):not(.dark) { --te-bg-surface: #0f172a; --te-text: #f1f5f9; --te-text-muted: #94a3b8; --te-border: #334155; --te-bg-hover: rgba(255,255,255,.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .te-streaming *, .te-streaming *::before, .te-streaming *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

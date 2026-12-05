@@ -157,6 +157,16 @@ function App() {
 }
 ```
 
+## Headless mode
+
+Components never import CSS on their own: the default look is opt-in through `@caeher/react-tiptap-editor/style`. To drop the built-in Tailwind classes as well, pass `unstyled: true`:
+
+```tsx
+<Editor config={{ unstyled: true }} className="my-editor" />
+```
+
+In headless mode only stable hooks remain for your own styles: semantic classes (`te-editor`, `te-preview`, `tiptap-root`, `tiptap-editor-shell`, `te-toolbar-button`, `te-bubble-button`) and state attributes (`data-theme`, `data-unstyled`, `data-active`, `aria-pressed`).
+
 ## Props Reference
 
 ### `<Editor />`

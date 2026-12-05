@@ -1,0 +1,247 @@
+# Streaming integration and release validation
+
+The transport receives text, the session retains exact Markdown, and the preview
+renders partial text. Acceptance is a separate operation that changes TipTap.
+Incomplete Markdown repairs belong only to the preview. Neither the renderer nor
+the session calls a model or needs an API key.
+
+## Installation
+
+Keep the editor's existing peer dependencies and add the optional renderer:
+
+```sh
+pnpm add @caeher/react-tiptap-editor streamdown
+```
+
+```tsx
+import { Editor } from '@caeher/react-tiptap-editor';
+import { StreamingContentPreview, useStreamingSession } from '@caeher/react-tiptap-editor/streaming';
+import '@caeher/react-tiptap-editor/style';
+import '@caeher/react-tiptap-editor/streaming/style';
+import 'streamdown/styles.css';
+```
+
+The traditional entry and its CSS work without Streamdown or any `@streamdown/*`
+package. The streaming entry is ESM and carries a `use client` boundary. On Node
+22, CommonJS consumers need a version that supports `require(esm)` (22.12+), or
+must use dynamic `import()`. Prefer ESM for the streaming entry.
+
+When using Tailwind 4, scan the renderer's utility classes alongside this package:
+
+```css
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../node_modules/streamdown/dist/*.js";
+```
+
+Adjust the source path relative to your stylesheet. The custom dark variant is
+needed when your theme switch toggles a `.dark` class rather than the OS theme.
+
+| Optional plugin | Install | Export / extra CSS |
+| --- | --- | --- |
+| Highlighted code | `@streamdown/code` and its Shiki peer | `code` |
+| Mathematics | `@streamdown/math`, `katex` | `math`; `katex/dist/katex.min.css` |
+| Mermaid | `@streamdown/mermaid` | `mermaid` |
+| CJK emphasis | `@streamdown/cjk` | `cjk` |
+
+Pass explicitly imported plugins as `plugins={{ code, math, mermaid, cjk }}`.
+Applications own plugin installation. The playground intentionally installs all
+four; an application may select only those it uses. Plugins are trusted code.
+
+## Accumulated Markdown
+
+```tsx
+export function Message({ markdown, receiving }: { markdown: string; receiving: boolean }) {
+  return <StreamingContentPreview content={markdown}
+    status={receiving ? 'streaming' : 'completed'}
+    autoScroll className="max-h-80 overflow-y-auto" />;
+}
+```
+
+Use exactly one source: `content` plus `status`, or a `session` snapshot.
+`updateInterval` defaults to 32 ms (minimum 16). Parent state may still render for
+each delta; displayed content is coalesced. Terminal snapshots flush immediately.
+`animated` and `caret` affect presentation, never reception or saved source.
+`theme` accepts `light`, `dark`, or `system`. Bounded `autoScroll` follows only
+while the reader remains near the bottom; scrolling up suspends following.
+
+## Push deltas and callbacks
+
+```tsx
+function GeneratedMessage() {
+  const { state, start, cancel, reset } = useStreamingSession({
+    onComplete: result => console.log('Complete:', result.sessionId),
+    onCancel: result => console.log('Cancelled:', result.cancelReason),
+    onError: result => console.error(result.error),
+  });
+  const generate = () => {
+    const handle = start();
+    // Real transports pass handle.signal to fetch / their SDK.
+    handle.append('# Hello\n\n');
+    handle.append('**Markdown**');
+    handle.complete(); // use handle.fail(error) on transport failure
+  };
+  return <>
+    <button onClick={generate}>Generate</button>
+    <button onClick={() => cancel()}>Cancel</button>
+    <button onClick={reset}>Reset</button>
+    <StreamingContentPreview session={state} />
+  </>;
+}
+```
+
+`createStreamingSession` supplies the same controller outside React. `start`
+supersedes an active session; its old handle becomes inert. Each handle has
+`sessionId`, `signal`, `isActive`, `append`, `complete`, `fail`, and `cancel`.
+Callbacks fire once per terminal transition, never on owner disposal. Unmounting
+the hook disposes the active session silently. Cancellation and errors retain the
+canonical partial source in state; `reset` clears it. Stop producer timers on the
+handle's abort signal; completion aborts that signal too.
+
+`controller.consume(asyncIterable, { signal })` adapts an asynchronous text source,
+closes it on cancellation, and resolves a terminal result instead of rejecting.
+Explicit session IDs must be unique. `getState` / `subscribe` support
+`useSyncExternalStore`; retain one controller across a generation.
+
+## Optional AI SDK adapter
+
+AI SDK integrations are consumer code; this package does not install an AI SDK
+or supply server credentials. Given an SDK result exposing `textStream`, adapt
+only text deltas, rather than stringifying protocol events:
+
+```ts
+import { createStreamingSession } from '@caeher/react-tiptap-editor/streaming';
+
+async function displayAIResult(
+  result: { textStream: AsyncIterable<string> },
+  signal: AbortSignal,
+  session: ReturnType<typeof createStreamingSession>,
+) {
+  return session.consume(result.textStream, { signal });
+}
+```
+
+Pass the same external abort signal to the SDK request and this adapter. Abort
+that controller from the UI so the SDK transport and rendering session both stop.
+For an SDK hook exposing accumulated assistant text instead, use the accumulated
+Markdown example. Do not feed the same message through both APIs.
+
+## Generate, review, then edit
+
+`useStreamingHandoff({ session, onAccept, autoAccept?, inspect? })` returns
+`pending`, `source`, `incompatibilities`, `accept(confirmLoss?)`, and `discard`.
+Set controlled Editor content in `onAccept`. `accept` fires once per session
+within the mounted hook. Manual acceptance can recover completed, cancelled, or
+failed partial output; automatic acceptance only uses completed output without
+diagnostics. Cancellation alone never modifies the document.
+
+`StreamingEditorFlow` combines this hook, preview, a `review` render function and
+the consumer's persistent editor children. See the executable
+[three-scenario playground](../playground/src/StreamingDemo.tsx).
+
+## Insert at a cursor or selection
+
+Use `createStreamingInsertion({ editor, session, autoAccept?, inspect? })` and
+capture immediately after starting the session, before the producer sends data:
+
+```tsx
+const insertion = createStreamingInsertion({ editor, session });
+const handle = session.start();
+insertion.capture(handle.sessionId);
+handle.append('Generated **text**');
+handle.complete();
+insertion.accept();
+// Owner cleanup: insertion.dispose(); session.dispose();
+```
+
+Get the live editor using `onEditorReady`. Keep the editor config and callback
+stable (for example `useMemo` and a React state setter); create/dispose the
+integration in an effect keyed by the editor and controller. See the playground
+for a complete React implementation.
+
+An empty selection inserts at its captured cursor; a nonempty selection replaces
+the mapped range. Concurrent edits outside that range are preserved. Conflicting
+edits stop automatic application: show `getState().conflict`, let the user select
+a new destination, then call `accept({ useCurrentSelection: true })` explicitly.
+This never silently reuses a damaged destination. `discard` abandons the target.
+Insertion accepts only a completed active session, and rejects read-only or
+destroyed editors. Cancelling, failing or disposing does not insert partials.
+
+Preview never changes history or calls `onChange`. Acceptance converts canonical
+Markdown once, dispatches one document-changing transaction, then closes its
+history group. One undo removes the complete insertion, redo restores it, and
+typing before/after remains in separate groups. Generation never takes focus;
+acceptance moves the selection after the result without focusing the editor.
+
+## Compatibility matrix
+
+The exported `STREAMING_COMPATIBILITY_MATRIX` is the detailed machine-readable
+contract. This summary assumes default editor features; disabled features need
+additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)`.
+
+| Construct | Preview | TipTap / acceptance |
+| --- | --- | --- |
+| Paragraphs, H1–H4 | Core | Supported |
+| H5–H6 | Core | Heading level is lost; review required |
+| Bold, italic, strike, inline code | Core | Supported; incomplete syntax repaired only in preview |
+| Lists including tasks | Core | Supported |
+| Tables | Core | Supported with table feature |
+| Links / images | Core | Supported; preview allows absolute HTTP(S)/mailto links, HTTPS images |
+| Blockquote / rule | Core | Supported |
+| Fenced code | Core, optional highlighting plugin | Supported with codeBlock feature |
+| Mermaid | Mermaid plugin | Source retained as code; review required |
+| Block / inline mathematics | Math plugin | No math node; literal Markdown conversion can lose semantics; review required |
+| CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
+| Footnotes | Core | No footnote node; review required |
+| Raw HTML | Skipped | Not interpreted as HTML; review required |
+| Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
+
+The inspector is deliberately conservative and may flag code examples. Every
+diagnostic currently blocks conversion until explicitly confirmed. Handoff uses
+`accept(true)`; insertion uses `accept({ confirmLoss: true })`. Keep the canonical
+source separately when approving lossy conversion or resetting a session. Preview
+fallbacks retain readable source if a rendering block fails. Relative/unsafe URLs
+are disabled in preview; Mermaid security is forced to strict.
+
+## Reproduce validation
+
+```sh
+pnpm install
+pnpm test
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
+pnpm build:playground
+pnpm test:package
+pnpm dev
+```
+
+The default playground includes all three scenarios and a light/dark switch.
+`/?streaming` shows just the streaming examples. Try Start/restart, Cancel, Reset,
+Simulate error, delay changes, incomplete Markdown and optional plugins. In the
+insertion scenario, edit outside and inside the captured selection before accepting.
+
+`pnpm test` writes `validation/streaming-performance.json` for a document larger
+than 50 KiB with 64-byte chunks. It records the machine, React commits, visual
+mutation batches, document transactions and wall-clock duration. It compares
+batched preview plus final insertion with replacing the accumulated document on
+every delta. Timings include jsdom/React test overhead and use a simulated 2 ms
+arrival / 32 ms preview clock; these are reproducible regression measurements,
+not browser latency claims. Parent commits are distinct from visual updates.
+
+`pnpm test:package` packs the built artifact without publishing, installs isolated
+React 18/19 consumers in the OS temporary directory, tests the traditional entry
+before installing Streamdown, then checks streaming SSR/hydration, public types
+and CSS exports. It writes `validation/package-smoke.json` and retains temporary
+consumer fixtures for inspection. It needs registry access on the first run.
+SSR uses React's streaming API to resolve renderer Suspense; `renderToString`
+alone is not the streaming preview SSR contract. This matrix covers Node and
+jsdom with core rendering, not every plugin/framework combination.
+
+The smoke also records a separate CommonJS probe. The existing `tiptap-markdown`
+UMD entry fails under Node's `require(esm)` loader in the tested environment;
+traditional ESM consumers pass. This packaging limitation is recorded for follow-up
+in validation notes and is not counted as a passing CommonJS compatibility check.
+
+See [validation notes](../validation/README.md) for actual results and known limits.

@@ -2,6 +2,11 @@
 
 A feature-rich, Tailwind CSS-styled React rich text editor built on top of Tiptap.
 
+Streaming: see the [complete integration guide](docs/streaming.md) for installation,
+public API, optional AI SDK adapter, compatibility matrix and validation commands.
+Run `pnpm dev` for three deterministic scenarios with cancellation, retry, speed
+and simulated errors. Release evidence is in [validation](validation/README.md).
+
 ## Features
 - Fully customizable and configurable
 - Built-in Tailwind CSS styling (supports v4.x)
@@ -57,7 +62,7 @@ Add the following to your global `index.css` (or `app.css`):
 
 ```css
 @import "tailwindcss";
-@import "@caeher/react-tiptap-editor/dist/index.css";
+@import "@caeher/react-tiptap-editor/style";
 
 /* Your custom styles */
 ```
@@ -433,7 +438,7 @@ math plugin. Use React streaming SSR (`renderToReadableStream` or
 The burst test measures visual DOM mutations, rather than parent React renders:
 controlled parents still render when their own state changes, while Streamdown
 receives coalesced content. It asserts fewer than 100 visual mutations.
-# Insert streaming output at a selection
+## Insert streaming output at a selection
 
 The optional streaming entry exports `createStreamingInsertion`. Obtain the live
 TipTap instance through `<Editor onEditorReady={setEditor} />`, create the

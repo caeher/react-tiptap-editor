@@ -1,3 +1,19 @@
+# Unreleased
+
+- Add deterministic streaming playground scenarios: independent preview, generation
+  handoff to an editor, and cursor/selection insertion; include retry, cancel,
+  reset, live speed changes, simulated errors and optional plugin fixtures.
+- Document streaming installation, public API, transport adapters, compatibility,
+  source preservation, conflicts and isolated insertion undo/redo.
+- Add chunk-boundary/lifecycle regressions, a 50 KiB performance comparison and
+  isolated tarball smoke tests for React 18/19, SSR/hydration, public styles/types
+  and traditional consumers without Streamdown.
+- Fix handoff render-time ref reads, remove duplicate StarterKit underline
+  registration, and provide declarations for public CSS imports under TypeScript 6.
+- Keep structured insertion boundaries closed so a trailing generated code block
+  cannot absorb the untouched heading or paragraph after the destination.
+- Release preparation only: no package version change or automatic publication.
+
 # [1.2.0](https://github.com/caeher/react-tiptap-editor/compare/v1.1.0...v1.2.0) (2026-05-10)
 
 

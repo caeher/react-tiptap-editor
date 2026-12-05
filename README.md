@@ -171,6 +171,161 @@ function App() {
 | `className` | `string` | `''` | Additional CSS classes for the outer container. |
 | `config` | `Partial<EditorConfig>` | `{}` | Same shape as for `Editor` (features, image, `theme`). Slash commands are always off in preview. |
 
+## Streaming preview (experimental)
+
+`@caeher/react-tiptap-editor/streaming` is an **optional, isolated entry** that renders Markdown while it is being generated (for example by an LLM), powered by [Streamdown](https://streamdown.ai/). The main entry never imports it: if you only use `Editor` / `ContentEditorPreview`, you do not need to install anything new.
+
+> [!NOTE]
+> This release defines the streaming contract and packaging. Render batching and theming polish, the preview → editor hand-off, and insertion into an existing document are tracked in issues #2, #3 and #4.
+
+### Installation
+
+```bash
+npm install streamdown
+# Optional plugins, only for the features you enable:
+npm install @streamdown/code      # syntax highlighting (Shiki)
+npm install @streamdown/math      # KaTeX (also import 'katex/dist/katex.min.css')
+npm install @streamdown/mermaid   # diagrams
+npm install @streamdown/cjk       # CJK-friendly emphasis
+```
+
+```ts
+import 'streamdown/styles.css';                       // Streamdown animations
+import '@caeher/react-tiptap-editor/streaming/style'; // maps Streamdown tokens to the --te-* variables
+```
+
+Streamdown renders Tailwind CSS utilities, so let Tailwind v4 scan it too (path relative to your CSS file):
+
+```css
+@source "../node_modules/streamdown/dist/*.js";
+```
+
+### Concepts
+
+| Concept | Meaning |
+|---|---|
+| **Transport** | Yours: fetch, SSE, WebSocket, AI SDK… The renderer never performs network calls and needs no AI SDK. |
+| **Session** | One generation, with an id and a status: `idle` → `streaming` → `completed` \| `cancelled` \| `error`. |
+| **Canonical Markdown** | The exact concatenation of the received deltas. Incomplete syntax (`**bold`, open fences, partial links) is repaired **only while rendering** and is never written back. |
+| **Animation** | Visual only (`animated`, `caret`). It never changes the received data or the status. |
+
+### Accumulated Markdown (controlled)
+
+Use this when your source already gives you all the text received so far (e.g. a chat message that grows):
+
+```tsx
+import { StreamingContentPreview } from '@caeher/react-tiptap-editor/streaming';
+
+<StreamingContentPreview content={message.text} status={isLoading ? 'streaming' : 'completed'} />
+```
+
+### Deltas from an `AsyncIterable<string>`
+
+```tsx
+import { StreamingContentPreview, useStreamingSession } from '@caeher/react-tiptap-editor/streaming';
+import { code } from '@streamdown/code';
+
+function Generate({ prompt }: { prompt: string }) {
+  const { state, consume, cancel } = useStreamingSession({
+    onComplete: (result) => console.log('done', result.markdown),
+    onError: (result) => console.warn('failed, partial text kept:', result.markdown),
+  });
+
+  return (
+    <>
+      <button onClick={() => consume(myTextStream(prompt))}>Generate</button>
+      <button onClick={() => cancel()} disabled={state.status !== 'streaming'}>Stop</button>
+      <StreamingContentPreview session={state} plugins={{ code }} />
+    </>
+  );
+}
+```
+
+`consume()` never rejects: it resolves with the final `StreamingSessionResult`. Cancelling while it waits for the next chunk closes the iterator (`iterator.return()`) and discards any late chunk. With the AI SDK, pass its text stream: `consume(result.textStream)`.
+
+### Push deltas and cancellation
+
+For callback-style sources, start a session and keep its **handle**. A handle is bound to one session: once that session ends or a newer one starts, every call on it returns `false`, so a stale producer can never write into a new session.
+
+```ts
+const { start } = useStreamingSession();
+
+const session = start(); // a session that is still streaming is cancelled ('superseded')
+const res = await fetch('/api/generate', { signal: session.signal }); // you own the transport
+const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+for (;;) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  if (!session.append(value)) break; // false once cancelled, superseded or unmounted
+}
+session.complete();
+```
+
+`session.signal` aborts as soon as the session stops being active (complete, error, cancel, superseded, reset, unmount); pass it to `fetch` or your SDK so the request stops too.
+
+| Method | Semantics |
+|---|---|
+| `start({ sessionId?, initialMarkdown? })` | New `push` session; returns a handle. Retrying means calling it again (new id). |
+| `consume(iterable, { signal?, sessionId?, initialMarkdown? })` | New `iterable` session that reads the deltas. Aborting `signal` cancels it with reason `'aborted'`. |
+| `handle.append(delta)` | Appends text. Empty deltas are accepted and do not notify. |
+| `handle.complete()` / `handle.fail(error)` / `handle.cancel(reason?)` | Terminal transitions. Each callback fires **once**. Partial Markdown is kept on cancel and error. |
+| `cancel(reason?)` | Cancels the active session. |
+| `reset()` | Cancels (reason `'reset'`) and returns to `idle` with empty Markdown. |
+| `dispose()` | Called on unmount: aborts silently, **without callbacks**. The controller stays reusable (React Strict Mode safe). |
+
+A session is fed by exactly one source: `push` (`start`) or `iterable` (`consume`). The preview also takes exactly one source: `content` (+ `status`) **or** `session`; passing both is a type error. `createStreamingSession()` provides the same controller without React.
+
+Cancelling or failing keeps the partial text visible. Nothing is written into an `Editor` automatically: handing the result to the editor is an explicit action of your app (e.g. render `<Editor content={state.markdown} />` once the session is `completed`, or after the user accepts a cancelled/failed result).
+
+### `<StreamingContentPreview />`
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `content` | `string` | — | Accumulated Markdown. Mutually exclusive with `session`. |
+| `status` | `StreamingStatus` | `'idle'` | Reception status of `content`. |
+| `session` | `StreamingSessionState` | — | State from `useStreamingSession()`. Mutually exclusive with `content`. |
+| `plugins` | `{ code?, math?, mermaid?, cjk? }` | `undefined` | Streamdown plugins you import yourself; only these are loaded. |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | Same values as `EditorConfig.theme`. |
+| `animated` | `boolean` | `true` | Animate newly received text (visual only). |
+| `caret` | `boolean` | `false` | Show a caret while streaming. |
+| `controls` | Streamdown `ControlsConfig` | Streamdown default | Copy/download controls for code, tables, diagrams and images. |
+| `mermaid` | Streamdown `MermaidOptions` | `undefined` | `securityLevel` is always forced to `'strict'`. |
+| `className` | `string` | `''` | Extra classes for the outer container. |
+
+The container exposes `aria-busy` while streaming, plus `data-status` and `data-session-id`.
+
+### Security defaults
+
+- Raw HTML is **not rendered** (`skipHtml`), mirroring the editor's `html: false`; it stays in the source.
+- Incomplete links and images render as inert placeholders until their URL is complete.
+- Mermaid always runs with `securityLevel: 'strict'`.
+
+### Preview ↔ TipTap compatibility
+
+Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represent is never dropped silently: it stays in the canonical Markdown and is reported as a `TiptapIncompatibility` (`kind`, `handling`, source `range`, `message`). Conversions that may lose information require an explicit decision.
+
+| Construct | Preview | Peer | In `Editor` |
+|---|---|---|---|
+| Paragraphs, headings H1–H4, bold/italic/strike/inline code, links, lists, task lists, blockquote, rule, tables, images | core | — | supported (when enabled in `features`) |
+| Headings H5–H6 | core | — | text kept, level lost |
+| Fenced code | `code` plugin | `@streamdown/code` | supported (Shiki code block) |
+| Math blocks `$$…$$` | `math` plugin | `@streamdown/math` | kept as text |
+| Inline math `$…$` | `math` plugin | `@streamdown/math` | requires confirmation (`_`/`*` may become marks) |
+| Mermaid | `mermaid` plugin | `@streamdown/mermaid` | kept as a `mermaid` code block |
+| CJK-adjacent emphasis | `cjk` plugin | `@streamdown/cjk` | markers may stay literal |
+| Footnotes, raw HTML | core / not rendered | — | kept as text |
+
+### Supported versions and verified limitations
+
+| Area | Status |
+|---|---|
+| Streamdown | `^2.8.0` (verified with 2.8.1), Apache-2.0. Plugins: `@streamdown/code` 2.x and `@streamdown/math` / `mermaid` / `cjk` 1.x, all Apache-2.0. |
+| React | 18 and 19 (verified with 18.3 and 19.3). |
+| Module format | **ESM only.** Streamdown and its plugins only publish ESM, so there is no CommonJS build of this entry. CommonJS code can load it through a bundler or Node's `require(esm)` (Node ≥ 22.12). |
+| SSR / RSC | The entry is marked `"use client"`. Server rendering works; on React 18 Streamdown logs harmless `useLayoutEffect` warnings (not on React 19). |
+| TypeScript | Declarations verified with `bundler`, `node16`, `nodenext` and `node10` resolution. The plugin typings need `lib: ["esnext"]` (Shiki) or `skipLibCheck: true`. |
+| Visual repair | Repairs come from Streamdown (`remend`). Example: in `**bold [link](https://exa` the incomplete link becomes a placeholder, but the `**` stays literal until more text arrives. |
+
 ## Contributing
 
 We welcome contributions to `@caeher/react-tiptap-editor`! Follow these steps to set up the project locally:

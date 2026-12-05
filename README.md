@@ -384,9 +384,7 @@ git config commit.template .gitmessage
 
 ### CI (GitHub Actions)
 
-1. In npm: **Access Tokens** → **Granular Access Token** with **Read and write** on the `@caeher` package or org, suitable for CI (Automation).
-2. In the repo: secret `NPM_TOKEN` with that token.
-3. Trigger [.github/workflows/publish.yml](.github/workflows/publish.yml) manually (`workflow_dispatch`) or by **publishing a GitHub Release** for the release tag (not by pushing a tag alone).
+[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) builds and deploys the documentation site to GitHub Pages on every push to `main` (and via `workflow_dispatch`). npm publication is not automated in CI at the moment.
 
 ### Each release
 
@@ -395,7 +393,7 @@ git config commit.template .gitmessage
    - `pnpm run release:patch` | `release:minor` | `release:major`
    - or `pnpm run release` (bump from commits since the last tag).
 3. Push with tags: `git push --follow-tags origin main` (adjust branch if needed).
-4. Either run `pnpm run publish:npm -- --otp=<2fa-code>` locally (`prepack` runs build, tests, and typecheck), or publish a **GitHub Release** from the new tag so CI runs the publish workflow.
+4. Publish to npm locally: `pnpm run publish:npm -- --otp=<2fa-code>` (`prepack` runs build, tests, and typecheck). Optionally create a **GitHub Release** from the new tag for release notes; docs deploy from `main` separately.
 
 ## Contributing
 

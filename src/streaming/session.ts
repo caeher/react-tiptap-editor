@@ -123,8 +123,9 @@ export function createStreamingSession(options: StreamingSessionOptions = {}): S
     active = null;
     const error = details.error ?? null;
     const cancelReason = details.cancelReason ?? null;
-    setState({ ...state, status, error, cancelReason });
+    // Capture the result before notifying: a listener may start a new session synchronously.
     record.result = { sessionId: record.id, status, markdown: state.markdown, error, cancelReason };
+    setState({ ...state, status, error, cancelReason });
     record.abort.abort(error ?? cancelReason ?? status);
 
     if (!notify) return true;

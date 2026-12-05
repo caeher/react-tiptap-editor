@@ -32,7 +32,7 @@ and destroyed editors, isolated undo/redo, and structured insertion boundaries.
 
 ## Performance
 
-Recorded environment: Windows 10.0.26200 x64, Intel Core i7-10510U, Node 24.18.1,
+Recorded environment: Windows 10.0.26300 x64, Intel Core i7-10510U, Node 24.18.1,
 React 19.2.6, real Streamdown in jsdom. Source: 58,573 bytes of prose with Markdown,
 sent in 916 chunks of 64 bytes (last chunk shorter).
 
@@ -41,7 +41,7 @@ sent in 916 chunks of 64 bytes (last chunk shorter).
 | Document-changing transactions | 0 during preview, 1 accepted insertion | 916 |
 | Preview React commits | 973, including controlled parent commits | Not measured |
 | Visual DOM mutation batches | 60 | Not measured |
-| Wall-clock duration | 2,630 ms preview | 36,076 ms accumulated replacement |
+| Wall-clock duration | 5,141 ms preview | 85,558 ms accumulated replacement |
 | Preview timers after unmount | 0 | Not applicable |
 
 This uses a fake 2 ms arrival / 32 ms preview clock and real wall-clock duration.

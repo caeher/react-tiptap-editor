@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import { TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
-import { DOMParser } from '@tiptap/pm/model';
+import { DOMParser, Slice } from '@tiptap/pm/model';
 import type { StreamingSessionController, TiptapIncompatibility } from './types';
 import { inspectStreamingMarkdown } from './useStreamingHandoff';
 
@@ -52,7 +52,11 @@ export function createStreamingInsertion({ editor, session, autoAccept = false, 
     // Parse canonical Markdown once; never persist renderer repairs.
     const element = document.createElement('div');
     element.innerHTML = storage.markdown.parser.parse(state.markdown);
-    const content = DOMParser.fromSchema(editor.schema).parseSlice(element);
+    const parsed = DOMParser.fromSchema(editor.schema).parse(element);
+    // Inline prose joins the surrounding paragraph. Structured blocks stay closed
+    // so a trailing code block/list cannot absorb the untouched document suffix.
+    const singleParagraph = parsed.childCount === 1 && parsed.firstChild?.type.name === 'paragraph';
+    const content = new Slice(singleParagraph ? parsed.firstChild!.content : parsed.content, 0, 0);
     const range = options.useCurrentSelection ? editor.state.selection : target;
     const tr = closeHistory(editor.state.tr).replaceRange(range.from, range.to, content);
     const end = tr.mapping.map(range.to, 1);

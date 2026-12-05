@@ -14,6 +14,7 @@ export {
 } from './StreamingContentPreview';
 export { createStreamingSession, createStreamingSessionId, IDLE_STREAMING_STATE } from './session';
 export { useStreamingSession, type UseStreamingSessionResult } from './useStreamingSession';
+export { useStreamingHandoff, inspectStreamingMarkdown, type StreamingHandoffOptions } from './useStreamingHandoff';
 export { STREAMING_COMPATIBILITY_MATRIX, type StreamingCompatibilityEntry } from './compatibility';
 export type {
   ConsumeOptions,

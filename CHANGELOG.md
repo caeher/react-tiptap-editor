@@ -1,3 +1,7 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
+
 # [1.8.0](https://github.com/caeher/react-tiptap-editor/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 - Raise minimum TipTap peer dependencies to `^3.32.0`.

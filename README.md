@@ -349,7 +349,7 @@ In a second terminal, from the library root:
 pnpm publish:local
 ```
 
-`prepublishOnly` runs `pnpm build`. If that version is already on the local registry, the publish script unpublishes it first so you can republish the same semver during development.
+`publish:local` runs `pnpm build` before publishing (`--ignore-scripts` skips `prepack`). If that version is already on the local registry, the script unpublishes it first so you can republish the same semver during development.
 
 Install in another project:
 
@@ -360,6 +360,40 @@ pnpm add @caeher/react-tiptap-editor@1.8.0 --registry http://127.0.0.1:4873
 Peer dependencies resolve through Verdaccio's npmjs proxy. Omit `--registry` to use the package published on [npm](https://www.npmjs.com/package/@caeher/react-tiptap-editor) (latest there is 1.6.2 at time of writing).
 
 The repo includes [`.npmrc`](.npmrc) with a host-only dummy auth token for `127.0.0.1:4873` (npm refuses to publish without one even when Verdaccio allows anonymous publish). It does not change the default registry used by `pnpm install` in this project.
+
+## Publication and versions
+
+The package is published on npm as **@caeher/react-tiptap-editor** (public scope). The `dist/` folder is not versioned in git: it is generated in `prepack` when you run `pnpm publish` or `pnpm pack`.
+
+Enable commit-message validation locally (optional but recommended):
+
+```bash
+git config core.hooksPath .githooks
+git config commit.template .gitmessage
+```
+
+### First-time setup (per machine and npm account)
+
+1. Create an [npmjs.com](https://www.npmjs.com/) account with **2FA** in *Authorization and publishing* mode (`npm profile get` should show `two-factor auth: auth-and-writes`).
+2. Sign in: `npm login` or `npm login --auth-type=web`.
+3. Confirm publish permission on the **@caeher** scope.
+4. Dry-run the tarball: `pnpm run pack:check`.
+5. Publish with a 2FA OTP when publishing locally: `pnpm run publish:npm -- --otp=123456`.
+
+### CI (GitHub Actions)
+
+1. In npm: **Access Tokens** → **Granular Access Token** with **Read and write** on the `@caeher` package or org, suitable for CI (Automation).
+2. In the repo: secret `NPM_TOKEN` with that token.
+3. Trigger [.github/workflows/publish.yml](.github/workflows/publish.yml) manually (`workflow_dispatch`) or by **publishing a GitHub Release** for the release tag (not by pushing a tag alone).
+
+### Each release
+
+1. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, etc.; see [.gitmessage](.gitmessage)).
+2. Bump version and update `CHANGELOG.md`:
+   - `pnpm run release:patch` | `release:minor` | `release:major`
+   - or `pnpm run release` (bump from commits since the last tag).
+3. Push with tags: `git push --follow-tags origin main` (adjust branch if needed).
+4. Either run `pnpm run publish:npm -- --otp=<2fa-code>` locally (`prepack` runs build, tests, and typecheck), or publish a **GitHub Release** from the new tag so CI runs the publish workflow.
 
 ## Contributing
 
@@ -376,16 +410,16 @@ We welcome contributions to `@caeher/react-tiptap-editor`! Follow these steps to
 
 3. **Install dependencies**
    ```bash
-   npm install
+   pnpm install
    ```
 
 4. **Make your changes**
    - The editor components are located in `src/components/editor`.
    - Make sure your code follows the existing style.
-   - Run `npm run lint` to check for formatting or linting errors.
+   - Run `pnpm lint` to check for formatting or linting errors.
 
 5. **Submit a Pull Request**
-   - Commit your changes with descriptive messages.
+   - Commit with [Conventional Commits](https://www.conventionalcommits.org/) (see [.gitmessage](.gitmessage)).
    - Push to your fork and submit a PR to the `main` branch of the original repository.
 
 Streaming preview updates are coalesced every `updateInterval` milliseconds (default 32,

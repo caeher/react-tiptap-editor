@@ -18,35 +18,15 @@ and simulated errors. Release evidence is in [validation](validation/README.md).
 
 ## Installation
 
-Install the package and its peer dependencies:
+Install the package in your React application:
 
 ```bash
-npm install @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/starter-kit @tiptap/pm
+npm install @caeher/react-tiptap-editor
 ```
 
-> [!NOTE]
-> The package ships **no bundled runtime dependencies**; everything runs through declared peer dependencies, which helps avoid version conflicts in apps like Next.js.
+Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application.
 
-### Peer Dependencies
-
-Ensure you have the following installed in your project:
-
-- `react` (v18 or v19)
-- `react-dom` (v18 or v19)
-- `@tiptap/core`
-- `@tiptap/react`
-- `@tiptap/starter-kit`
-- `@tiptap/pm`
-
-**Code blocks (syntax highlighting)** use [Shiki](https://shiki.style/) via `tiptap-extension-code-block-shiki`. If you leave `config.features.codeBlock` enabled (the default), install these as well:
-
-```bash
-npm install shiki tiptap-extension-code-block-shiki tiptap-markdown
-```
-
-The published `package.json` may mark `shiki` and `tiptap-extension-code-block-shiki` as optional peers, but they are **required whenever code blocks are enabled**.
-
-If you encounter `ERESOLVE` warnings during installation, you can use the `--legacy-peer-deps` flag.
+No additional packages are needed for editor or streaming functionality. Keep the stylesheet imports and Tailwind setup described below.
 
 ### Tailwind Typography
 
@@ -198,12 +178,8 @@ In headless mode only stable hooks remain for your own styles: semantic classes 
 ### Installation
 
 ```bash
-npm install streamdown
-# Optional plugins, only for the features you enable:
-npm install @streamdown/code      # syntax highlighting (Shiki)
-npm install @streamdown/math      # KaTeX (also import 'katex/dist/katex.min.css')
-npm install @streamdown/mermaid   # diagrams
-npm install @streamdown/cjk       # CJK-friendly emphasis
+npm install @caeher/react-tiptap-editor
+# Streamdown and all four plugins are included.
 ```
 
 ```ts

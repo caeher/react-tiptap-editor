@@ -7,10 +7,11 @@ the session calls a model or needs an API key.
 
 ## Installation
 
-Keep the editor's existing peer dependencies and add the optional renderer:
+Install the editor in your React application. Streamdown and all four plugins
+(code, math, Mermaid, and CJK) are included as runtime dependencies:
 
 ```sh
-pnpm add @caeher/react-tiptap-editor streamdown
+pnpm add @caeher/react-tiptap-editor
 ```
 
 ```tsx
@@ -21,8 +22,8 @@ import '@caeher/react-tiptap-editor/streaming/style';
 import 'streamdown/styles.css';
 ```
 
-The traditional entry and its CSS work without Streamdown or any `@streamdown/*`
-package. The streaming entry is ESM and carries a `use client` boundary. On Node
+The traditional entry does not import Streamdown or any `@streamdown/*`
+plugin, so streaming remains a separate entry. The streaming entry is ESM and carries a `use client` boundary. On Node
 22, CommonJS consumers need a version that supports `require(esm)` (22.12+), or
 must use dynamic `import()`. Prefer ESM for the streaming entry.
 

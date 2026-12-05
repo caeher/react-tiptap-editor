@@ -83,7 +83,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           .call(
             navigator.clipboard,
             toPackageManager(
-              "npm i @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/starter-kit @tiptap/pm",
+              "npm i @caeher/react-tiptap-editor",
               packageManager
             )
           )

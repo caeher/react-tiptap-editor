@@ -24,7 +24,7 @@ export const DOC_PAGES: RegistryEntry<DocCategory>[] = [
   {
     slug: "installation",
     title: "Installation",
-    description: "Install the package, peer dependencies, Tailwind v4, and optional Streamdown.",
+    description: "Install the package with all runtime dependencies and configure Tailwind v4.",
     category: "Getting started",
   },
   {

@@ -16,7 +16,7 @@ import {
   type StreamingCompatibilityEntry,
 } from "@caeher/react-tiptap-editor/streaming"
 
-const installSnippet = `npm i @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/starter-kit @tiptap/pm`
+const installSnippet = `npm i @caeher/react-tiptap-editor`
 
 const styleSnippet = `import "./editor.css"`
 
@@ -84,7 +84,7 @@ function Introduction() {
       </DocSection>
       <DocSection title="Features">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Peer dependencies are not bundled — your app controls TipTap and React versions. Import the published CSS
+          Tiptap, syntax highlighting, and streaming dependencies are installed automatically. Your app supplies React. Import the published CSS
           export so typography and editor chrome stay in sync with the package.
         </p>
       </DocSection>
@@ -119,9 +119,9 @@ function Installation() {
       <DocSection title="Peer dependencies">
         <ul className="grid max-w-2xl list-disc gap-2 pl-5 text-sm text-muted-foreground">
           <li>React 18 or 19</li>
-          <li>TipTap core, react, starter-kit, pm, and extension peers listed in the README</li>
+          <li>TipTap and its extensions are installed automatically</li>
           <li>
-            For code blocks: <code>shiki</code>, <code>tiptap-extension-code-block-shiki</code>,{" "}
+            Included for code blocks: <code>shiki</code>, <code>tiptap-extension-code-block-shiki</code>,{" "}
             <code>tiptap-markdown</code>
           </li>
           <li>
@@ -140,7 +140,7 @@ function Installation() {
       </DocSection>
       <DocSection title="Streaming (optional)">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Add <code>streamdown</code> and any <code>@streamdown/*</code> plugins you enable. Import{" "}
+          <code>streamdown</code> and all four <code>@streamdown/*</code> plugins are included. Import{" "}
           <code>@caeher/react-tiptap-editor/streaming/style</code> and <code>streamdown/styles.css</code>. See the
           streaming guides for details.
         </p>

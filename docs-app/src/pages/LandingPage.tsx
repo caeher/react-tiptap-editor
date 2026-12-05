@@ -60,7 +60,7 @@ function Hero() {
         <CopyPageButton />
       </div>
       <InstallCommand
-        command={`npm i @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/starter-kit @tiptap/pm`}
+        command={`npm i @caeher/react-tiptap-editor`}
       />
     </section>
   )

@@ -1,0 +1,194 @@
+/* TipTap editor chrome — aligned with Nuxt UI editor template table/task/code styles */
+
+:root {
+  --te-bg: transparent;
+  --te-bg-surface: #ffffff;
+  --te-bg-hover: rgba(0, 0, 0, 0.05);
+  --te-bg-selected: rgba(34, 211, 238, 0.1);
+  --te-border: #e2e8f0;
+  --te-border-muted: rgba(226, 232, 240, 0.5);
+  --te-text: #1e293b;
+  --te-text-muted: #64748b;
+  --te-accent: #06b6d4;
+  --te-ring: rgba(34, 211, 238, 0.6);
+  --te-bg-header: rgba(248, 250, 252, 0.8);
+  --te-ring-offset: #ffffff;
+}
+
+.dark, [data-theme='dark'] {
+  --te-bg-surface: #0f172a;
+  --te-bg-hover: rgba(255, 255, 255, 0.1);
+  --te-border: #334155;
+  --te-border-muted: rgba(51, 65, 85, 0.5);
+  --te-text: #f1f5f9;
+  --te-text-muted: #94a3b8;
+  --te-bg-header: rgba(15, 23, 42, 0.5);
+  --te-ring-offset: #0f172a;
+}
+
+.light, [data-theme='light'] {
+  --te-bg: transparent;
+  --te-bg-surface: #ffffff;
+  --te-bg-hover: rgba(0, 0, 0, 0.05);
+  --te-bg-selected: rgba(34, 211, 238, 0.1);
+  --te-border: #e2e8f0;
+  --te-border-muted: rgba(226, 232, 240, 0.5);
+  --te-text: #1e293b;
+  --te-text-muted: #64748b;
+  --te-accent: #06b6d4;
+  --te-ring: rgba(34, 211, 238, 0.6);
+  --te-bg-header: rgba(248, 250, 252, 0.8);
+  --te-ring-offset: #ffffff;
+}
+
+/* Map Tailwind Typography (prose) variables to our CSS variables */
+.tiptap-editor-shell.prose {
+  --tw-prose-body: var(--te-text);
+  --tw-prose-headings: var(--te-text);
+  --tw-prose-links: var(--te-accent);
+  --tw-prose-bold: var(--te-text);
+  --tw-prose-counters: var(--te-text-muted);
+  --tw-prose-bullets: var(--te-border);
+  --tw-prose-hr: var(--te-border);
+  --tw-prose-quotes: var(--te-text);
+  --tw-prose-quote-borders: var(--te-border);
+  --tw-prose-code: var(--te-text);
+  --tw-prose-pre-code: var(--te-text);
+  --tw-prose-pre-bg: var(--te-bg-hover);
+  --tw-prose-th-borders: var(--te-border);
+  --tw-prose-td-borders: var(--te-border);
+}
+
+.tiptap-editor-shell table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  border-radius: 0.375rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tiptap-editor-shell th {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-align: left;
+  background-color: var(--te-bg-header);
+  border-top: 1px solid var(--te-border-muted);
+  border-bottom: 1px solid var(--te-border-muted);
+  border-inline-end: 1px solid var(--te-border-muted);
+}
+
+.tiptap-editor-shell th:first-child {
+  border-inline-start: 1px solid var(--te-border-muted);
+}
+
+.tiptap-editor-shell td {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  text-align: left;
+  border-bottom: 1px solid var(--te-border-muted);
+  border-inline-end: 1px solid var(--te-border-muted);
+}
+
+.tiptap-editor-shell td:first-child {
+  border-inline-start: 1px solid var(--te-border-muted);
+}
+
+.tiptap-editor-shell td p,
+.tiptap-editor-shell th p {
+  margin: 0;
+  line-height: 1.25rem;
+}
+
+.tiptap-editor-shell tr:first-child th:first-child {
+  border-top-left-radius: 0.375rem;
+}
+
+.tiptap-editor-shell tr:first-child th:last-child {
+  border-top-right-radius: 0.375rem;
+}
+
+.tiptap-editor-shell tr:last-child td:first-child {
+  border-bottom-left-radius: 0.375rem;
+}
+
+.tiptap-editor-shell tr:last-child td:last-child {
+  border-bottom-right-radius: 0.375rem;
+}
+
+.tiptap-editor-shell .selectedCell {
+  background-color: var(--te-bg-selected);
+  box-shadow:
+    inset 0 0 0 2px var(--te-ring-selected),
+    inset 0 0 0 2px var(--te-ring-offset);
+}
+
+/* Task lists */
+.tiptap-editor-shell ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0.25rem;
+}
+
+.tiptap-editor-shell ul[data-type='taskList'] li {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 0;
+}
+
+.tiptap-editor-shell ul[data-type='taskList'] li label {
+  display: inline-flex;
+  padding-inline-end: 0.625rem;
+}
+
+.tiptap-editor-shell ul[data-type='taskList'] li label input[type='checkbox'] {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.125rem;
+  border: 1px solid var(--te-border);
+  background-position: center;
+  cursor: pointer;
+}
+
+.tiptap-editor-shell ul[data-type='taskList'] li[data-checked='true'] > div > p {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* Shiki code block styling */
+.tiptap-editor-shell pre {
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+/* Custom scrollbar for code-block dropdowns */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(100 116 139 / 0.3);
+  border-radius: 3px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(100 116 139 / 0.5);
+}
+
+/* ProseMirror specific styles */
+.ProseMirror {
+  outline: none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #adb5bd;
+  pointer-events: none;
+  height: 0;
+}

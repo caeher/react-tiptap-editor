@@ -18,16 +18,16 @@ import {
 
 const installSnippet = `npm i @caeher/react-tiptap-editor @tiptap/core @tiptap/react @tiptap/starter-kit @tiptap/pm`
 
-const styleSnippet = `import "@caeher/react-tiptap-editor/style"`
+const styleSnippet = `import "./editor.css"`
 
 const tailwindSnippet = `@import "tailwindcss";
-@import "@caeher/react-tiptap-editor/style";
+@import "./editor.css";
 @plugin "@tailwindcss/typography";
 @source "../node_modules/@caeher/react-tiptap-editor/dist/**";`
 
 const quickStartCode = `import { useState } from "react"
 import { Editor } from "@caeher/react-tiptap-editor"
-import "@caeher/react-tiptap-editor/style"
+import "./editor.css"
 
 export function NoteEditor() {
   const [content, setContent] = useState("# Hello\\nStart typing…")
@@ -134,7 +134,7 @@ function Installation() {
       </DocSection>
       <DocSection title="Tailwind CSS 4">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Import the package stylesheet and scan dist (or your linked source in monorepos):
+          Provide your application stylesheet. The demos share examples/styles/editor.css. Scan dist only when using the optional built-in Tailwind classes:
         </p>
         <CodeBlock lang="css">{tailwindSnippet}</CodeBlock>
       </DocSection>
@@ -153,6 +153,7 @@ function QuickStart() {
   return (
     <>
       <DocSection title="Import styles">
+        <p>Own the editor styles in your app. Set <code>config={JSON.stringify({ unstyled: true })}</code> to remove built-in utility classes and style semantic hooks such as te-editor, te-preview and te-toolbar-button using data-active and aria-pressed states.</p>
         <CodeBlock>{styleSnippet}</CodeBlock>
       </DocSection>
       <DocSection title="Controlled editor">
@@ -446,3 +447,4 @@ export const DOC_CONTENT: Record<string, React.ComponentType> = {
   "api-reference": ApiReference,
   changelog: ChangelogPage,
 }
+

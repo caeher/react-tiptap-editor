@@ -2,6 +2,8 @@
 
 A feature-rich, Tailwind CSS-styled React rich text editor built on top of Tiptap.
 
+**Documentation:** [caeher.github.io/react-tiptap-editor](https://caeher.github.io/react-tiptap-editor/) — usage guides with live examples (`pnpm dev:docs` to run locally).
+
 Streaming: see the [complete integration guide](docs/streaming.md) for installation,
 public API, optional AI SDK adapter, compatibility matrix and validation commands.
 Run `pnpm dev` for three deterministic scenarios with cancellation, retry, speed

@@ -20,7 +20,7 @@ const external = [
   'tiptap-extension-code-block-shiki',
   'tiptap-markdown',
   'lucide-react',
-  // Optional peers of the `/streaming` entry only.
+  // Runtime dependencies imported by the `/streaming` entry only.
   'streamdown',
   /^@streamdown\//,
 ];

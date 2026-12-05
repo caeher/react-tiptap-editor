@@ -1,7 +1,7 @@
 # Streaming release evidence
 
 Validation date: 2026-12-05. This prepares issue #5; nothing was published and the
-package version remains 1.6.2. Run the commands in [the guide](../docs/streaming.md)
+package version is 1.7.0. Run the commands in [the guide](../docs/streaming.md)
 to regenerate the JSON measurements on another machine.
 
 ## Checks
@@ -106,5 +106,4 @@ selection with one undo step. New examples run without credentials and reproduce
 cancellation, retry, errors and optional plugins. Preserve canonical source when
 approving a lossy conversion. Install the optional renderer and its styles only
 when using streaming; existing ESM editor consumers need no new peers. Prefer
-ESM; the CommonJS dependency limitation above remains open. No release tag,
-version bump, push or publication is part of this change.
+ESM; the CommonJS dependency limitation above remains open. Regenerate `package-smoke.json` with `pnpm test:package` after bumping the version so the tarball filename matches.

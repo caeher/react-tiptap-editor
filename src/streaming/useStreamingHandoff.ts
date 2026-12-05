@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StreamingSessionState, TiptapIncompatibility } from './types';
 
 /** Conservative review: ambiguous syntax requires explicit acceptance. */
-export function inspectStreamingMarkdown(markdown: string): TiptapIncompatibility[] {
+export function inspectStreamingMarkdown(markdown: string, disabledFeatures: readonly string[] = []): TiptapIncompatibility[] {
   const result: TiptapIncompatibility[] = [];
   const patterns: [TiptapIncompatibility['kind'], RegExp][] = [
     ['mermaid', /^\s*(`{3,}|~{3,})mermaid\b/gm],
@@ -13,6 +13,20 @@ export function inspectStreamingMarkdown(markdown: string): TiptapIncompatibilit
     ['cjk-emphasis', /[\u3000-\u9fff][*_]|[*_][\u3000-\u9fff]/g],
     ['disabled-feature', /^#{5,6}\s.+/gm],
   ];
+  const featurePatterns: Record<string, RegExp> = {
+    headings: /^#{1,6}\s.+/gm,
+    lists: /^\s*(?:[-+*]|\d+[.)])\s.+/gm,
+    codeBlock: /^\s*(?:`{3,}|~{3,}).*/gm,
+    table: /^\s*\|.*\|\s*$/gm,
+    image: /!\[[^\]]*\]\([^)]*\)/g,
+    link: /\[[^\]]*\]\([^)]*\)/g,
+    blockquote: /^\s*>.+/gm,
+    horizontalRule: /^\s*(?:---+|\*\*\*+|___+)\s*$/gm,
+    textFormatting: /\*[^*]+\*|_[^_]+_|~~[^~]+~~|`[^`]+`/g,
+  };
+  for (const feature of disabledFeatures) {
+    if (featurePatterns[feature]) patterns.push(['disabled-feature', featurePatterns[feature]]);
+  }
   for (const [kind, pattern] of patterns) {
     for (const match of markdown.matchAll(pattern)) result.push({
       kind, handling: 'requires-confirmation',
@@ -41,7 +55,7 @@ export function useStreamingHandoff({ session, onAccept, autoAccept = false, ins
   const terminal = session.status === 'completed' || session.status === 'cancelled' || session.status === 'error';
   const pending = terminal && session.sessionId !== null && !handled.current.has(session.sessionId);
   const accept = (confirmLoss = false) => {
-    if (!pending || !session.sessionId || (incompatibilities.length > 0 && !confirmLoss)) return false;
+    if (!terminal || !session.sessionId || handled.current.has(session.sessionId) || (incompatibilities.length > 0 && !confirmLoss)) return false;
     handled.current.add(session.sessionId);
     refresh(value => value + 1);
     onAccept(session.markdown, session.sessionId);

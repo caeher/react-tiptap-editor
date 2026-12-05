@@ -22,6 +22,8 @@ export type EditorProps = {
   className?: string;
   config?: Partial<EditorConfig>;
   toolbarExtra?: React.ReactNode;
+  /** Access the live editor for optional integrations. Receives null on cleanup. */
+  onEditorReady?: (editor: TiptapEditor | null) => void;
 };
 
 function mergeConfig(
@@ -44,6 +46,7 @@ export function Editor({
   className = '',
   config: userConfig,
   toolbarExtra,
+  onEditorReady,
 }: EditorProps) {
   const config = useMemo(() => mergeConfig(DEFAULT_EDITOR_CONFIG, userConfig), [userConfig]);
   const extensions = useMemo(() => createEditorExtensions({ placeholder, config }), [placeholder, config]);
@@ -90,6 +93,12 @@ export function Editor({
     },
     [extensions]
   );
+
+  useEffect(() => {
+    if (!editor) return;
+    onEditorReady?.(editor);
+    return () => onEditorReady?.(null);
+  }, [editor, onEditorReady]);
 
   useEffect(() => {
     if (!editor || editor.isDestroyed || content === undefined) return;

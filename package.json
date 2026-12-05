@@ -19,16 +19,24 @@
       "types": "./dist/streaming.d.ts",
       "default": "./dist/streaming.js"
     },
-    "./style": "./dist/index.css",
-    "./streaming/style": "./dist/streaming.css"
+    "./style": {
+      "types": "./dist/index.css.d.ts",
+      "default": "./dist/index.css"
+    },
+    "./streaming/style": {
+      "types": "./dist/streaming.css.d.ts",
+      "default": "./dist/streaming.css"
+    }
   },
   "files": [
     "dist"
   ],
   "scripts": {
+    "test": "vitest run && node --experimental-strip-types --test tests/streaming-session.test.mjs",
+    "test:package": "node scripts/package-smoke.mjs",
     "dev": "vite playground",
     "playground": "vite playground",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node -e \"const fs=require('fs');fs.copyFileSync('src/components/editor/editor.css','dist/index.css');fs.copyFileSync('src/streaming/streaming.css','dist/streaming.css')\"",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -124,6 +132,7 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
     "jsdom": "^31.0.1",
+    "katex": "^0.16.47",
     "lucide-react": "^1.14.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
@@ -142,6 +151,12 @@
     "*": {
       "streaming": [
         "./dist/streaming.d.ts"
+      ],
+      "style": [
+        "./dist/index.css.d.ts"
+      ],
+      "streaming/style": [
+        "./dist/streaming.css.d.ts"
       ]
     }
   }

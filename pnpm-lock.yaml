@@ -98,6 +98,9 @@ importers:
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
+      katex:
+        specifier: ^0.16.47
+        version: 0.16.47
       lucide-react:
         specifier: ^1.14.0
         version: 1.16.0(react@19.2.6)

@@ -1,0 +1,12 @@
+# <tipo>(<alcance opcional>): <descripción breve>
+#
+# Tipos: feat | fix | docs | style | refactor | test | chore | perf | build | ci | revert
+# Alcance sugerido: editor | streaming | playground | styles | release
+#
+# Cuerpo opcional: qué y por qué (no el cómo línea a línea).
+# Pie opcional: BREAKING CHANGE: descripción del cambio incompatible
+#
+# Ejemplos:
+#   feat(streaming): add session handoff to controlled editor
+#   fix(editor): align bubble menu on mobile
+#   docs: document npm release workflow

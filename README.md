@@ -356,3 +356,49 @@ We welcome contributions to `@caeher/react-tiptap-editor`! Follow these steps to
 5. **Submit a Pull Request**
    - Commit your changes with descriptive messages.
    - Push to your fork and submit a PR to the `main` branch of the original repository.
+
+Streaming preview updates are coalesced every `updateInterval` milliseconds (default 32,
+minimum 16); terminal states flush the original Markdown immediately. Parent renders
+remain controlled by the caller. Timers are removed on unmount.
+`autoScroll` defaults to false; when enabled, give the preview a bounded height.
+Scrolling away from the bottom suspends following until the reader returns.
+The generation indicator is visual only; `aria-busy` exposes reception without
+announcing every delta. Reduced-motion preferences disable transitions and animations.
+
+Preview URL policy allows absolute HTTP/HTTPS/mailto links and HTTPS images only.
+Relative URLs, unfinished targets and all other protocols are inactive. Raw HTML
+is skipped. Plugins are trusted application code, passed explicitly through `plugins`;
+no plugin package is imported by this entry. Mermaid uses strict security. A failed
+rendering block falls back to its original Markdown, preserving adjacent blocks.
+Import `streamdown/styles.css` and the streaming stylesheet; math additionally needs
+`katex/dist/katex.min.css`. Code requires `@streamdown/code` (Shiki), diagrams
+`@streamdown/mermaid`, math `@streamdown/math`, and CJK `@streamdown/cjk`.
+Code copy/download controls are provided by Streamdown through `controls`.
+
+### Accepting a generation into a controlled editor
+
+```tsx
+const [document, setDocument] = useState(originalMarkdown);
+const { state, start, cancel } = useStreamingSession();
+const handoff = useStreamingHandoff({ session: state, onAccept: setDocument });
+
+return <>
+  <StreamingContentPreview session={state} />
+  <button disabled={!handoff.pending} onClick={() => handoff.accept()}>Accept</button>
+  {handoff.incompatibilities.length > 0 && <button onClick={() => handoff.accept(true)}>
+    Accept conversion after reviewing source
+  </button>}
+  <button onClick={handoff.discard}>Discard result</button>
+  <Editor content={document} onChange={setDocument} />
+</>;
+```
+
+Import `useStreamingHandoff` from the streaming entry. The document remains unchanged
+on cancellation/error; partial Markdown remains in `handoff.source`. Acceptance is
+idempotent per session within the mounted hook, including Strict Mode effect replay.
+`autoAccept` is opt-in and only accepts completed results without diagnostics.
+Keep the hook mounted across retries. The consumer owns network cancellation and
+should pass the session handle's signal to its transport. The built-in inspector is
+conservative (it may flag syntax inside code); supply `inspect` for the actual editor
+schema and disabled features. Keep `source` separately when accepting a conversion.
+No TipTap extensions or editor dependencies are imported by the handoff hook.

@@ -1,7 +1,7 @@
 # Streaming release evidence
 
 Validation date: 2026-12-05. This prepares issue #5; nothing was published and the
-package version is 1.7.0. Run the commands in [the guide](../docs/streaming.md)
+package version is 1.8.0. Run the commands in [the guide](../docs/streaming.md)
 to regenerate the JSON measurements on another machine.
 
 ## Checks

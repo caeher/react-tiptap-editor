@@ -1,3 +1,9 @@
+# [1.8.0](https://github.com/caeher/react-tiptap-editor/compare/v1.7.0...v1.8.0) (2026-12-05)
+
+- Raise minimum TipTap peer dependencies to `^3.32.0`.
+- Add pnpm `overrides` for patched transitive dependencies and pin ProseMirror packages used in tests.
+- Refresh development toolchain (Vite, ESLint, typescript-eslint, tsup) and KaTeX dev dependency.
+
 # [1.7.0](https://github.com/caeher/react-tiptap-editor/compare/v1.6.2...v1.7.0) (2026-12-05)
 
 - Add optional `@caeher/react-tiptap-editor/streaming` entry with progressive Markdown preview, session controller, editor handoff, and cursor/selection insertion.

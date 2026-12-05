@@ -40,7 +40,14 @@
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
-    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "release": "standard-version",
+    "release:patch": "standard-version --release-as patch",
+    "release:minor": "standard-version --release-as minor",
+    "release:major": "standard-version --release-as major",
+    "prepack": "pnpm build && pnpm test && pnpm typecheck",
+    "pack:check": "pnpm pack --dry-run",
+    "publish:npm": "pnpm publish --access public",
     "registry:start": "verdaccio --config ./verdaccio.config.yaml",
     "publish:local": "node scripts/publish-local.mjs"
   },
@@ -49,7 +56,8 @@
     "url": "git+https://github.com/caeher/react-tiptap-editor.git"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=22"
@@ -139,6 +147,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "shiki": "^4.0.2",
+    "standard-version": "^9.5.0",
     "streamdown": "^2.8.1",
     "tailwindcss": "^4.2.4",
     "tiptap-extension-code-block-shiki": "^1.1.0",

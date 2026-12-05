@@ -2,11 +2,10 @@ import type { Editor as TiptapEditor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo, useRef } from 'react';
 import { createEditorExtensions } from './extensions';
-import './editor.css';
 import { EditorToolbar } from './EditorToolbar';
 import { EditorCodeBlockBar } from './EditorCodeBlockBar';
 import { EditorBubbleMenu } from './EditorBubbleMenu';
-import { EditorConfigContext, DEFAULT_EDITOR_CONFIG, type EditorConfig, uploadImage } from './EditorConfig';
+import { EditorConfigContext, DEFAULT_EDITOR_CONFIG, type EditorConfig, uploadImage, cx } from './EditorConfig';
 
 function getMarkdown(editor: TiptapEditor): string {
   const storage = editor.storage as { markdown?: { getMarkdown?: () => string } };
@@ -35,6 +34,8 @@ function mergeConfig(
     features: { ...defaults.features, ...overrides.features },
     image: { ...defaults.image, ...overrides.image },
     theme: overrides.theme ?? defaults.theme,
+    customSlashItems: overrides.customSlashItems ?? defaults.customSlashItems,
+    unstyled: overrides.unstyled ?? defaults.unstyled,
   };
 }
 
@@ -61,8 +62,9 @@ export function Editor({
       immediatelyRender: false,
       editorProps: {
         attributes: {
-          class:
-            'tiptap-editor-shell prose max-w-none min-h-[280px] px-4 py-3 text-[15px] leading-relaxed focus:outline-none text-inherit prose-headings:text-inherit prose-a:text-inherit prose-strong:text-inherit prose-p:text-inherit',
+          class: config.unstyled
+            ? 'tiptap-editor-shell'
+            : 'tiptap-editor-shell prose max-w-none min-h-[280px] px-4 py-3 text-[15px] leading-relaxed focus:outline-none text-inherit prose-headings:text-inherit prose-a:text-inherit prose-strong:text-inherit prose-p:text-inherit',
         },
         handleDrop: (_view, event, _slice, moved) => {
           if (!moved && event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
@@ -117,9 +119,15 @@ export function Editor({
   return (
     <EditorConfigContext.Provider value={config}>
       <div
-        className={`overflow-hidden rounded-2xl border border-[var(--te-border)] bg-[var(--te-bg-surface)] text-[var(--te-text)] shadow-sm dark:shadow-inner ${
-          config.theme === 'dark' ? 'dark' : config.theme === 'light' ? 'light' : ''
-        } ${className}`}
+        className={cx(
+          'te-editor',
+          !config.unstyled &&
+            'overflow-hidden rounded-2xl border border-[var(--te-border)] bg-[var(--te-bg-surface)] text-[var(--te-text)] shadow-sm dark:shadow-inner',
+          config.theme === 'dark' ? 'dark' : config.theme === 'light' ? 'light' : '',
+          className
+        )}
+        data-theme={config.theme}
+        data-unstyled={config.unstyled ? '' : undefined}
       >
         <EditorToolbar editor={editor} extra={toolbarExtra} />
         <EditorCodeBlockBar editor={editor} />

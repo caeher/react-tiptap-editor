@@ -1,3 +1,4 @@
+import { useTw } from '../editor/EditorConfig';
 import { useState, useRef, useEffect, type ReactNode, useLayoutEffect, useCallback } from 'react';
 import { Portal } from './Portal';
 import { useEditorConfig } from '../editor/EditorConfig';
@@ -22,6 +23,7 @@ export const Popover = ({
   disabled = false,
   fullWidth = false,
 }: PopoverProps) => {
+  const tw = useTw();
   const { theme } = useEditorConfig();
   const [isOpen, setIsOpen] = useState(false);
   // ... (rest of the component)
@@ -135,10 +137,10 @@ export const Popover = ({
   };
 
   return (
-    <div className={`relative ${fullWidth ? 'w-full' : 'w-fit'} inline-block ${className}`} ref={triggerRef}>
+    <div className={tw(`relative ${fullWidth ? 'w-full' : 'w-fit'} inline-block ${className}`)} ref={triggerRef}>
       <div
         onClick={handleToggle}
-        className={`${fullWidth ? 'w-full' : 'w-fit'} ${disabled ? 'pointer-events-none cursor-not-allowed' : 'cursor-pointer'}`}
+        className={tw(`${fullWidth ? 'w-full' : 'w-fit'} ${disabled ? 'pointer-events-none cursor-not-allowed' : 'cursor-pointer'}`)}
         aria-disabled={disabled}
         aria-expanded={isOpen}
         role="button"
@@ -162,9 +164,9 @@ export const Popover = ({
               transition: ready ? 'opacity 150ms ease-out, transform 150ms ease-out' : 'none',
               transformOrigin: placement === 'top' ? 'bottom' : 'top',
             }}
-            className={`${!matchTriggerWidth ? 'md:w-max' : ''} ${theme === 'dark' ? 'dark' : ''}`}
+            className={tw(`${!matchTriggerWidth ? 'md:w-max' : ''} ${theme === 'dark' ? 'dark' : ''}`)}
           >
-            <div className="rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] backdrop-blur-md shadow-2xl overflow-hidden text-[var(--te-text)]">
+            <div className={tw('rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] backdrop-blur-md shadow-2xl overflow-hidden text-[var(--te-text)]')}>
               {content(() => setIsOpen(false))}
             </div>
           </div>

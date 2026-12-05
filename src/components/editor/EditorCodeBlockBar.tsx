@@ -1,3 +1,4 @@
+import { useTw } from './EditorConfig';
 import type { Editor } from '@tiptap/core';
 import { DEFAULT_CODE_BLOCK_SHIKI_THEME } from './EditorConfig';
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -104,6 +105,7 @@ function DropdownSelect({
   onChange: (value: string) => void;
   searchable?: boolean;
 }) {
+  const tw = useTw();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
@@ -136,7 +138,7 @@ function DropdownSelect({
     : options;
 
   return (
-    <div className="relative" ref={ref}>
+    <div className={tw('relative')} ref={ref}>
       <button
         type="button"
         title={label}
@@ -146,37 +148,37 @@ function DropdownSelect({
           setOpen((o) => !o);
           setSearch('');
         }}
-        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition
+        className={tw(`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition
           ${open
             ? 'bg-[var(--te-accent)]/20 text-[var(--te-accent)]'
             : 'text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]'
-          }`}
+          }`)}
       >
         {icon}
-        <span className="max-w-[120px] truncate">{displayLabel}</span>
+        <span className={tw('max-w-[120px] truncate')}>{displayLabel}</span>
         <ChevronDown
           size={12}
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
+          className={tw(`transition-transform ${open ? 'rotate-180' : ''}`)}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 min-w-[200px] max-h-[280px] overflow-hidden rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] shadow-2xl backdrop-blur-md flex flex-col">
+        <div className={tw('absolute left-0 top-full z-50 mt-1 min-w-[200px] max-h-[280px] overflow-hidden rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] shadow-2xl backdrop-blur-md flex flex-col')}>
           {searchable && (
-            <div className="flex items-center gap-2 border-b border-[var(--te-border-muted)] px-3 py-2">
-              <Search size={14} className="text-[var(--te-text-muted)] shrink-0" />
+            <div className={tw('flex items-center gap-2 border-b border-[var(--te-border-muted)] px-3 py-2')}>
+              <Search size={14} className={tw('text-[var(--te-text-muted)] shrink-0')} />
               <input
                 ref={searchRef}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search…"
-                className="w-full bg-transparent text-xs text-[var(--te-text)] placeholder:text-[var(--te-text-muted)] outline-none"
+                className={tw('w-full bg-transparent text-xs text-[var(--te-text)] placeholder:text-[var(--te-text-muted)] outline-none')}
               />
             </div>
           )}
-          <div className="overflow-y-auto py-1 custom-scroll">
+          <div className={tw('overflow-y-auto py-1 custom-scroll')}>
             {filtered.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-[var(--te-text-muted)]">No matches</div>
+              <div className={tw('px-3 py-2 text-xs text-[var(--te-text-muted)]')}>No matches</div>
             ) : (
               filtered.map((opt) => (
                 <button
@@ -188,16 +190,16 @@ function DropdownSelect({
                     setOpen(false);
                     setSearch('');
                   }}
-                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition
+                  className={tw(`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition
                     ${opt.value === value
                       ? 'bg-[var(--te-accent)]/10 text-[var(--te-accent)]'
                       : 'text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]'
-                    }`}
+                    }`)}
                 >
                   {opt.value === value && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--te-accent)] shrink-0" />
+                    <span className={tw('h-1.5 w-1.5 rounded-full bg-[var(--te-accent)] shrink-0')} />
                   )}
-                  <span className={opt.value === value ? '' : 'pl-[14px]'}>
+                  <span className={tw(opt.value === value ? '' : 'pl-[14px]')}>
                     {opt.label}
                   </span>
                 </button>
@@ -211,6 +213,7 @@ function DropdownSelect({
 }
 
 export function EditorCodeBlockBar({ editor }: EditorCodeBlockBarProps) {
+  const tw = useTw();
   const [, setTick] = useState(0);
   const forceUpdate = useCallback(() => setTick((t) => t + 1), []);
 
@@ -246,8 +249,8 @@ export function EditorCodeBlockBar({ editor }: EditorCodeBlockBarProps) {
   };
 
   return (
-    <div className="flex items-center gap-1 border-b border-[var(--te-border-muted)] bg-[var(--te-bg-hover)] px-2 py-1.5">
-      <div className="flex items-center gap-0.5 rounded-lg border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] px-1 shadow-sm dark:shadow-none">
+    <div className={tw('flex items-center gap-1 border-b border-[var(--te-border-muted)] bg-[var(--te-bg-hover)] px-2 py-1.5')}>
+      <div className={tw('flex items-center gap-0.5 rounded-lg border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] px-1 shadow-sm dark:shadow-none')}>
         <DropdownSelect
           icon={<Code2 size={14} />}
           label="Language"
@@ -258,9 +261,9 @@ export function EditorCodeBlockBar({ editor }: EditorCodeBlockBarProps) {
         />
       </div>
 
-      <div className="mx-1 h-4 w-px bg-[var(--te-border-muted)]" />
+      <div className={tw('mx-1 h-4 w-px bg-[var(--te-border-muted)]')} />
 
-      <div className="flex items-center gap-0.5 rounded-lg border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] px-1 shadow-sm dark:shadow-none">
+      <div className={tw('flex items-center gap-0.5 rounded-lg border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] px-1 shadow-sm dark:shadow-none')}>
         <DropdownSelect
           icon={<Palette size={14} />}
           label="Theme"
@@ -270,7 +273,7 @@ export function EditorCodeBlockBar({ editor }: EditorCodeBlockBarProps) {
         />
       </div>
 
-      <div className="ml-auto text-[10px] font-medium text-[var(--te-text-muted)] tracking-wider uppercase select-none">
+      <div className={tw('ml-auto text-[10px] font-medium text-[var(--te-text-muted)] tracking-wider uppercase select-none')}>
         Code Block
       </div>
     </div>

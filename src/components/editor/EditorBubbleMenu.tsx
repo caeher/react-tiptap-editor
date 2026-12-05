@@ -1,3 +1,4 @@
+import { useTw } from './EditorConfig';
 import type { Editor } from '@tiptap/core';
 import { BubbleMenu } from '@tiptap/react/menus';
 import {
@@ -40,6 +41,7 @@ function Btn({
   disabled?: boolean;
   children: React.ReactNode;
 }) {
+  const tw = useTw();
   return (
     <button
       type="button"
@@ -48,13 +50,15 @@ function Btn({
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`rounded-lg p-2 transition ${
+      aria-pressed={active ?? undefined}
+      data-active={active ? '' : undefined}
+      className={`te-bubble-button ${tw(`rounded-lg p-2 transition ${
         disabled
           ? 'cursor-not-allowed text-[var(--te-text-muted)] opacity-50'
           : active
             ? 'bg-[var(--te-accent)]/20 text-[var(--te-accent)]'
             : 'text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]'
-      }`}
+      }`)}`.trim()}
     >
       {children}
     </button>
@@ -62,6 +66,7 @@ function Btn({
 }
 
 export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
+  const tw = useTw();
   const config = useEditorConfig();
   const { features, image: imageConfig } = config;
 
@@ -81,7 +86,7 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
     <BubbleMenu
       editor={editor}
       shouldShow={() => showBubble()}
-      className="flex max-w-[min(100vw-2rem,520px)] flex-wrap items-center gap-1 rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] p-1 shadow-2xl"
+      className={tw('flex max-w-[min(100vw-2rem,520px)] flex-wrap items-center gap-1 rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] p-1 shadow-2xl')}
     >
       {editor.isActive('image') ? (
         <>
@@ -108,7 +113,7 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
           {features.headings && (
             <>
               <Btn title="Paragraph" onClick={() => chain().setParagraph().run()}>
-                <span className="px-1 text-xs font-medium">P</span>
+                <span className={tw('px-1 text-xs font-medium')}>P</span>
               </Btn>
               <Btn title="Heading 1" onClick={() => chain().toggleHeading({ level: 1 }).run()}>
                 <Heading1 size={18} />
@@ -122,20 +127,20 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
           {features.lists && (
             <>
               <Btn title="Bullet list" onClick={() => chain().toggleBulletList().run()}>
-                <span className="text-xs">•</span>
+                <span className={tw('text-xs')}>•</span>
               </Btn>
               <Btn title="Ordered list" onClick={() => chain().toggleOrderedList().run()}>
-                <span className="text-xs">1.</span>
+                <span className={tw('text-xs')}>1.</span>
               </Btn>
               <Btn title="Task list" onClick={() => chain().toggleTaskList().run()}>
-                <span className="text-xs">☑</span>
+                <span className={tw('text-xs')}>☑</span>
               </Btn>
             </>
           )}
 
           {features.blockquote && (
             <Btn title="Blockquote" onClick={() => chain().toggleBlockquote().run()}>
-              <span className="text-xs">&ldquo;</span>
+              <span className={tw('text-xs')}>&ldquo;</span>
             </Btn>
           )}
 
@@ -147,7 +152,7 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
 
           {features.textFormatting && (
             <>
-          <div className="mx-0.5 h-6 w-px bg-[var(--te-border-muted)]" />
+          <div className={tw('mx-0.5 h-6 w-px bg-[var(--te-border-muted)]')} />
               <Btn title="Bold" active={editor.isActive('bold')} onClick={() => chain().toggleBold().run()}>
                 <Bold size={18} />
               </Btn>
@@ -170,7 +175,7 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
             </>
           )}
 
-          <div className="mx-0.5 h-6 w-px bg-[var(--te-border-muted)]" />
+          <div className={tw('mx-0.5 h-6 w-px bg-[var(--te-border-muted)]')} />
           {features.link && <EditorLinkPopover editor={editor} />}
           
           {features.image && imageConfig.mode === 'url' && <EditorImagePopover editor={editor} />}

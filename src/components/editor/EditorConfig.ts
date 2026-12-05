@@ -73,6 +73,12 @@ export interface EditorConfig {
   theme?: EditorTheme;
   /** Custom slash command items to append to the default list */
   customSlashItems?: SlashItem[];
+  /**
+   * Headless mode. When `true`, components render no built-in Tailwind/visual
+   * classes: only semantic `te-*` hooks, `data-*` state attributes and the
+   * `className` you pass. Default: false.
+   */
+  unstyled?: boolean;
 }
 
 /** Shiki theme used for code blocks when the editor UI theme is `light`. */
@@ -116,6 +122,20 @@ export const EditorConfigContext = createContext<EditorConfig>(DEFAULT_EDITOR_CO
 
 export function useEditorConfig(): EditorConfig {
   return useContext(EditorConfigContext);
+}
+
+/** Joins class names, dropping empty values. */
+export function cx(...classes: Array<string | false | null | undefined>): string {
+  return classes.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Returns a helper that yields the built-in visual classes, or an empty string
+ * when the editor runs in headless (`unstyled`) mode.
+ */
+export function useTw(): (classes: string) => string {
+  const { unstyled } = useEditorConfig();
+  return unstyled ? () => '' : (classes) => classes;
 }
 
 /** Resolves an image source based on configuration */

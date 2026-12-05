@@ -2,12 +2,12 @@ import type { Editor as TiptapEditor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo } from 'react';
 import { createEditorExtensions } from './extensions';
-import './editor.css';
 import {
   EditorConfigContext,
   DEFAULT_EDITOR_CONFIG,
   codeBlockShikiThemeForEditorTheme,
   type EditorConfig,
+  cx,
 } from './EditorConfig';
 
 function getMarkdown(editor: TiptapEditor): string {
@@ -31,6 +31,8 @@ function mergeConfig(
     features: { ...defaults.features, ...overrides.features },
     image: { ...defaults.image, ...overrides.image },
     theme: overrides.theme ?? defaults.theme,
+    customSlashItems: overrides.customSlashItems ?? defaults.customSlashItems,
+    unstyled: overrides.unstyled ?? defaults.unstyled,
   };
 }
 
@@ -61,7 +63,7 @@ export function ContentEditorPreview({
       immediatelyRender: false,
       editorProps: {
         attributes: {
-          class: PREVIEW_SHELL_CLASS,
+          class: config.unstyled ? 'tiptap-editor-shell' : PREVIEW_SHELL_CLASS,
         },
       },
     },
@@ -81,7 +83,15 @@ export function ContentEditorPreview({
   return (
     <EditorConfigContext.Provider value={config}>
       <div
-        className={`overflow-hidden rounded-2xl border border-[var(--te-border)] bg-[var(--te-bg-surface)] text-[var(--te-text)] ${themeClass} ${className}`}
+        className={cx(
+          'te-preview',
+          !config.unstyled &&
+            'overflow-hidden rounded-2xl border border-[var(--te-border)] bg-[var(--te-bg-surface)] text-[var(--te-text)]',
+          themeClass,
+          className
+        )}
+        data-theme={config.theme}
+        data-unstyled={config.unstyled ? '' : undefined}
       >
         <EditorContent editor={editor} className="tiptap-root tiptap-preview" />
       </div>

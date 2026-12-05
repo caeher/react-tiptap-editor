@@ -1,3 +1,4 @@
+import { useTw } from './EditorConfig';
 import type { Editor } from '@tiptap/core';
 import {
   Bold,
@@ -47,6 +48,7 @@ function ToolbarButton({
   title: string;
   children: React.ReactNode;
 }) {
+  const tw = useTw();
   return (
     <button
       type="button"
@@ -55,13 +57,15 @@ function ToolbarButton({
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`rounded-lg p-2 transition ${
+      aria-pressed={active ?? undefined}
+      data-active={active ? '' : undefined}
+      className={`te-toolbar-button ${tw(`rounded-lg p-2 transition ${
         disabled
           ? 'cursor-not-allowed text-[var(--te-text-muted)] opacity-50'
           : active
             ? 'bg-[var(--te-accent)]/20 text-[var(--te-accent)]'
             : 'text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]'
-      }`}
+      }`)}`.trim()}
     >
       {children}
     </button>
@@ -69,6 +73,7 @@ function ToolbarButton({
 }
 
 export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
+  const tw = useTw();
   const config = useEditorConfig();
   const { features, image: imageConfig } = config;
   const [headingOpen, setHeadingOpen] = useState(false);
@@ -86,8 +91,8 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
 
   if (!editor || editor.isDestroyed) {
     return (
-      <div className="flex flex-wrap gap-1 border-b border-[var(--te-border-muted)] px-2 py-2">
-        <span className="text-xs text-[var(--te-text-muted)]">Loading editor…</span>
+      <div className={tw('flex flex-wrap gap-1 border-b border-[var(--te-border-muted)] px-2 py-2')}>
+        <span className={tw('text-xs text-[var(--te-text-muted)]')}>Loading editor…</span>
       </div>
     );
   }
@@ -97,7 +102,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
   const headingActive = [1, 2, 3, 4].find((level) => editor.isActive('heading', { level }));
 
   return (
-    <div className="flex flex-wrap items-center gap-1 border-b border-[var(--te-border-muted)] px-2 py-2">
+    <div className={tw('flex flex-wrap items-center gap-1 border-b border-[var(--te-border-muted)] px-2 py-2')}>
       <ToolbarButton title="Undo" onClick={() => chain().undo().run()} disabled={!editor.can().undo()}>
         <Undo2 size={18} />
       </ToolbarButton>
@@ -105,30 +110,30 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
         <Redo2 size={18} />
       </ToolbarButton>
 
-      <div className="mx-1 h-6 w-px bg-[var(--te-border-muted)]" />
+      <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
 
       {features.headings && (
-        <div className="relative" ref={headingRef}>
+        <div className={tw('relative')} ref={headingRef}>
           <button
             type="button"
             title="Heading level"
             aria-label="Heading level"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setHeadingOpen((o) => !o)}
-            className="flex items-center gap-1 rounded-lg px-2 py-2 text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]"
+            className={tw('flex items-center gap-1 rounded-lg px-2 py-2 text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
           >
             {headingActive ? (
-              <span className="font-medium">H{headingActive}</span>
+              <span className={tw('font-medium')}>H{headingActive}</span>
             ) : (
-              <span className="font-medium">Paragraph</span>
+              <span className={tw('font-medium')}>Paragraph</span>
             )}
             <ChevronDown size={14} />
           </button>
           {headingOpen && (
-            <div className="absolute left-0 top-full z-20 mt-1 min-w-[160px] rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] py-1 shadow-xl">
+            <div className={tw('absolute left-0 top-full z-20 mt-1 min-w-[160px] rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] py-1 shadow-xl')}>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]"
+                className={tw('flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   chain().setParagraph().run();
@@ -141,7 +146,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
                 <button
                   key={level}
                   type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]"
+                  className={tw('flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     chain().toggleHeading({ level: level as 1 | 2 | 3 | 4 }).run();
@@ -196,7 +201,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
         </>
       )}
 
-      <div className="mx-1 h-6 w-px bg-[var(--te-border-muted)]" />
+      <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
 
       {features.lists && (
         <>
@@ -244,7 +249,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
         </ToolbarButton>
       )}
 
-      <div className="mx-1 h-6 w-px bg-[var(--te-border-muted)]" />
+      <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
 
       {features.table && (
         <ToolbarButton title="Insert table" onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
@@ -265,7 +270,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
 
       {features.table && (
         <>
-          <div className="mx-1 h-6 w-px bg-[var(--te-border-muted)]" />
+          <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
           <ToolbarButton
             title="Add row above"
             disabled={!editor.can().addRowBefore()}
@@ -320,8 +325,8 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
 
       {extra && (
         <>
-          <div className="mx-1 h-6 w-px bg-[var(--te-border-muted)]" />
-          <div className="flex items-center gap-1">{extra}</div>
+          <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
+          <div className={tw('flex items-center gap-1')}>{extra}</div>
         </>
       )}
     </div>

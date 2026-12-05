@@ -1,3 +1,4 @@
+import { useTw } from './EditorConfig';
 import type { Editor } from '@tiptap/core';
 import { Image as ImageIcon, Loader2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -8,6 +9,7 @@ type EditorImageUploadProps = {
 };
 
 export function EditorImageUpload({ editor }: EditorImageUploadProps) {
+  const tw = useTw();
   const { image: config } = useEditorConfig();
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +38,7 @@ export function EditorImageUpload({ editor }: EditorImageUploadProps) {
         ref={fileInputRef}
         onChange={handleFileChange}
         accept={config.accept ?? 'image/*'}
-        className="hidden"
+        className={tw('hidden')}
       />
       <button
         type="button"
@@ -45,13 +47,13 @@ export function EditorImageUpload({ editor }: EditorImageUploadProps) {
         disabled={disabled}
         onClick={handleClick}
         onMouseDown={(e) => e.preventDefault()}
-        className={`rounded-lg p-2 transition ${
+        className={tw(`rounded-lg p-2 transition ${
           disabled
             ? 'cursor-not-allowed text-[var(--te-text-muted)] opacity-50'
             : 'text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]'
-        }`}
+        }`)}
       >
-        {uploading ? <Loader2 size={18} className="animate-spin text-[var(--te-accent)]" /> : <ImageIcon size={18} />}
+        {uploading ? <Loader2 size={18} className={tw('animate-spin text-[var(--te-accent)]')} /> : <ImageIcon size={18} />}
       </button>
     </>
   );

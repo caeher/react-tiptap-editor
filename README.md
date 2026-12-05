@@ -335,6 +335,32 @@ Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represen
 | TypeScript | Declarations verified with `bundler`, `node16`, `nodenext` and `node10` resolution. The plugin typings need `lib: ["esnext"]` (Shiki) or `skipLibCheck: true`. |
 | Visual repair | Repairs come from Streamdown (`remend`). Example: in `**bold [link](https://exa` the incomplete link becomes a placeholder, but the `**` stays literal until more text arrives. |
 
+## Local registry (Verdaccio)
+
+To try an unpublished build in another app without pushing to the public npm registry, run a local Verdaccio instance (proxying everything else from npmjs) and publish from this repo:
+
+```bash
+pnpm registry:start
+```
+
+In a second terminal, from the library root:
+
+```bash
+pnpm publish:local
+```
+
+`prepublishOnly` runs `pnpm build`. If that version is already on the local registry, the publish script unpublishes it first so you can republish the same semver during development.
+
+Install in another project:
+
+```bash
+pnpm add @caeher/react-tiptap-editor@1.7.0 --registry http://127.0.0.1:4873
+```
+
+Peer dependencies resolve through Verdaccio's npmjs proxy. Omit `--registry` to use the package published on [npm](https://www.npmjs.com/package/@caeher/react-tiptap-editor) (latest there is 1.6.2 at time of writing).
+
+The repo includes [`.npmrc`](.npmrc) with a host-only dummy auth token for `127.0.0.1:4873` (npm refuses to publish without one even when Verdaccio allows anonymous publish). It does not change the default registry used by `pnpm install` in this project.
+
 ## Contributing
 
 We welcome contributions to `@caeher/react-tiptap-editor`! Follow these steps to set up the project locally:

@@ -251,14 +251,18 @@ For callback-style sources, start a session and keep its **handle**. A handle is
 const { start } = useStreamingSession();
 
 const session = start(); // a session that is still streaming is cancelled ('superseded')
-const res = await fetch('/api/generate', { signal: session.signal }); // you own the transport
-const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
-for (;;) {
-  const { done, value } = await reader.read();
-  if (done) break;
-  if (!session.append(value)) break; // false once cancelled, superseded or unmounted
+try {
+  const res = await fetch('/api/generate', { signal: session.signal }); // you own the transport
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!session.append(value)) break; // false once cancelled, superseded or unmounted
+  }
+  session.complete();
+} catch (error) {
+  session.fail(error); // no-op (returns false) if the session was already cancelled
 }
-session.complete();
 ```
 
 `session.signal` aborts as soon as the session stops being active (complete, error, cancel, superseded, reset, unmount); pass it to `fetch` or your SDK so the request stops too.

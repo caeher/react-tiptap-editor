@@ -1,0 +1,167 @@
+import type { StreamingPluginName, TiptapHandoffSupport, TiptapIncompatibilityKind } from './types';
+
+export interface StreamingCompatibilityEntry {
+  /** Markdown construct. */
+  readonly feature: string;
+  /** What renders it in the preview: Streamdown core or an optional plugin. */
+  readonly preview: 'core' | StreamingPluginName;
+  /** Optional peer the consumer must install for the preview, if any. */
+  readonly peer: string | null;
+  /** Expected behaviour when the canonical Markdown is handed to `Editor`. */
+  readonly tiptap: TiptapHandoffSupport;
+  /** `EditorConfig.features` flag that must be enabled for `tiptap: 'supported'`. */
+  readonly editorFeature: string | null;
+  /** Kind reported when the construct cannot be represented faithfully. */
+  readonly incompatibility: TiptapIncompatibilityKind | null;
+  readonly notes: string;
+}
+
+/**
+ * Preview ↔ TipTap compatibility contract.
+ *
+ * Rules shared by every row:
+ * 1. The canonical Markdown is never rewritten to make it fit the editor.
+ * 2. Content the editor cannot represent stays visible in the preview and is
+ *    reported as a {@link TiptapIncompatibility}; it is never dropped silently.
+ * 3. A conversion classified as `requires-confirmation` only happens after an
+ *    explicit decision by the consumer/user.
+ * 4. When a construct depends on an `EditorConfig.features` flag that is off,
+ *    it is reported as `disabled-feature` instead of being discarded.
+ */
+export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntry[] = Object.freeze([
+  {
+    feature: 'Paragraphs, headings H1–H4',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'headings',
+    incompatibility: null,
+    notes: 'The editor schema only declares heading levels 1–4.',
+  },
+  {
+    feature: 'Headings H5–H6',
+    preview: 'core',
+    peer: null,
+    tiptap: 'preserved-as-text',
+    editorFeature: 'headings',
+    incompatibility: 'disabled-feature',
+    notes: 'Text is kept; the heading level is lost in the editor.',
+  },
+  {
+    feature: 'Bold, italic, strikethrough, inline code',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'textFormatting',
+    incompatibility: null,
+    notes: 'Unclosed markers are repaired only visually while streaming.',
+  },
+  {
+    feature: 'Links and autolinks',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'link',
+    incompatibility: null,
+    notes: 'While streaming, an incomplete URL is replaced by a placeholder at render time (never the partial URL).',
+  },
+  {
+    feature: 'Bullet, ordered and task lists',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'lists',
+    incompatibility: null,
+    notes: '',
+  },
+  {
+    feature: 'Blockquote, horizontal rule',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'blockquote / horizontalRule',
+    incompatibility: null,
+    notes: '',
+  },
+  {
+    feature: 'GFM tables',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'table',
+    incompatibility: null,
+    notes: '',
+  },
+  {
+    feature: 'Images',
+    preview: 'core',
+    peer: null,
+    tiptap: 'supported',
+    editorFeature: 'image',
+    incompatibility: null,
+    notes: 'While streaming, an incomplete image URL is replaced by a placeholder at render time.',
+  },
+  {
+    feature: 'Fenced code blocks',
+    preview: 'code',
+    peer: '@streamdown/code',
+    tiptap: 'supported',
+    editorFeature: 'codeBlock',
+    incompatibility: null,
+    notes: 'Without the plugin, code renders unhighlighted. The editor uses tiptap-extension-code-block-shiki.',
+  },
+  {
+    feature: 'Math ($$…$$ blocks)',
+    preview: 'math',
+    peer: '@streamdown/math',
+    tiptap: 'preserved-as-text',
+    editorFeature: null,
+    incompatibility: 'math-block',
+    notes: 'No math node in the editor schema: the TeX source is kept as text.',
+  },
+  {
+    feature: 'Math (inline $…$)',
+    preview: 'math',
+    peer: '@streamdown/math',
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    incompatibility: 'math-inline',
+    notes: 'Characters such as _ or * inside TeX may be parsed as marks by the editor.',
+  },
+  {
+    feature: 'Mermaid diagrams (```mermaid)',
+    preview: 'mermaid',
+    peer: '@streamdown/mermaid',
+    tiptap: 'preserved-as-code',
+    editorFeature: 'codeBlock',
+    incompatibility: 'mermaid',
+    notes: 'The editor keeps the diagram source as a `mermaid` code block; it is not rendered.',
+  },
+  {
+    feature: 'CJK-adjacent emphasis',
+    preview: 'cjk',
+    peer: '@streamdown/cjk',
+    tiptap: 'preserved-as-text',
+    editorFeature: 'textFormatting',
+    incompatibility: 'cjk-emphasis',
+    notes: 'Emphasis next to CJK punctuation may remain as literal markers in the editor.',
+  },
+  {
+    feature: 'Footnotes',
+    preview: 'core',
+    peer: null,
+    tiptap: 'preserved-as-text',
+    editorFeature: null,
+    incompatibility: 'footnote',
+    notes: 'No footnote node in the editor schema: references and definitions stay as text.',
+  },
+  {
+    feature: 'Raw HTML',
+    preview: 'core',
+    peer: null,
+    tiptap: 'preserved-as-text',
+    editorFeature: null,
+    incompatibility: 'raw-html',
+    notes: 'Not rendered by the preview (skipHtml) and not parsed by the editor (html: false). Source is kept.',
+  },
+]);

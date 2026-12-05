@@ -1,0 +1,37 @@
+/**
+ * `@caeher/react-tiptap-editor/streaming`
+ *
+ * Isolated entry: it is the only place that imports `streamdown`. The main
+ * entry (`@caeher/react-tiptap-editor`) never imports it, so consumers that only
+ * use `Editor` / `ContentEditorPreview` do not need to install Streamdown.
+ */
+export {
+  StreamingContentPreview,
+  type StreamingContentPreviewProps,
+  type StreamingContentPreviewContentProps,
+  type StreamingContentPreviewSessionProps,
+  type StreamingPreviewPlugins,
+} from './StreamingContentPreview';
+export { createStreamingSession, createStreamingSessionId, IDLE_STREAMING_STATE } from './session';
+export { useStreamingSession, type UseStreamingSessionResult } from './useStreamingSession';
+export { STREAMING_COMPATIBILITY_MATRIX, type StreamingCompatibilityEntry } from './compatibility';
+export type {
+  ConsumeOptions,
+  StartSessionOptions,
+  StreamingCancelReason,
+  StreamingPluginName,
+  StreamingSessionCallbacks,
+  StreamingSessionController,
+  StreamingSessionHandle,
+  StreamingSessionId,
+  StreamingSessionOptions,
+  StreamingSessionResult,
+  StreamingSessionState,
+  StreamingSourceKind,
+  StreamingStatus,
+  StreamingTerminalStatus,
+  StreamingTheme,
+  TiptapHandoffSupport,
+  TiptapIncompatibility,
+  TiptapIncompatibilityKind,
+} from './types';

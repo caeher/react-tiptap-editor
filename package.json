@@ -5,7 +5,9 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -13,7 +15,12 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
-    "./style": "./dist/index.css"
+    "./streaming": {
+      "types": "./dist/streaming.d.ts",
+      "default": "./dist/streaming.js"
+    },
+    "./style": "./dist/index.css",
+    "./streaming/style": "./dist/streaming.css"
   },
   "files": [
     "dist"
@@ -21,7 +28,7 @@
   "scripts": {
     "dev": "vite playground",
     "playground": "vite playground",
-    "build": "tsup && node -e \"require('fs').copyFileSync('src/components/editor/editor.css', 'dist/index.css')\"",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node -e \"const fs=require('fs');fs.copyFileSync('src/components/editor/editor.css','dist/index.css');fs.copyFileSync('src/streaming/streaming.css','dist/streaming.css')\"",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -38,6 +45,10 @@
     "node": ">=22"
   },
   "peerDependencies": {
+    "@streamdown/cjk": "^1.0.0",
+    "@streamdown/code": "^2.0.0",
+    "@streamdown/math": "^1.0.0",
+    "@streamdown/mermaid": "^1.0.0",
     "@tiptap/core": "^3.0.0",
     "@tiptap/extension-dropcursor": "^3.0.0",
     "@tiptap/extension-image": "^3.0.0",
@@ -55,11 +66,27 @@
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "shiki": "^1.0.0 || ^2.0.0 || ^3.0.0 || ^4.0.0",
+    "streamdown": "^2.8.0",
     "tiptap-extension-code-block-shiki": "^1.0.0",
     "tiptap-markdown": "^0.8.0 || ^0.9.0"
   },
   "peerDependenciesMeta": {
+    "@streamdown/cjk": {
+      "optional": true
+    },
+    "@streamdown/code": {
+      "optional": true
+    },
+    "@streamdown/math": {
+      "optional": true
+    },
+    "@streamdown/mermaid": {
+      "optional": true
+    },
     "shiki": {
+      "optional": true
+    },
+    "streamdown": {
       "optional": true
     },
     "tiptap-extension-code-block-shiki": {
@@ -68,6 +95,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@streamdown/cjk": "^1.0.5",
+    "@streamdown/code": "^2.0.1",
+    "@streamdown/math": "^1.0.4",
+    "@streamdown/mermaid": "^1.0.4",
     "@tailwindcss/cli": "^4.3.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
@@ -96,6 +127,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "shiki": "^4.0.2",
+    "streamdown": "^2.8.1",
     "tailwindcss": "^4.2.4",
     "tiptap-extension-code-block-shiki": "^1.1.0",
     "tiptap-markdown": "^0.9.0",
@@ -103,5 +135,12 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
     "vite": "^8.0.11"
+  },
+  "typesVersions": {
+    "*": {
+      "streaming": [
+        "./dist/streaming.d.ts"
+      ]
+    }
   }
 }

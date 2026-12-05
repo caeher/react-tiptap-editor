@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-05T17:15:07.914Z",
+  "environment": {
+    "node": "v24.18.1",
+    "react": "19.2.6",
+    "os": "win32 10.0.26300 x64",
+    "cpu": "Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz",
+    "renderer": "jsdom; real Streamdown; fake 2ms arrival / 32ms preview clock"
+  },
+  "bytes": 58573,
+  "chunkBytes": 64,
+  "deltas": 916,
+  "preview": {
+    "parentCommits": 973,
+    "visualMutationBatches": 60,
+    "documentTransactions": 1,
+    "durationMs": 5141,
+    "pendingPreviewTimersAfterUnmount": 0
+  },
+  "setContentPerDelta": {
+    "documentTransactions": 916,
+    "durationMs": 85558
+  }
+}

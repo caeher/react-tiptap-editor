@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+# [1.9.0](https://github.com/caeher/react-tiptap-editor/compare/v1.8.0...v1.9.0) (2026-12-05)
+
+- Add GitHub Pages documentation site with live examples (`pnpm dev:docs`) and deploy workflow on `main`.
+- Add headless mode (`config.unstyled`) with semantic `te-*` hooks; stylesheet import is opt-in via `/style` or app-owned CSS (`examples/styles/editor.css`).
+- Bundle TipTap, Shiki, Markdown, Streamdown, and `@streamdown/*` plugins as runtime dependencies; React and React DOM remain the only peer dependencies.
+- Add local Verdaccio publish scripts and release tooling (standard-version, commit-msg hook, `prepack` checks).
+
 # [1.8.0](https://github.com/caeher/react-tiptap-editor/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 - Raise minimum TipTap peer dependencies to `^3.32.0`.

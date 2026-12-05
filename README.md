@@ -342,7 +342,7 @@ pnpm publish:local
 Install in another project:
 
 ```bash
-pnpm add @caeher/react-tiptap-editor@1.8.0 --registry http://127.0.0.1:4873
+pnpm add @caeher/react-tiptap-editor@1.9.0 --registry http://127.0.0.1:4873
 ```
 
 Peer dependencies resolve through Verdaccio's npmjs proxy. Omit `--registry` to use the package published on [npm](https://www.npmjs.com/package/@caeher/react-tiptap-editor) (latest there is 1.6.2 at time of writing).

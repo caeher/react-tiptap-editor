@@ -37,3 +37,6 @@ jobs:
         
       - name: Build Playground
         run: pnpm run build:playground
+
+      - name: Build documentation
+        run: pnpm run build:docs

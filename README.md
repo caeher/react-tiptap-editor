@@ -424,3 +424,12 @@ Pass disabled schema features to `inspectStreamingMarkdown` (second argument).
 Acceptance replaces the controlled document; it does not insert into an existing
 selection. Persist canonical source separately for audit/recovery across reset.
 Run controller tests with `node --experimental-strip-types --test tests/streaming-session.test.mjs`.
+
+Streaming regression tests: `pnpm exec vitest run` (jsdom, real Streamdown renderer).
+They cover Suspense-compatible SSR/hydration, a burst of 100 controlled updates,
+terminal flush, timer cleanup, Strict Mode acceptance and a deliberately failing
+math plugin. Use React streaming SSR (`renderToReadableStream` or
+`renderToPipeableStream`); `renderToString` cannot resolve Streamdown Suspense.
+The burst test measures visual DOM mutations, rather than parent React renders:
+controlled parents still render when their own state changes, while Streamdown
+receives coalesced content. It asserts fewer than 100 visual mutations.

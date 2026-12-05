@@ -40,7 +40,9 @@
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "registry:start": "verdaccio --config ./verdaccio.config.yaml",
+    "publish:local": "node scripts/publish-local.mjs"
   },
   "repository": {
     "type": "git",
@@ -144,6 +146,7 @@
     "tsup": "^8.5.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
+    "verdaccio": "^6.2.4",
     "vite": "^8.0.11",
     "vitest": "^5.1.2"
   },

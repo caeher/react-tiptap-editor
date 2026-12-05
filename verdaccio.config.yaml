@@ -1,0 +1,17 @@
+storage: .verdaccio/storage
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+
+packages:
+  '@caeher/*':
+    access: $all
+    publish: $all
+    unpublish: $all
+    proxy: npmjs
+
+  '**':
+    proxy: npmjs
+
+listen: 127.0.0.1:4873

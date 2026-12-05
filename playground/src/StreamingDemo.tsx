@@ -7,7 +7,7 @@ import { cjk } from '@streamdown/cjk';
 import { Editor } from '../../src/components/editor/Editor';
 import { createStreamingInsertion, inspectStreamingMarkdown, StreamingContentPreview, useStreamingSession, useStreamingHandoff } from '../../src/streaming';
 import { simulateStream, STREAMING_FIXTURES } from './streamingSource';
-import '../../src/components/editor/editor.css';
+
 import '../../src/streaming/streaming.css';
 import 'streamdown/styles.css';
 import 'katex/dist/katex.min.css';
@@ -93,3 +93,4 @@ export default function StreamingDemo({ theme = 'light' }: { theme?: 'light' | '
     <Scenario mode="insertion" theme={theme} />
   </div>;
 }
+

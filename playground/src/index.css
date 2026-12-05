@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../examples/styles/editor.css";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -45,3 +46,4 @@ body {
 #root {
   width: 100%;
 }
+

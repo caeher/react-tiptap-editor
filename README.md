@@ -433,3 +433,40 @@ math plugin. Use React streaming SSR (`renderToReadableStream` or
 The burst test measures visual DOM mutations, rather than parent React renders:
 controlled parents still render when their own state changes, while Streamdown
 receives coalesced content. It asserts fewer than 100 visual mutations.
+# Insert streaming output at a selection
+
+The optional streaming entry exports `createStreamingInsertion`. Obtain the live
+TipTap instance through `<Editor onEditorReady={setEditor} />`, create the
+integration once per editor, and dispose it when its owner unmounts:
+
+```tsx
+const session = createStreamingSession();
+const insertion = createStreamingInsertion({ editor, session, autoAccept: false });
+const handle = session.start();
+insertion.capture(handle.sessionId); // immediately, before appending deltas
+handle.append('**Generated text**');
+handle.complete();
+insertion.accept();
+// cleanup: insertion.dispose(); session.dispose();
+```
+
+Subscribe to the controller (or use `useSyncExternalStore`) and pass its snapshot
+to `StreamingContentPreview`; its existing update batching keeps partial Markdown
+outside the persistent document. An empty selection inserts at the captured
+cursor; a nonempty selection replaces its mapped range. Generation never focuses
+the editor. Acceptance places the cursor after the inserted result without
+forcing focus, emits the normal editor update, and creates one isolated undo step.
+
+Local edits outside the target are preserved. If an edit intersects the target,
+`insertion.getState().conflict` becomes true and automatic acceptance stops.
+Ask the user to select a new destination, then explicitly call
+`insertion.accept({ useCurrentSelection: true })`. This uses the current selection
+instead of overwriting the conflicted range. Compatibility warnings block
+acceptance unless `confirmLoss: true` is explicitly supplied. Pass `inspect` to
+include disabled-feature diagnostics for your editor configuration.
+
+Only completed, current sessions can be accepted. Cancel/error, discard, disposal,
+and editor destruction leave the document untouched. Read-only editors reject
+capture and acceptance. `autoAccept: true` opts into acceptance on completion;
+conflicts and compatibility warnings still require manual review.
+

@@ -13,6 +13,7 @@ export {
   type StreamingPreviewPlugins,
 } from './StreamingContentPreview';
 export { createStreamingSession, createStreamingSessionId, IDLE_STREAMING_STATE } from './session';
+export { createStreamingInsertion, type StreamingInsertionOptions } from './insertion';
 export { useStreamingSession, type UseStreamingSessionResult } from './useStreamingSession';
 export { useStreamingHandoff, inspectStreamingMarkdown, type StreamingHandoffOptions } from './useStreamingHandoff';
 export { StreamingEditorFlow, type StreamingEditorFlowProps } from './StreamingEditorFlow';

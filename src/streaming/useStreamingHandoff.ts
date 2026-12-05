@@ -50,21 +50,21 @@ export interface StreamingHandoffOptions {
 /** Keeps the existing document untouched until a terminal result is accepted. */
 export function useStreamingHandoff({ session, onAccept, autoAccept = false, inspect = inspectStreamingMarkdown }: StreamingHandoffOptions) {
   const handled = useRef(new Set<string>());
-  const [, refresh] = useState(0);
+  const [handledSnapshot, setHandledSnapshot] = useState<ReadonlySet<string>>(() => new Set());
   const incompatibilities = inspect(session.markdown);
   const terminal = session.status === 'completed' || session.status === 'cancelled' || session.status === 'error';
-  const pending = terminal && session.sessionId !== null && !handled.current.has(session.sessionId);
+  const pending = terminal && session.sessionId !== null && !handledSnapshot.has(session.sessionId);
   const accept = (confirmLoss = false) => {
     if (!terminal || !session.sessionId || handled.current.has(session.sessionId) || (incompatibilities.length > 0 && !confirmLoss)) return false;
     handled.current.add(session.sessionId);
-    refresh(value => value + 1);
+    setHandledSnapshot(new Set(handled.current));
     onAccept(session.markdown, session.sessionId);
     return true;
   };
   const discard = () => {
     if (session.sessionId && !handled.current.has(session.sessionId)) {
       handled.current.add(session.sessionId);
-      refresh(value => value + 1);
+      setHandledSnapshot(new Set(handled.current));
     }
   };
   useEffect(() => {

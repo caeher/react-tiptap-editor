@@ -8,6 +8,31 @@ import { createStreamingSession } from '../src/streaming/session';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; });
+
+test('bounded preview follows the bottom, respects reader scroll, and exposes reception/theme', async () => {
+  const container = document.createElement('div'); document.body.append(container);
+  const root = createRoot(container);
+  const render = (content: string, status: 'streaming' | 'completed' = 'completed') => root.render(<StreamingContentPreview content={content} status={status} autoScroll theme="dark" aria-label="Generated result" animated={false} />);
+  await act(async () => render('First'));
+  const preview = container.querySelector('.te-streaming') as HTMLDivElement;
+  Object.defineProperties(preview, { scrollHeight: { value: 1000 }, clientHeight: { value: 100 } });
+  await act(async () => render('Second'));
+  expect(preview.scrollTop).toBe(1000);
+  preview.scrollTop = 100; preview.dispatchEvent(new Event('scroll', { bubbles: true }));
+  await act(async () => render('Third'));
+  expect(preview.scrollTop).toBe(100);
+  preview.scrollTop = 900; preview.dispatchEvent(new Event('scroll', { bubbles: true }));
+  await act(async () => render('Fourth', 'streaming'));
+  expect(preview.getAttribute('aria-busy')).toBe('true');
+  expect(preview.classList.contains('dark')).toBe(true);
+  expect(preview.tabIndex).toBe(0);
+  expect(preview.getAttribute('aria-label')).toBe('Generated result');
+  expect(document.activeElement).not.toBe(preview);
+  await act(async () => render('Final'));
+  expect(preview.scrollTop).toBe(1000);
+  expect(preview.getAttribute('aria-busy')).toBe('false');
+  await act(async () => root.unmount());
+});
 const fixture = '# Title\n\n**bold** *italic* [link](https://example.com)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```js\nconst a = 1;\n```';
 
 test('real renderer SSR hydrates without recoverable errors', async () => {

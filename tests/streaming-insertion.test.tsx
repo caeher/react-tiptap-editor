@@ -85,6 +85,20 @@ test('destroy during streaming disables late completion', () => {
   expect(insertion.accept()).toBe(false);
 });
 
+test('structured Markdown ending in code preserves the untouched heading suffix', () => {
+  const { editor, insertion, start } = setup();
+  editor.commands.setContent('# Existing heading\n\nUntouched paragraph');
+  editor.commands.setTextSelection(1);
+  const handle = start(); handle.append('# Generated\n\n```js\nconst x = 1;\n```'); handle.complete();
+  expect(insertion.accept()).toBe(true);
+  const nodes = editor.getJSON().content!;
+  expect(nodes.find(node => node.type === 'codeBlock')?.content?.[0].text).toBe('const x = 1;');
+  expect(nodes.some(node => node.type === 'heading' && node.content?.[0].text === 'Existing heading')).toBe(true);
+  expect(editor.getText()).toContain('Untouched paragraph');
+  editor.commands.undo(); expect(editor.getText()).toBe('Existing heading\n\nUntouched paragraph');
+  editor.destroy();
+});
+
 test('deleting the target blocks automatic insertion', () => {
   const { editor, insertion, start } = setup(true);
   editor.commands.setTextSelection({ from: 2, to: 5 });

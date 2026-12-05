@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
+
+const require = createRequire(import.meta.url);
+assert.throws(() => require.resolve('streamdown'));
+assert.equal(typeof Editor, 'function');
+let commonJS = true; let commonJSError;
+try { assert.equal(typeof require('@caeher/react-tiptap-editor').Editor, 'function'); }
+catch (error) { commonJS = false; commonJSError = error.message; }
+assert.match(renderToString(React.createElement(ContentEditorPreview, { content: 'Traditional consumer' })), /./s);
+assert.ok(readFileSync(require.resolve('@caeher/react-tiptap-editor/style'), 'utf8').length);
+const dom = new JSDOM('<div id="root"></div>', { url: 'https://example.com', pretendToBeVisual: true });
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
+  const value = dom.window[name];
+  Object.defineProperty(globalThis, name, { configurable: true, value: typeof value === 'function' && ['getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame'].includes(name) ? value.bind(dom.window) : value });
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const { createRoot } = await import('react-dom/client');
+const act = React.act ?? (await import('react-dom/test-utils')).act;
+const root = createRoot(document.getElementById('root'));
+await act(async () => root.render(React.createElement(React.Fragment, null,
+  React.createElement(Editor, { content: 'Editable traditional consumer' }),
+  React.createElement(ContentEditorPreview, { content: 'Preview traditional consumer' }),
+)));
+assert.match(document.body.textContent, /Editable traditional consumer/);
+assert.match(document.body.textContent, /Preview traditional consumer/);
+await act(async () => root.unmount());
+dom.window.close();
+console.log(JSON.stringify({ react: React.version, streamdownAbsent: true, traditionalSSR: true, traditionalMount: true, commonJS, ...(commonJSError ? { commonJSError } : {}) }));

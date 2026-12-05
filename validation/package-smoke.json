@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-05T08:18:25.970Z",
+  "node": "v24.18.1",
+  "tarball": "caeher-react-tiptap-editor-1.6.2.tgz",
+  "results": [
+    {
+      "react": "18.3.1",
+      "streamdownAbsent": true,
+      "traditionalSSR": true,
+      "traditionalMount": true,
+      "commonJS": false,
+      "commonJSError": "Cannot read properties of undefined (reading 'Extension')",
+      "streamingSSR": true,
+      "hydrationErrors": 0,
+      "types": true,
+      "publicStyles": true
+    },
+    {
+      "react": "19.3.1",
+      "streamdownAbsent": true,
+      "traditionalSSR": true,
+      "traditionalMount": true,
+      "commonJS": false,
+      "commonJSError": "Cannot read properties of undefined (reading 'Extension')",
+      "streamingSSR": true,
+      "hydrationErrors": 0,
+      "types": true,
+      "publicStyles": true
+    }
+  ]
+}

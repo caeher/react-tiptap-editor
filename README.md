@@ -402,3 +402,25 @@ should pass the session handle's signal to its transport. The built-in inspector
 conservative (it may flag syntax inside code); supply `inspect` for the actual editor
 schema and disabled features. Keep `source` separately when accepting a conversion.
 No TipTap extensions or editor dependencies are imported by the handoff hook.
+
+`StreamingEditorFlow` composes preview, review controls and a persistent controlled
+editor without importing TipTap into the streaming bundle:
+
+```tsx
+<StreamingEditorFlow session={state} onAccept={setDocument}
+  inspect={source => inspectStreamingMarkdown(source, ['table'])}
+  review={result => <>
+    <button disabled={!result.pending} onClick={() => result.accept()}>Accept</button>
+    {result.incompatibilities.length > 0 && <button onClick={() => result.accept(true)}>
+      Confirm conversion after reviewing original source
+    </button>}
+    <button onClick={result.discard}>Discard</button>
+  </>}>
+  <Editor content={document} onChange={setDocument} />
+</StreamingEditorFlow>
+```
+
+Pass disabled schema features to `inspectStreamingMarkdown` (second argument).
+Acceptance replaces the controlled document; it does not insert into an existing
+selection. Persist canonical source separately for audit/recovery across reset.
+Run controller tests with `node --experimental-strip-types --test tests/streaming-session.test.mjs`.

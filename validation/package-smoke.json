@@ -1,6 +1,6 @@
 {
-    "generatedAt":  "2026-12-08T06:23:27.3084436Z",
-    "node":  "v22.23.4",
+    "generatedAt":  "2026-12-08T16:51:19.5375183Z",
+    "node":  "v24.22.1",
     "tarball":  "caeher-react-tiptap-editor-1.9.0.tgz",
     "results":  [
                     {
@@ -13,10 +13,17 @@
                         "pluginSubpaths":  9,
                         "rootHasNoScientificRenderers":  true,
                         "dynamicImport":  true,
+                        "chemistryRoute":  true,
                         "streamingSSR":  true,
                         "hydrationErrors":  0,
                         "types":  true,
-                        "publicStyles":  true
+                        "publicStyles":  true,
+                        "diagramsRoute":  true,
+                        "diagramsCommonJSRoute":  true,
+                        "tocRoute":  true,
+                        "tocCommonJSRoute":  true,
+                        "calloutsRoute":  true,
+                        "calloutsCommonJSRoute":  true
                     },
                     {
                         "react":  "19.3.1",
@@ -28,10 +35,17 @@
                         "pluginSubpaths":  9,
                         "rootHasNoScientificRenderers":  true,
                         "dynamicImport":  true,
+                        "chemistryRoute":  true,
                         "streamingSSR":  true,
                         "hydrationErrors":  0,
                         "types":  true,
-                        "publicStyles":  true
+                        "publicStyles":  true,
+                        "diagramsRoute":  true,
+                        "diagramsCommonJSRoute":  true,
+                        "tocRoute":  true,
+                        "tocCommonJSRoute":  true,
+                        "calloutsRoute":  true,
+                        "calloutsCommonJSRoute":  true
                     }
                 ]
 }

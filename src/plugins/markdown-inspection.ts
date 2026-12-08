@@ -2,6 +2,10 @@ import type { EditorPlugin, PluginMarkdownDiagnostic } from './types';
 
 export interface PluginSyntaxPresence {
   readonly id: string;
+  readonly citationSource?: {
+    readonly mode: 'external' | 'embedded';
+    readonly isReady: () => boolean;
+  };
 }
 
 interface SyntaxMatch extends PluginMarkdownDiagnostic {
@@ -23,8 +27,14 @@ const DIRECTIVES: Readonly<Record<string, string>> = {
   proof: 'callouts',
 };
 
-function hasPlugin(plugins: readonly PluginSyntaxPresence[], id: string): boolean {
-  return plugins.some((plugin) => plugin.id === id);
+function hasPlugin(plugins: readonly PluginSyntaxPresence[], id: string, markdown = ''): boolean {
+  const plugin = plugins.find((plugin) => plugin.id === id);
+  if (!plugin) return false;
+  if (id !== 'citations') return true;
+  const source = plugin.citationSource;
+  if (!source?.isReady()) return false;
+  if (source.mode === 'external') return true;
+  return [...markdown.matchAll(/^ {0,3}(?:`{3,}|~{3,})[ \t]*bibliography[ \t]+(?:bibtex|csl-json)[^\n]*$/gim)].length === 1;
 }
 
 function lineEnd(source: string, from: number): number {
@@ -97,10 +107,10 @@ function inlineMatch(source: string, start: number): Omit<SyntaxMatch, 'block'> 
       requiredPlugin = 'math';
       kind = 'math-inline';
     }
-  } else if ((match = /^\[@[^\]\n]+\]/.exec(tail))) {
+  } else if ((match = /^\[(?:-?@)[^\]\n]+\]/.exec(tail))) {
     requiredPlugin = 'citations';
     kind = 'citation';
-  } else if (tail.startsWith('[@') && !tail.includes(']')) {
+  } else if ((tail.startsWith('[@') || tail.startsWith('[-@')) && !tail.includes(']')) {
     match = [tail.split('\n', 1)[0]] as unknown as RegExpExecArray;
     requiredPlugin = 'citations';
     kind = 'citation';
@@ -160,8 +170,10 @@ function scanInline(source: string, from: number, to: number, plugins: readonly 
       continue;
     }
     const match = inlineMatch(source, cursor);
-    if (match && match.range.end <= to && !hasPlugin(plugins, match.requiredPlugin)) {
-      result.push({ ...match, block: false });
+    if (match && match.range.end <= to && !hasPlugin(plugins, match.requiredPlugin, source)) {
+      result.push({ ...match, message: match.requiredPlugin === 'citations'
+        ? 'Requires the citations plugin and a reference source; the original Markdown source is preserved.'
+        : match.message, block: false });
       cursor = match.range.end;
       continue;
     }
@@ -190,14 +202,16 @@ export function inspectPluginMarkdown(
       const afterOpen = end;
       const blockEnd = findFenceEnd(source, fence, afterOpen);
       const requiredPlugin = KNOWN_FENCES[language];
-      if (requiredPlugin && !hasPlugin(sourcePlugins, requiredPlugin)) {
+      if (requiredPlugin && !hasPlugin(sourcePlugins, requiredPlugin, source)) {
         const fullSource = sourceAt(source, cursor, blockEnd);
         result.push({
           kind: language,
           requiredPlugin,
           range: { start: cursor, end: blockEnd },
           source: fullSource,
-          message: `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`,
+          message: requiredPlugin === 'citations'
+            ? 'Requires the citations plugin and a reference source; the original Markdown source is preserved.'
+            : `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`,
           block: true,
         });
       }
@@ -211,13 +225,15 @@ export function inspectPluginMarkdown(
       result.push(...scanInline(source, inlineStart, cursor, sourcePlugins));
       const requiredPlugin = DIRECTIVES[directive[1]];
       const blockEnd = findDirectiveEnd(source, end, directive[1]);
-      if (!hasPlugin(sourcePlugins, requiredPlugin)) {
+      if (!hasPlugin(sourcePlugins, requiredPlugin, source)) {
         result.push({
           kind: directive[1],
           requiredPlugin,
           range: { start: cursor, end: blockEnd },
           source: sourceAt(source, cursor, blockEnd),
-          message: `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`,
+          message: requiredPlugin === 'citations'
+            ? 'Requires the citations plugin and a reference source; the original Markdown source is preserved.'
+            : `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`,
           block: true,
         });
       }

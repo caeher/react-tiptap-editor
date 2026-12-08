@@ -28,6 +28,12 @@ export interface PluginTargetProvider {
   getTargets(editor: TiptapEditor): readonly PluginTarget[];
 }
 
+export interface CitationSourceCapability {
+  readonly mode: 'external' | 'embedded';
+  /** Read by streaming diagnostics without importing the Citation.js engine. */
+  readonly isReady: () => boolean;
+}
+
 export interface PluginContext {
   readonly apiVersion: typeof PLUGIN_API_VERSION;
   readonly config: EditorConfig;
@@ -102,6 +108,7 @@ export interface EditorPlugin {
   readonly markdown?: (registry: MarkdownRegistry) => void;
   readonly targetProviders?: readonly PluginTargetProvider[];
   readonly styles?: readonly string[];
+  readonly citationSource?: CitationSourceCapability;
   readonly setup?: (editor: TiptapEditor) => void | (() => void);
 }
 

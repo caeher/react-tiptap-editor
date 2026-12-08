@@ -4,6 +4,7 @@ import { Sun, Moon } from 'lucide-react'
 import StreamingDemo from './StreamingDemo'
 import PluginDemo from './PluginDemo'
 import MathDemo from './MathDemo'
+import CitationsDemo from './CitationsDemo'
 
 function App() {
   const [content, setContent] = useState(
@@ -93,6 +94,7 @@ function App() {
         <StreamingDemo theme={isDark ? 'dark' : 'light'} />
         <PluginDemo theme={isDark ? 'dark' : 'light'} />
         <MathDemo theme={isDark ? 'dark' : 'light'} />
+        <CitationsDemo theme={isDark ? 'dark' : 'light'} />
       </main>
 
       <footer className="py-12 border-t border-slate-200 dark:border-slate-800 mt-12">

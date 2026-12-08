@@ -27,11 +27,17 @@ $packed = ([string]::Join([Environment]::NewLine, $packLines)) | ConvertFrom-Jso
 $tarball = Join-Path $workspace $packed[0].filename
 $rootBundle = [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.js')) + [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.cjs'))
 if ([regex]::IsMatch($rootBundle, '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["'']katex(?:/[^"'']*)?["'']')) { throw 'The package root statically imports KaTeX.' }
+$citationEnginePattern = '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:@citation-js/[^"'']+|citeproc)(?:/[^"'']*)?["'']'
+if ([regex]::IsMatch($rootBundle, $citationEnginePattern)) { throw 'The package root statically imports Citation.js or citeproc.' }
 $packedPaths = @($packed[0].files | ForEach-Object { $_.path })
 foreach ($requiredPath in @('dist/plugins/math.js', 'dist/plugins/math.css', 'dist/plugins/math.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The math tarball is missing $requiredPath." }
 }
+foreach ($requiredPath in @('dist/plugins/citations.js', 'dist/plugins/citations.css', 'dist/plugins/citations.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The citations tarball is missing $requiredPath." }
+}
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
 if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
@@ -70,6 +76,11 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major math route consumer failed: $([string]::Join([Environment]::NewLine, $mathRouteOutput))" }
     $mathRoute = Read-LastJsonLine $mathRouteOutput "React $major math route consumer"
     if ($mathRoute.plugin -ne 'math' -or $mathRoute.route -ne 'math') { throw "React $major math route failed without rendering." }
+    Write-Utf8File (Join-Path $consumer 'citations-route.mjs') "import { citationsPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/citations';`nconst plugin = citationsPlugin({source:'embedded'});`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $citationsRouteOutput = & node citations-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major citations route consumer failed without optional peers: $([string]::Join([Environment]::NewLine, $citationsRouteOutput))" }
+    $citationsRoute = Read-LastJsonLine $citationsRouteOutput "React $major citations route consumer"
+    if ($citationsRoute.plugin -ne 'citations' -or $citationsRoute.route -ne 'citations') { throw "The citations route did not load without optional peers." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1
@@ -93,6 +104,7 @@ import { PLUGIN_ID as mathPlugin, mathPlugin as createMathPlugin, type EditorPlu
 import { PLUGIN_ID as chemistryPlugin, type EditorPlugin as ChemistryPlugin } from '$packageName/plugins/chemistry';
 import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from '$packageName/plugins/diagrams';
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '$packageName/plugins/citations';
+import { citationsPlugin as createCitationsPlugin, type CitationPluginOptions } from '$packageName/plugins/citations';
 import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } from '$packageName/plugins/footnotes';
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '$packageName/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '$packageName/plugins/cross-references';
@@ -114,10 +126,12 @@ const props: EditorProps = {content:'hello'};
 const pluginContracts: Array<[string, MathPlugin | ChemistryPlugin | DiagramsPlugin | CitationsPlugin | FootnotesPlugin | FiguresPlugin | CrossReferencesPlugin | TocPlugin | CalloutsPlugin]> = [];
 const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
 const mathInstance: MathPlugin = createMathPlugin(mathOptions);
+const citationsOptions: CitationPluginOptions = { source: 'embedded' };
+const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, citationsInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 "@
     Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript

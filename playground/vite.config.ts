@@ -10,6 +10,8 @@ export default defineConfig({
     alias: {
       '@caeher/react-tiptap-editor/plugins/math/style': resolve(__dirname, '../src/plugins/math.css'),
       '@caeher/react-tiptap-editor/plugins/math': resolve(__dirname, '../src/plugin-entries/math.tsx'),
+      '@caeher/react-tiptap-editor/plugins/citations/style': resolve(__dirname, '../src/plugins/citations.css'),
+      '@caeher/react-tiptap-editor/plugins/citations': resolve(__dirname, '../src/plugin-entries/citations.tsx'),
       '@caeher/react-tiptap-editor': resolve(__dirname, '../src/index.ts'),
     },
   },

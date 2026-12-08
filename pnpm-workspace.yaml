@@ -7,6 +7,9 @@ allowBuilds:
   "@parcel/watcher": true
   esbuild: true
 
+minimumReleaseAgeExclude:
+  - citeproc@2.5.0
+
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - "esbuild"
@@ -31,3 +34,4 @@ overrides:
   "prosemirror-view": "1.44.1"
   "source-map-js@<1.2.2": "1.2.4"
   "zod@>=4.0.0 <4.6.6": "4.6.7"
+  citeproc: 2.5.0

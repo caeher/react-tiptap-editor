@@ -3,7 +3,7 @@ export interface PluginCapabilityEntry {
   readonly entrypoint: `@caeher/react-tiptap-editor/plugins/${string}`;
   readonly syntax: string;
   readonly infrastructure: readonly string[];
-  readonly renderer: 'none in this release' | 'KaTeX (lazy, HTML + MathML)';
+  readonly renderer: 'none in this release' | 'KaTeX (lazy, HTML + MathML)' | 'CSL processor (lazy, document-wide)';
 }
 
 /** Published opt-in routes for the scientific plugin contracts. */
@@ -11,7 +11,7 @@ export const PLUGIN_CAPABILITY_MATRIX: readonly PluginCapabilityEntry[] = Object
   { id: 'math', entrypoint: '@caeher/react-tiptap-editor/plugins/math', syntax: '$…$ and $$…$$', infrastructure: ['inline/block schema', 'source editor', 'Markdown codecs', 'toolbar', 'slash', 'equation targets'], renderer: 'KaTeX (lazy, HTML + MathML)' },
   { id: 'chemistry', entrypoint: '@caeher/react-tiptap-editor/plugins/chemistry', syntax: 'smiles fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
   { id: 'diagrams', entrypoint: '@caeher/react-tiptap-editor/plugins/diagrams', syntax: 'mermaid fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
-  { id: 'citations', entrypoint: '@caeher/react-tiptap-editor/plugins/citations', syntax: '[@key] and bibliography fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
+  { id: 'citations', entrypoint: '@caeher/react-tiptap-editor/plugins/citations', syntax: '[@key] and bibliography fences', infrastructure: ['inline/block schema', 'Markdown codecs', 'citation dialog', 'source/settings stores', 'document-wide processor'], renderer: 'CSL processor (lazy, document-wide)' },
   { id: 'footnotes', entrypoint: '@caeher/react-tiptap-editor/plugins/footnotes', syntax: '[^id]', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
   { id: 'figures', entrypoint: '@caeher/react-tiptap-editor/plugins/figures', syntax: 'figure/table directives', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
   { id: 'cross-references', entrypoint: '@caeher/react-tiptap-editor/plugins/cross-references', syntax: '{#type:id} labels', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },

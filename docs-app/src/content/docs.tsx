@@ -259,8 +259,8 @@ const extensions = createEditorExtensions({ plugins, config })`
           </table>
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
-          The entry routes are reserved for issues 002–010. This infrastructure release includes the route markers and
-          contract; specialized extensions and engines are not included yet.
+          Math and citations have opt-in renderers. The remaining specialized routes are reserved for their corresponding
+          issues and retain their source until those renderers are implemented.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -285,6 +285,58 @@ const extensions = createEditorExtensions({ plugins, config })`
         <CodeBlock lang="tsx">{`import { mathPlugin } from "@caeher/react-tiptap-editor/plugins/math"
 import "@caeher/react-tiptap-editor/plugins/math/style"
 import "katex/dist/katex.min.css"`}</CodeBlock>
+      </DocSection>
+      <DocSection title="Citations and bibliography">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Install the optional peers with <code>pnpm add @citation-js/core @citation-js/plugin-bibtex @citation-js/plugin-csl citeproc</code>,
+          then import <code>citationsPlugin</code> from <code>/plugins/citations</code> and its <code>/style</code> route.
+          Import BibTeX or CSL-JSON before constructing the editor. The Insert citation toolbar/slash command searches
+          those local records; its accessible dialog supports ordered multi-item clusters, prefixes/suffixes, author
+          suppression, and page or other locators. Save confirms one undoable Markdown change; Cancel leaves Markdown alone.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo, useState } from "react"
+import { Editor, ContentEditorPreview } from "@caeher/react-tiptap-editor"
+import {
+  citationsPlugin, createCitationLibraryStore, createCitationSettingsStore, importBibTeX,
+} from "@caeher/react-tiptap-editor/plugins/citations"
+import "@caeher/react-tiptap-editor/plugins/citations/style"
+
+// Load this application-owned sidecar before rendering.
+const snapshot = await importBibTeX(bibtexText)
+function CitationSurfaces() {
+  const [markdown, setMarkdown] = useState("A result [@doe2024].\\n\\n:::references\\n:::")
+  const references = useMemo(() => createCitationLibraryStore(snapshot), [])
+  const settings = useMemo(() => createCitationSettingsStore({ style: "apa", locale: "en-US" }), [])
+  const plugins = useMemo(() => [citationsPlugin({ source: "external", references, settings })], [references, settings])
+  return <><Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} /></>
+}`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Select a registered CSL style/locale ID or supply CSL XML as <code>style: {'{ id, template }'}</code> and
+          <code> locale: {'{ id, definition }'}</code>. Style changes refresh editor and preview without changing saved
+          citation Markdown or undo history. For a portable, self-contained file choose <code>source: "embedded"</code>
+          and include exactly one <code>bibliography bibtex</code> or <code>bibliography csl-json</code> fence. External
+          and embedded references cannot be combined. With external sources, transport the original BibTeX or CSL-JSON
+          sidecar with the Markdown. <code>:::references</code> inserts the generated, cited-only bibliography; output
+          is not persisted.
+        </p>
+        <CodeBlock>{`A result [@doe2024, p. 12; -@roe2023].
+An unresolved key stays visible: [@missing2026].
+
+\`\`\`bibliography bibtex
+@article{doe2024, title={Method}, author={Doe, Jane}, year={2024}}
+\`\`\`
+
+:::references
+:::`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Version 1 accepts bracketed citation clusters, semicolon-separated items, <code>-@</code> author suppression,
+          <code> p.</code>/<code> pp.</code> locators, and escaped JSON strings for prefixes and suffixes. Narrative
+          citations, a complete CSL style catalogue, remote DOI/ISBN lookup, and footnote citation semantics are outside
+          this plugin. It makes no network requests and displays reference fields as text, never executable HTML.
+          Citation.js modules are MIT; citeproc-js 2.5.0 is by Michael McMillan with contributions from Frank Bennett and
+          is licensed <code>CPAL-1.0 OR AGPL-1.0</code>. Check the selected license and retain attribution when distributing.
+        </p>
       </DocSection>
       <DocSection title="KaTeX equations">
         <p className="max-w-2xl text-sm text-muted-foreground">

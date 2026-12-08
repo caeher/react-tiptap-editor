@@ -169,7 +169,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     editorFeature: null,
     editorPlugin: 'citations',
     incompatibility: 'citation',
-    notes: 'Install the citations EditorPlugin for structured citations and bibliography blocks.',
+    notes: 'Install the citations EditorPlugin and provide an external reference sidecar or one embedded bibliography source; otherwise structured citations remain visible as source.',
   },
   {
     feature: 'SMILES chemistry fences',

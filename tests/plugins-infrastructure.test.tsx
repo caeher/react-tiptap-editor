@@ -268,7 +268,10 @@ test('inspection reports missing plugin ranges and ignores escapes, inline code,
   const diagnostics = inspectPluginMarkdown(source);
   expect(diagnostics.map((diagnostic) => diagnostic.requiredPlugin)).toEqual(['citations', 'math']);
   expect(diagnostics[0].source).toBe('[@key]');
-  expect(inspectPluginMarkdown(source, [{ id: 'citations' }, { id: 'math' }])).toEqual([]);
+  expect(inspectPluginMarkdown(source, [
+    { id: 'citations', citationSource: { mode: 'external', isReady: () => true } },
+    { id: 'math' },
+  ])).toEqual([]);
 });
 
 test('plugin slash item removes the query and inserts in a single undoable transaction; cancellation/read-only are inert', () => {

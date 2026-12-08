@@ -197,9 +197,11 @@ The package publishes isolated routes and `/style` subroutes for `math`,
 `chemistry`, `diagrams`, `citations`, `footnotes`, `figures`,
 `cross-references`, `toc`, and `callouts`. The root entry does not import plugin
 engines. The math route includes editable inline/display LaTeX, lazy KaTeX
-rendering, and source fallbacks. Other routes are implemented by their
-respective issues. Install an optional peer only when a selected plugin requires
-it, and keep the source fallback visible if its renderer is unavailable.
+rendering, and source fallbacks. The citations route includes local BibTeX/CSL
+import, document-wide CSL formatting, and source fallbacks. Other routes are
+implemented by their respective issues. Install an optional peer only when a
+selected plugin requires it, and keep the source fallback visible if its
+renderer is unavailable.
 
 ### LaTeX equations
 
@@ -232,6 +234,66 @@ Use `/` to insert an inline or display equation, the toolbar buttons, or the equ
 
 The traditional root entry supports ESM and CommonJS `require()`. Streaming
 continues to use the separate `/streaming` entry.
+
+### Citations and bibliography
+
+The isolated citations route parses BibTeX/CSL-JSON and formats complete
+documents with CSL. Install its optional peers only when you use it, then import
+the route stylesheet:
+
+```bash
+pnpm add @citation-js/core @citation-js/plugin-bibtex @citation-js/plugin-csl citeproc
+```
+
+```tsx
+import { useMemo, useState } from 'react';
+import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
+import {
+  citationsPlugin,
+  createCitationLibraryStore,
+  createCitationSettingsStore,
+  importBibTeX,
+} from '@caeher/react-tiptap-editor/plugins/citations';
+import '@caeher/react-tiptap-editor/plugins/citations/style';
+
+// Load and validate this application-owned sidecar before rendering the editor.
+const source = await importBibTeX(bibtexText);
+function ScientificNotes() {
+  const [markdown, setMarkdown] = useState('A result [@doe2024].\n\n:::references\n:::');
+  const references = useMemo(() => createCitationLibraryStore(source), []);
+  const settings = useMemo(() => createCitationSettingsStore({ style: 'apa', locale: 'en-US' }), []);
+  const plugins = useMemo(() => [citationsPlugin({ source: 'external', references, settings })], [references, settings]);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+Pass `plugins` to both the editable surface and preview. External references stay
+outside Markdown, so save/transport the original source or CSL-JSON sidecar with
+the document. With `source: 'embedded'`, one fenced `bibliography bibtex` or
+`bibliography csl-json` block travels in Markdown. The two source policies cannot
+be mixed. A `:::references` block marks where generated entries appear; it stores
+no formatted bibliography.
+
+Use the Insert citation toolbar or slash command to search local records. The
+accessible dialog can add multiple items, reorder them, set prefixes/suffixes,
+locators, and suppress an author; confirming is one undo step, while cancelling
+does not edit the document. Markdown supports clusters such as
+`[@doe2024, p. 12; -@roe2023]`; locators, prefixes, and suffixes are preserved
+when the document is reopened. Unknown keys remain visible as pending source.
+Only CSL style/locale IDs registered by Citation.js or XML templates supplied
+by the application are used. Updating the style or locale re-renders editor and
+preview without changing Markdown or history.
+
+The citation processor is lazy, performs no network requests, and renders
+reference data as text instead of executable HTML. Imported URLs are restricted
+to HTTP(S), and are never fetched. Citation.js modules are MIT licensed;
+`citeproc` 2.5.0 (`citeproc-js`, by Michael McMillan with contributions from
+Frank Bennett) is licensed `CPAL-1.0 OR AGPL-1.0`. Review the selected license
+and preserve its attribution when distributing the processor. The root package
+entry does not import any citation engine.
 
 ## Props Reference
 

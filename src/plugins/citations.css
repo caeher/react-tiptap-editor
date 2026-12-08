@@ -1,0 +1,174 @@
+.te-citation-node {
+  display: inline;
+  color: var(--te-text);
+  background: color-mix(in srgb, var(--te-ring-selected) 10%, transparent);
+  border-radius: 0.25rem;
+  padding: 0 0.15rem;
+}
+
+.te-citation-node[data-pending] {
+  color: var(--te-text-muted, #64748b);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.te-citation-pending,
+.te-citation-diagnostic {
+  font-size: 0.8em;
+  color: var(--te-text-muted, #64748b);
+}
+
+.te-citation-edit {
+  margin-inline-start: 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.3rem;
+  background: var(--te-bg-surface, #fff);
+  color: var(--te-text-muted, #475569);
+  font: inherit;
+  font-size: 0.7em;
+  cursor: pointer;
+}
+
+.te-citations-bibliography {
+  margin-block: 1rem;
+  border-top: 1px solid var(--te-border, #cbd5e1);
+  padding-block: 0.75rem;
+  color: var(--te-text);
+}
+
+.te-citations-bibliography h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.te-citations-bibliography ol {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.te-citations-bibliography li + li {
+  margin-block-start: 0.4rem;
+}
+
+.te-citation-source {
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  overflow-x: auto;
+  background: var(--te-bg-surface, #fff);
+}
+
+.te-citation-source-label {
+  margin-block-end: 0.35rem;
+  color: var(--te-text-muted, #64748b);
+  font-size: 0.75rem;
+}
+
+.te-citation-source pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: 0.85em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.te-citation-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 55%);
+}
+
+.te-citation-dialog {
+  display: grid;
+  gap: 0.8rem;
+  width: min(42rem, 100%);
+  max-height: min(90vh, 52rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.8rem;
+  background: var(--te-bg-surface, #fff);
+  color: var(--te-text, #0f172a);
+  box-shadow: 0 20px 60px rgb(15 23 42 / 25%);
+}
+
+.te-citation-dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.te-citation-dialog label,
+.te-citation-dialog fieldset {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.te-citation-dialog input,
+.te-citation-dialog select,
+.te-citation-dialog button {
+  min-height: 2.25rem;
+  border: 1px solid var(--te-border, #94a3b8);
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--te-bg-surface, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.te-citation-dialog input[type='checkbox'] {
+  min-height: auto;
+  width: 1rem;
+}
+
+.te-citation-dialog-results,
+.te-citation-dialog-selected {
+  display: grid;
+  gap: 0.45rem;
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.te-citation-dialog-results button {
+  text-align: start;
+}
+
+.te-citation-dialog-selected fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+}
+
+.te-citation-dialog-selected legend {
+  grid-column: 1 / -1;
+  padding-inline: 0.2rem;
+  font-weight: 600;
+}
+
+.te-citation-dialog-selected label {
+  display: flex;
+  align-items: center;
+}
+
+.te-citation-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.te-citation-dialog-actions button:last-child {
+  border-color: var(--te-ring-selected, #0891b2);
+  background: var(--te-ring-selected, #0891b2);
+  color: white;
+}
+
+.te-citation-dialog button:focus-visible,
+.te-citation-dialog input:focus-visible,
+.te-citation-dialog select:focus-visible {
+  outline: 2px solid var(--te-ring-selected, #0891b2);
+  outline-offset: 2px;
+}

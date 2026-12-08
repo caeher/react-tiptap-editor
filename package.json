@@ -135,7 +135,7 @@
     "dev:docs": "vite --config vite.config.docs.ts",
     "build:docs": "vite build --config vite.config.docs.ts",
     "preview:docs": "vite preview --config vite.config.docs.ts",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.ts src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.ts src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -164,10 +164,26 @@
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-bibtex": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
+    "citeproc": "^2.5.0"
   },
   "peerDependenciesMeta": {
     "katex": {
+      "optional": true
+    },
+    "@citation-js/core": {
+      "optional": true
+    },
+    "@citation-js/plugin-bibtex": {
+      "optional": true
+    },
+    "@citation-js/plugin-csl": {
+      "optional": true
+    },
+    "citeproc": {
       "optional": true
     }
   },
@@ -178,6 +194,10 @@
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
     "@types/node": "^25.6.2",
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-bibtex": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
+    "citeproc": "^2.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",

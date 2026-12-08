@@ -238,8 +238,15 @@ inspect their presence without importing their renderers:
 Use `Editor` and `ContentEditorPreview` with the same memoized plugin list.
 Schema, codec, or plugin ID changes require saving Markdown and remounting the
 editor; recreating an equivalent array with the same plugin objects keeps the
-current editor and undo history. The reserved routes in this release expose
-the contract only; specialized plugin renderers arrive in issues 002–010.
+current editor and undo history. Math and citations include optional renderers;
+the remaining reserved routes expose the contract until their corresponding
+issues add specialized renderers.
+
+Citation diagnostics require both the citations plugin and a usable reference
+source. An external source is an application-owned sidecar; an embedded source
+must include one complete `bibliography` fence. `inspectStreamingMarkdown`
+reports unresolved source setup without importing Citation.js or citeproc into
+the streaming entry. The editor keeps unknown citation keys visible as pending.
 
 ## Reproduce validation
 

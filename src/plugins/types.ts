@@ -7,7 +7,7 @@ export const PLUGIN_API_VERSION = 1 as const;
 
 export type PluginMode = 'editor' | 'preview';
 export type UnknownPluginSyntax = 'legacy' | 'preserve' | 'error';
-export type PluginTargetKind = 'math' | 'figure' | 'table' | 'callout' | (string & {});
+export type PluginTargetKind = 'math' | 'equation' | 'figure' | 'table' | 'callout' | (string & {});
 
 export interface PluginTarget {
   readonly id: string;

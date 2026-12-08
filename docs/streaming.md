@@ -193,11 +193,19 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Blockquote / rule | Core | Supported |
 | Fenced code | Core, optional highlighting plugin | Supported with codeBlock feature |
 | Mermaid | Mermaid plugin | Source retained as code; review required |
-| Block / inline mathematics | Math plugin | No math node; literal Markdown conversion can lose semantics; review required |
+| Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
 | Footnotes | Core | No footnote node; review required |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
+
+The `math` option in `StreamingContentPreview` is a Streamdown renderer. It is
+separate from `mathPlugin` at `@caeher/react-tiptap-editor/plugins/math`, which
+adds editable inline and display equation nodes to `Editor` and the read-only
+preview. Install `katex`, import that isolated route, and pass the same memoized
+plugin instance to both editor surfaces. With it enabled, the TeX remains the
+canonical Markdown source and handoff no longer needs math-specific loss
+confirmation. The root package entry still does not import KaTeX.
 
 Pass installed editor plugin IDs to `inspectStreamingMarkdown` to skip constructs
 with registered codecs. The third argument accepts plugin objects or `{ id }`

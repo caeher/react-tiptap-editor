@@ -1,0 +1,324 @@
+{
+  "generatedAt": "2026-12-08T07:26:21.577Z",
+  "environment": {
+    "platform": "win32 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "release": "v22.23.4",
+    "architecture": "x64",
+    "katex": "0.19.1"
+  },
+  "rendering": {
+    "engine": "KaTeX renderToString in Node, without DOM rendering",
+    "equations": 100,
+    "warmupRuns": 1,
+    "measuredRuns": 10,
+    "options": {
+      "displayMode": false,
+      "output": "htmlAndMathml",
+      "trust": false,
+      "throwOnError": true,
+      "maxExpand": 1000,
+      "maxSize": 20
+    },
+    "samplesMs": [
+      24.32,
+      27.9,
+      18.15,
+      20.75,
+      18.73,
+      16.1,
+      14.29,
+      29.71,
+      30.42,
+      15.29
+    ],
+    "minMs": 14.29,
+    "medianMs": 19.74,
+    "meanMs": 21.57,
+    "maxMs": 30.42
+  },
+  "isolatedConsumer": {
+    "entry": "src/plugin-entries/math.tsx",
+    "bundler": "esbuild; browser ESM; minified; dynamic imports split into assets",
+    "external": [
+      "react",
+      "react-dom",
+      "@tiptap/*",
+      "lucide-react"
+    ],
+    "bundled": [
+      "mathPlugin route and KaTeX peer renderer"
+    ],
+    "javascriptFiles": [
+      {
+        "file": "katex-WI2VYSNO.js",
+        "rawBytes": 268415,
+        "gzipBytes": 77670
+      },
+      {
+        "file": "math.js",
+        "rawBytes": 10323,
+        "gzipBytes": 4048
+      }
+    ],
+    "javascriptRawBytes": 278738,
+    "javascriptGzipBytes": 81718,
+    "styles": [
+      {
+        "file": "src/plugins/math.css",
+        "rawBytes": 4577,
+        "gzipBytes": 1217
+      },
+      {
+        "file": "katex/dist/katex.min.css",
+        "rawBytes": 24793,
+        "gzipBytes": 3625
+      }
+    ],
+    "katexFontAssets": {
+      "count": 60,
+      "rawBytes": 1076572,
+      "files": [
+        {
+          "file": "KaTeX_AMS-Regular.woff2",
+          "rawBytes": 28076
+        },
+        {
+          "file": "KaTeX_AMS-Regular.woff",
+          "rawBytes": 33516
+        },
+        {
+          "file": "KaTeX_AMS-Regular.ttf",
+          "rawBytes": 63632
+        },
+        {
+          "file": "KaTeX_Caligraphic-Bold.woff2",
+          "rawBytes": 6912
+        },
+        {
+          "file": "KaTeX_Caligraphic-Bold.woff",
+          "rawBytes": 7716
+        },
+        {
+          "file": "KaTeX_Caligraphic-Bold.ttf",
+          "rawBytes": 12368
+        },
+        {
+          "file": "KaTeX_Caligraphic-Regular.woff2",
+          "rawBytes": 6908
+        },
+        {
+          "file": "KaTeX_Caligraphic-Regular.woff",
+          "rawBytes": 7656
+        },
+        {
+          "file": "KaTeX_Caligraphic-Regular.ttf",
+          "rawBytes": 12344
+        },
+        {
+          "file": "KaTeX_Fraktur-Bold.woff2",
+          "rawBytes": 11348
+        },
+        {
+          "file": "KaTeX_Fraktur-Bold.woff",
+          "rawBytes": 13296
+        },
+        {
+          "file": "KaTeX_Fraktur-Bold.ttf",
+          "rawBytes": 19584
+        },
+        {
+          "file": "KaTeX_Fraktur-Regular.woff2",
+          "rawBytes": 11316
+        },
+        {
+          "file": "KaTeX_Fraktur-Regular.woff",
+          "rawBytes": 13208
+        },
+        {
+          "file": "KaTeX_Fraktur-Regular.ttf",
+          "rawBytes": 19572
+        },
+        {
+          "file": "KaTeX_Main-Bold.woff2",
+          "rawBytes": 25324
+        },
+        {
+          "file": "KaTeX_Main-Bold.woff",
+          "rawBytes": 29912
+        },
+        {
+          "file": "KaTeX_Main-Bold.ttf",
+          "rawBytes": 51336
+        },
+        {
+          "file": "KaTeX_Main-BoldItalic.woff2",
+          "rawBytes": 16780
+        },
+        {
+          "file": "KaTeX_Main-BoldItalic.woff",
+          "rawBytes": 19412
+        },
+        {
+          "file": "KaTeX_Main-BoldItalic.ttf",
+          "rawBytes": 32968
+        },
+        {
+          "file": "KaTeX_Main-Italic.woff2",
+          "rawBytes": 16988
+        },
+        {
+          "file": "KaTeX_Main-Italic.woff",
+          "rawBytes": 19676
+        },
+        {
+          "file": "KaTeX_Main-Italic.ttf",
+          "rawBytes": 33580
+        },
+        {
+          "file": "KaTeX_Main-Regular.woff2",
+          "rawBytes": 26272
+        },
+        {
+          "file": "KaTeX_Main-Regular.woff",
+          "rawBytes": 30772
+        },
+        {
+          "file": "KaTeX_Main-Regular.ttf",
+          "rawBytes": 53580
+        },
+        {
+          "file": "KaTeX_Math-BoldItalic.woff2",
+          "rawBytes": 16400
+        },
+        {
+          "file": "KaTeX_Math-BoldItalic.woff",
+          "rawBytes": 18668
+        },
+        {
+          "file": "KaTeX_Math-BoldItalic.ttf",
+          "rawBytes": 31196
+        },
+        {
+          "file": "KaTeX_Math-Italic.woff2",
+          "rawBytes": 16440
+        },
+        {
+          "file": "KaTeX_Math-Italic.woff",
+          "rawBytes": 18748
+        },
+        {
+          "file": "KaTeX_Math-Italic.ttf",
+          "rawBytes": 31308
+        },
+        {
+          "file": "KaTeX_SansSerif-Bold.woff2",
+          "rawBytes": 12216
+        },
+        {
+          "file": "KaTeX_SansSerif-Bold.woff",
+          "rawBytes": 14408
+        },
+        {
+          "file": "KaTeX_SansSerif-Bold.ttf",
+          "rawBytes": 24504
+        },
+        {
+          "file": "KaTeX_SansSerif-Italic.woff2",
+          "rawBytes": 12028
+        },
+        {
+          "file": "KaTeX_SansSerif-Italic.woff",
+          "rawBytes": 14112
+        },
+        {
+          "file": "KaTeX_SansSerif-Italic.ttf",
+          "rawBytes": 22364
+        },
+        {
+          "file": "KaTeX_SansSerif-Regular.woff2",
+          "rawBytes": 10344
+        },
+        {
+          "file": "KaTeX_SansSerif-Regular.woff",
+          "rawBytes": 12316
+        },
+        {
+          "file": "KaTeX_SansSerif-Regular.ttf",
+          "rawBytes": 19436
+        },
+        {
+          "file": "KaTeX_Script-Regular.woff2",
+          "rawBytes": 9644
+        },
+        {
+          "file": "KaTeX_Script-Regular.woff",
+          "rawBytes": 10588
+        },
+        {
+          "file": "KaTeX_Script-Regular.ttf",
+          "rawBytes": 16648
+        },
+        {
+          "file": "KaTeX_Size1-Regular.woff2",
+          "rawBytes": 5468
+        },
+        {
+          "file": "KaTeX_Size1-Regular.woff",
+          "rawBytes": 6496
+        },
+        {
+          "file": "KaTeX_Size1-Regular.ttf",
+          "rawBytes": 12228
+        },
+        {
+          "file": "KaTeX_Size2-Regular.woff2",
+          "rawBytes": 5208
+        },
+        {
+          "file": "KaTeX_Size2-Regular.woff",
+          "rawBytes": 6188
+        },
+        {
+          "file": "KaTeX_Size2-Regular.ttf",
+          "rawBytes": 11508
+        },
+        {
+          "file": "KaTeX_Size3-Regular.woff2",
+          "rawBytes": 3624
+        },
+        {
+          "file": "KaTeX_Size3-Regular.woff",
+          "rawBytes": 4420
+        },
+        {
+          "file": "KaTeX_Size3-Regular.ttf",
+          "rawBytes": 7588
+        },
+        {
+          "file": "KaTeX_Size4-Regular.woff2",
+          "rawBytes": 4928
+        },
+        {
+          "file": "KaTeX_Size4-Regular.woff",
+          "rawBytes": 5980
+        },
+        {
+          "file": "KaTeX_Size4-Regular.ttf",
+          "rawBytes": 10364
+        },
+        {
+          "file": "KaTeX_Typewriter-Regular.woff2",
+          "rawBytes": 13568
+        },
+        {
+          "file": "KaTeX_Typewriter-Regular.woff",
+          "rawBytes": 16028
+        },
+        {
+          "file": "KaTeX_Typewriter-Regular.ttf",
+          "rawBytes": 27556
+        }
+      ]
+    }
+  }
+}

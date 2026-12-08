@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
+      '@caeher/react-tiptap-editor/plugins/math/style': resolve(__dirname, '../src/plugins/math.css'),
+      '@caeher/react-tiptap-editor/plugins/math': resolve(__dirname, '../src/plugin-entries/math.tsx'),
       '@caeher/react-tiptap-editor': resolve(__dirname, '../src/index.ts'),
     },
   },

@@ -133,6 +133,9 @@ function Installation() {
           <li>
             <code>@tailwindcss/typography</code> for <code>prose</code> classes
           </li>
+          <li>
+            Optional for scientific equations: <code>katex</code> (install only when using <code>mathPlugin</code>)
+          </li>
         </ul>
       </DocSection>
       <DocSection title="Install">
@@ -279,8 +282,59 @@ const extensions = createEditorExtensions({ plugins, config })`
           route and its CSS. The root editor entry does not import scientific engines; renderer helpers defer imports
           and retain source on load errors.
         </p>
-        <CodeBlock lang="tsx">{`import { PLUGIN_ID } from "@caeher/react-tiptap-editor/plugins/math"
-import "@caeher/react-tiptap-editor/plugins/math/style"`}</CodeBlock>
+        <CodeBlock lang="tsx">{`import { mathPlugin } from "@caeher/react-tiptap-editor/plugins/math"
+import "@caeher/react-tiptap-editor/plugins/math/style"
+import "katex/dist/katex.min.css"`}</CodeBlock>
+      </DocSection>
+      <DocSection title="KaTeX equations">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Install the optional <code>katex</code> peer with <code>pnpm add katex</code>. The factory lives at the
+          isolated <code>/plugins/math</code> route; the root entry does not import KaTeX. Import both the plugin
+          stylesheet and KaTeX stylesheet so its bundled fonts resolve in your app.
+        </p>
+        <CodeBlock lang="tsx">{`const plugins = useMemo(() => [mathPlugin({
+  macros: { "\\\\RR": "\\\\mathbb{R}" },
+})], [])
+
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+<ContentEditorPreview content={markdown} plugins={plugins} />`}</CodeBlock>
+        <DocSection title="Markdown syntax and source">
+          <CodeBlock lang="tsx">{`Inline: $E=mc^2$ and $\\sigma_x$.
+
+$$ {#eq:energy}
+\\int_0^1 x^2\\,dx = \\frac{1}{3}
+$$
+
+Literal dollar: \\$5. Code stays code: \`$x_i$\`.`}</CodeBlock>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Inline delimiters require non-space content immediately after the opening dollar and before the closing
+            dollar. A closing dollar followed by a digit is not math, so prices such as <code>$5</code> and <code>$10</code>
+            remain text. Use <code>\\$</code> for a literal dollar. Fenced code and code spans are never parsed as math.
+            Unclosed delimiters remain source. TeX is stored as an atomic node, so underscores and asterisks inside an
+            equation cannot become Markdown marks. KaTeX supports a TeX subset; unsupported commands remain recoverable
+            in the editor and report a render diagnostic.
+          </p>
+        </DocSection>
+        <DocSection title="Renderer choice">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-xs">
+              <thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Engine</th><th className="py-2 pr-3">Fit</th><th className="py-2">Tradeoff</th></tr></thead>
+              <tbody>
+                <tr className="border-b border-border align-top"><td className="py-2 pr-3">KaTeX (initial)</td><td className="py-2 pr-3">Synchronous render API, HTML + MathML, lazy browser loading</td><td className="py-2">Smaller integration surface; supports a TeX subset and needs explicit CSS/fonts.</td></tr>
+                <tr className="border-b border-border align-top"><td className="py-2 pr-3">MathJax 4</td><td className="py-2 pr-3">TeX, MathML, AsciiMath, SVG/CHTML, expression exploration</td><td className="py-2">Broader interactive accessibility, with more asynchronous component and font setup.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="max-w-2xl text-xs text-muted-foreground">This is an integration comparison, not a size or speed benchmark.</p>
+        </DocSection>
+        <DocSection title="Editing and accessibility">
+          <ul className="grid max-w-2xl list-disc gap-2 pl-5 text-sm text-muted-foreground">
+            <li>The edit dialog has a labelled LaTeX textarea, Cancel and Save buttons, Escape cancellation, and returns focus to the equation control. Enter adds a line; Ctrl/⌘+Enter saves one undo step.</li>
+            <li>The visual KaTeX HTML is hidden from assistive technology while its MathML remains available. During load or render errors, the original source and a live diagnostic remain visible.</li>
+            <li>The preview uses the same nodes and codec but has no edit controls. Its Copy LaTeX source button copies the stored TeX.</li>
+            <li>Labels such as <code>{'{#eq:energy}'}</code> register equation targets for cross-reference plugins. Do not combine an equation label with a KaTeX <code>\\tag</code>.</li>
+          </ul>
+        </DocSection>
       </DocSection>
     </>
   )

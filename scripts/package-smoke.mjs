@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,21 @@ function run(command, args, cwd) {
 }
 const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', workspace], root));
 const tarball = join(workspace, packed[0].filename);
+const rootImportsMath = /(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*['"]katex(?:\/[^'"]*)?['"]/.test(
+  readFileSync(join(root, 'dist/index.js'), 'utf8') + readFileSync(join(root, 'dist/index.cjs'), 'utf8'),
+);
+if (rootImportsMath) throw new Error('The package root statically imports KaTeX.');
+const packedPaths = new Set(packed[0].files.map((file) => file.path));
+if (!packedPaths.has('dist/plugins/math.js') || !packedPaths.has('dist/plugins/math.css') || !packedPaths.has('dist/plugins/math.d.ts')) {
+  throw new Error('The math route, style route, or declarations are missing from the tarball.');
+}
+if (!readFileSync(join(root, 'dist/plugins/math.css'), 'utf8').includes('.te-math-node')) {
+  throw new Error('The packaged math stylesheet is missing its editor styles.');
+}
+const katexCssPath = join(root, 'node_modules/katex/dist/katex.min.css');
+if (!existsSync(katexCssPath) || !existsSync(join(root, 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) {
+  throw new Error('The explicit KaTeX stylesheet or its font assets cannot be resolved.');
+}
 const results = [];
 for (const major of [18, 19]) {
   const consumer = join(workspace, `react-${major}`); mkdirSync(consumer);
@@ -35,6 +51,9 @@ for (const major of [18, 19]) {
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
   writeFileSync(join(consumer, 'traditional.mjs'), readFileSync(join(root, 'scripts', 'package-traditional.mjs'), 'utf8'));
   const traditional = JSON.parse(run(process.execPath, ['traditional.mjs'], consumer).split('\n').at(-1));
+  writeFileSync(join(consumer, 'math-route.mjs'), `import { mathPlugin, PLUGIN_ID } from '${manifest.name}/plugins/math';\nconst plugin = mathPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const mathRoute = JSON.parse(run(process.execPath, ['math-route.mjs'], consumer).split('\n').at(-1));
+  if (mathRoute.plugin !== 'math' || mathRoute.route !== 'math') throw new Error('The math package route could not be loaded without rendering.');
   writeFileSync(join(consumer, 'commonjs.cjs'), readFileSync(join(root, 'scripts', 'package-cjs-consumer.cjs'), 'utf8'));
   const commonJS = JSON.parse(run(process.execPath, ['commonjs.cjs'], consumer).split('\n').at(-1));
   if (!commonJS.commonJS || !commonJS.dynamicImport) throw new Error('CommonJS consumer did not load an ESM-only renderer.');
@@ -43,7 +62,7 @@ for (const major of [18, 19]) {
   const streaming = JSON.parse(run(process.execPath, ['streaming.mjs'], consumer).split('\n').at(-1));
   writeFileSync(join(consumer, 'consumer.tsx'), `
 import { Editor, ContentEditorPreview, type EditorProps } from '${manifest.name}';
-import { PLUGIN_ID as mathPlugin, type EditorPlugin as MathPlugin } from '${manifest.name}/plugins/math';
+import { PLUGIN_ID as mathPlugin, mathPlugin as createMathPlugin, type EditorPlugin as MathPlugin, type MathPluginOptions } from '${manifest.name}/plugins/math';
 import { PLUGIN_ID as chemistryPlugin, type EditorPlugin as ChemistryPlugin } from '${manifest.name}/plugins/chemistry';
 import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from '${manifest.name}/plugins/diagrams';
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '${manifest.name}/plugins/citations';
@@ -66,10 +85,12 @@ import '${manifest.name}/plugins/toc/style';
 import '${manifest.name}/plugins/callouts/style';
 const props: EditorProps = {content:'hello'};
 const pluginContracts: Array<[string, MathPlugin | ChemistryPlugin | DiagramsPlugin | CitationsPlugin | FootnotesPlugin | FiguresPlugin | CrossReferencesPlugin | TocPlugin | CalloutsPlugin]> = [];
+const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
+const mathInstance: MathPlugin = createMathPlugin(mathOptions);
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 `);
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2023', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['consumer.tsx'] }));

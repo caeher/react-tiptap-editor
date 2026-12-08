@@ -223,33 +223,49 @@ export function createPluginComposition(options: PluginCompositionOptions): Plug
       onBeforeCreate() {
         if (mode !== 'editor') return;
         const editor = this.editor;
+        const cleanups: Array<() => void> = [];
+        let active = true;
+        let subscribedTargets = false;
+        const refreshTargets = () => targets.update(targetProviders.flatMap((provider) => provider.getTargets(editor)));
+        const cleanupLifecycle = () => {
+          if (!active) return;
+          active = false;
+          if (subscribedTargets) editor.off('transaction', refreshTargets);
+          for (const cleanup of cleanups.reverse()) cleanup();
+          targets.update([]);
+        };
+        editor.on('destroy', cleanupLifecycle);
         queueMicrotask(() => {
-          if (editor.isDestroyed) return;
-          const cleanups: Array<() => void> = [];
+          if (!active || editor.isDestroyed) {
+            cleanupLifecycle();
+            return;
+          }
           try {
             for (const callback of setup) {
               const cleanup = callback(editor);
               if (typeof cleanup === 'function') {
-                let active = true;
-                cleanups.push(() => { if (active) { active = false; cleanup(); } });
+                let cleanupActive = true;
+                const runCleanup = () => {
+                  if (!cleanupActive) return;
+                  cleanupActive = false;
+                  cleanup();
+                };
+                if (active) cleanups.push(runCleanup);
+                else runCleanup();
               }
+              if (!active || editor.isDestroyed) break;
             }
           } catch (error) {
-            for (const cleanup of cleanups.reverse()) cleanup();
+            cleanupLifecycle();
             throw error;
           }
-          const refreshTargets = () => targets.update(targetProviders.flatMap((provider) => provider.getTargets(editor)));
+          if (!active || editor.isDestroyed) {
+            cleanupLifecycle();
+            return;
+          }
           refreshTargets();
           editor.on('transaction', refreshTargets);
-          let active = true;
-          const cleanupLifecycle = () => {
-            if (!active) return;
-            active = false;
-            editor.off('transaction', refreshTargets);
-            for (const cleanup of cleanups.reverse()) cleanup();
-            targets.update([]);
-          };
-          editor.on('destroy', cleanupLifecycle);
+          subscribedTargets = true;
         });
       },
     }),

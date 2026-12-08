@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 for (const [source, name] of [['src/components/editor/editor.css', 'index'], ['src/streaming/streaming.css', 'streaming']]) {
   copyFileSync(source, `dist/${name}.css`);
@@ -16,7 +16,10 @@ for (const name of ['math', 'chemistry', 'diagrams', 'citations', 'footnotes', '
     }
   }
   copyFileSync(`dist/plugin-entries/${name}.d.ts`, `dist/plugins/${name}.d.ts`);
-  copyFileSync('src/plugins/plugin.css', `dist/plugins/${name}.css`);
+  const pluginStyles = name === 'math'
+    ? readFileSync('src/plugins/math.css', 'utf8')
+    : readFileSync('src/plugins/plugin.css', 'utf8');
+  writeFileSync(`dist/plugins/${name}.css`, pluginStyles);
   writeFileSync(`dist/plugins/${name}.css.d.ts`, 'export {};\n');
 }
 rmSync('dist/plugin-entries', { recursive: true, force: true });

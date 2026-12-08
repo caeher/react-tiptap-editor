@@ -16,6 +16,7 @@ import { createPluginSlashCommand, createPluginComposition } from '../src/plugin
 import { Editor } from '../src/components/editor/Editor';
 import { ContentEditorPreview } from '../src/components/editor/ContentEditorPreview';
 
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const InlineChip = Node.create({
   name: 'fixtureInline',
@@ -355,6 +356,7 @@ test('StrictMode cleans setup effects once without sharing mutable plugin state'
   const mounted = await mount(<StrictMode><Editor content="Strict" plugins={[plugin]} config={{ features: { ...DEFAULT_EDITOR_CONFIG.features, codeBlock: false } }} /></StrictMode>);
   expect(setup.mock.calls.length - cleanup.mock.calls.length).toBe(1);
   await mounted.unmount();
+  await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 5)); });
   expect(setup.mock.calls.length).toBe(cleanup.mock.calls.length);
 });
 

@@ -25,6 +25,14 @@ $packLines = & npm pack --silent --ignore-scripts --json --cache $npmCache --pac
 if ($LASTEXITCODE -ne 0) { throw "npm pack failed: $([string]::Join([Environment]::NewLine, $packLines))" }
 $packed = ([string]::Join([Environment]::NewLine, $packLines)) | ConvertFrom-Json
 $tarball = Join-Path $workspace $packed[0].filename
+$rootBundle = [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.js')) + [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.cjs'))
+if ([regex]::IsMatch($rootBundle, '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["'']katex(?:/[^"'']*)?["'']')) { throw 'The package root statically imports KaTeX.' }
+$packedPaths = @($packed[0].files | ForEach-Object { $_.path })
+foreach ($requiredPath in @('dist/plugins/math.js', 'dist/plugins/math.css', 'dist/plugins/math.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The math tarball is missing $requiredPath." }
+}
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
+if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
 foreach ($major in @(18, 19)) {
@@ -57,6 +65,11 @@ foreach ($major in @(18, 19)) {
     $ErrorActionPreference = $previousErrorActionPreference
     if ($traditionalExitCode -ne 0) { throw "React $major traditional ESM/CJS smoke failed: $([string]::Join([Environment]::NewLine, $traditionalOutput))" }
     $traditional = Read-LastJsonLine $traditionalOutput "React $major traditional smoke"
+    Write-Utf8File (Join-Path $consumer 'math-route.mjs') "import { mathPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/math';`nconst plugin = mathPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $mathRouteOutput = & node math-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major math route consumer failed: $([string]::Join([Environment]::NewLine, $mathRouteOutput))" }
+    $mathRoute = Read-LastJsonLine $mathRouteOutput "React $major math route consumer"
+    if ($mathRoute.plugin -ne 'math' -or $mathRoute.route -ne 'math') { throw "React $major math route failed without rendering." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1
@@ -76,7 +89,7 @@ foreach ($major in @(18, 19)) {
     $packageName = $manifest.name
     $consumerTypeScript = @"
 import { Editor, ContentEditorPreview, type EditorProps } from '$packageName';
-import { PLUGIN_ID as mathPlugin, type EditorPlugin as MathPlugin } from '$packageName/plugins/math';
+import { PLUGIN_ID as mathPlugin, mathPlugin as createMathPlugin, type EditorPlugin as MathPlugin, type MathPluginOptions } from '$packageName/plugins/math';
 import { PLUGIN_ID as chemistryPlugin, type EditorPlugin as ChemistryPlugin } from '$packageName/plugins/chemistry';
 import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from '$packageName/plugins/diagrams';
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '$packageName/plugins/citations';
@@ -99,10 +112,12 @@ import '$packageName/plugins/toc/style';
 import '$packageName/plugins/callouts/style';
 const props: EditorProps = {content:'hello'};
 const pluginContracts: Array<[string, MathPlugin | ChemistryPlugin | DiagramsPlugin | CitationsPlugin | FootnotesPlugin | FiguresPlugin | CrossReferencesPlugin | TocPlugin | CalloutsPlugin]> = [];
+const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
+const mathInstance: MathPlugin = createMathPlugin(mathOptions);
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 "@
     Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript

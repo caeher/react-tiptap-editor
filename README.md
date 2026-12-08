@@ -24,9 +24,9 @@ Install the package in your React application:
 npm install @caeher/react-tiptap-editor
 ```
 
-Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application.
+Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application. KaTeX is an optional peer used only by the separate scientific math plugin route.
 
-No additional packages are needed for editor or streaming functionality. Keep the stylesheet imports and Tailwind setup described below.
+No additional packages are needed for the core editor or streaming functionality. Install KaTeX only when enabling the scientific math plugin. Keep the stylesheet imports and Tailwind setup described below.
 
 ### Tailwind Typography
 
@@ -195,11 +195,40 @@ memoized plugin objects does not recreate the editor or discard history.
 
 The package publishes isolated routes and `/style` subroutes for `math`,
 `chemistry`, `diagrams`, `citations`, `footnotes`, `figures`,
-`cross-references`, `toc`, and `callouts`. This release contains route markers
-and the shared contract; the specialized plugin implementations and rendering
-engines are delivered by the dependent issues. The root entry does not import
-those engines. Install an optional peer only when a selected plugin requires
+`cross-references`, `toc`, and `callouts`. The root entry does not import plugin
+engines. The math route includes editable inline/display LaTeX, lazy KaTeX
+rendering, and source fallbacks. Other routes are implemented by their
+respective issues. Install an optional peer only when a selected plugin requires
 it, and keep the source fallback visible if its renderer is unavailable.
+
+### LaTeX equations
+
+Install the optional KaTeX peer and import the isolated plugin and both stylesheets. Importing the root entry alone does not load KaTeX.
+
+```bash
+pnpm add katex
+```
+
+```tsx
+import { useMemo, useState } from 'react';
+import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
+import { mathPlugin } from '@caeher/react-tiptap-editor/plugins/math';
+import '@caeher/react-tiptap-editor/plugins/math/style';
+import 'katex/dist/katex.min.css';
+
+function ScientificNotes() {
+  const [markdown, setMarkdown] = useState('Energy is $E=mc^2$.');
+  const plugins = useMemo(() => [mathPlugin()], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+Inline math uses `$…$` without whitespace next to the delimiters; display math uses `$$` on its own lines. `\$` is a literal dollar, and code spans/fences are left as code. A dollar followed by a digit is treated as currency (`$5`), not math. TeX stays in the Markdown source and is not parsed for bold/italic marks. The parser supports a KaTeX subset; unsupported commands, incomplete delimiters, and render errors keep their source available. KaTeX runs with `trust: false`, HTML+MathML output, `maxExpand: 1000`, and `maxSize: 20`.
+
+Use `/` to insert an inline or display equation, the toolbar buttons, or the equation node's edit dialog. In the dialog, Enter inserts a line break, Ctrl/⌘+Enter saves, and Escape cancels. Saving is one undoable change. The read-only preview uses the same schema and KaTeX output, keeps the MathML accessible, and exposes a Copy LaTeX source button.
 
 The traditional root entry supports ESM and CommonJS `require()`. Streaming
 continues to use the separate `/streaming` entry.

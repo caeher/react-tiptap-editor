@@ -1,20 +1,21 @@
 # Streaming release evidence
 
-Validation date: 2026-12-05. This prepares issue #5; nothing was published and the
-package version is 1.9.0. Run the commands in [the guide](../docs/streaming.md)
-to regenerate the JSON measurements on another machine.
+Validation date: 2026-12-08. This combines the existing streaming evidence with
+the math plugin verification; nothing was published and the package version is
+1.9.0. Streaming timing data below was recorded on 2026-12-05; see the math
+section for the 2026-12-08 renderer baseline.
 
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| `pnpm test` | 14 Vitest integration tests + 3 controller tests pass |
-| `pnpm lint` | Pass; render-time handoff ref read corrected |
-| `pnpm exec tsc --noEmit` | Pass |
-| `pnpm exec tsc -p playground/tsconfig.app.json --ignoreDeprecations 6.0` | Pass |
+| `pnpm test` | 44 Vitest tests + 3 Node streaming tests pass |
+| `pnpm lint` | Pass without warnings |
+| `pnpm typecheck` | Pass |
 | `pnpm build` | Pass, including declarations for public CSS exports |
-| `pnpm build:playground` | Pass; large-chunk warning from optional plugin/language bundles |
-| `pnpm test:package` | ESM imports/mount, styles/types, streaming SSR/hydration pass on React 18.3.1 and 19.3.1 |
+| `pnpm build:docs` | Pass; large renderer/language chunk warning |
+| `pnpm build:playground` | Pass; large optional plugin/language chunk warning |
+| `pnpm test:package` | ESM/CJS imports and mount, plugin routes, styles/types, streaming SSR/hydration pass on React 18.3.1 and 19.3.1 |
 | Single-package installation | Runtime dependencies install transitively; Editor, ContentEditorPreview, and streaming are checked on React 18 and 19 |
 | Additional traditional CommonJS probe | Known dependency failure; see follow-up below |
 
@@ -75,6 +76,24 @@ BrowserOS neo / Chromium, local Vite playground, default React 19 installation:
 - `aria-busy`, a labelled focusable preview and terminal status text are present;
   reception does not focus the editor. This is a focused review, not a full
   screen-reader or automated WCAG audit.
+
+## Math renderer
+
+Recorded 2026-12-08 on Windows 11 x64, Intel Core i7-1185G7, Node 22.23.4,
+KaTeX 0.19.1. Reproduce with `pnpm benchmark:math`; the command bundles the
+isolated `/plugins/math` consumer with KaTeX as a split ESM asset, then runs
+100 deterministic fractions, matrices, integrals, and sums through KaTeX's real
+`renderToString` implementation in Node. It warms once and measures ten full
+corpora. This is a local baseline without pass/fail thresholds, not a comparison
+against MathJax or a browser paint benchmark.
+
+The median time for 100 equations was 19.74 ms (21.57 ms mean; 14.29–30.42 ms
+range). The isolated consumer emitted 278,738 JavaScript bytes (81,718 bytes
+gzip across the entry and KaTeX renderer chunk). The plugin and KaTeX styles
+totaled 29,370 raw bytes (4,842 gzip). KaTeX's CSS references 60 font assets
+across alternate formats, totaling 1,076,572 raw bytes; browsers normally fetch
+the preferred WOFF2 assets rather than every fallback format. Raw environment,
+sample, asset, and option data: [math-performance.json](math-performance.json).
 
 ## Known limits and follow-up
 

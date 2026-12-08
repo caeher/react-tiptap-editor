@@ -1,11 +1,13 @@
 import type { Editor as TiptapEditor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo, useRef } from 'react';
-import { createEditorExtensions } from './extensions';
+import { createEditorExtensionSet } from './extensions';
 import { EditorToolbar } from './EditorToolbar';
 import { EditorCodeBlockBar } from './EditorCodeBlockBar';
 import { EditorBubbleMenu } from './EditorBubbleMenu';
-import { EditorConfigContext, DEFAULT_EDITOR_CONFIG, type EditorConfig, uploadImage, cx } from './EditorConfig';
+import { EditorConfigContext, DEFAULT_EDITOR_CONFIG, type EditorConfig, mergeEditorConfig, useLiveEditorConfig, uploadImage, cx } from './EditorConfig';
+import type { EditorPlugin, UnknownPluginSyntax } from '../../plugins/types';
+import { useStableFeatureSchema, useStablePluginList, useStablePluginSyntax } from '../../plugins/react';
 
 function getMarkdown(editor: TiptapEditor): string {
   const storage = editor.storage as { markdown?: { getMarkdown?: () => string } };
@@ -20,24 +22,14 @@ export type EditorProps = {
   editable?: boolean;
   className?: string;
   config?: Partial<EditorConfig>;
+  /** Trusted, opt-in schema/UI/Markdown extensions. Memoize plugin instances. */
+  plugins?: readonly EditorPlugin[];
+  /** Handling for known syntax whose plugin is not installed. Defaults to legacy. */
+  unknownPluginSyntax?: UnknownPluginSyntax;
   toolbarExtra?: React.ReactNode;
   /** Access the live editor for optional integrations. Receives null on cleanup. */
   onEditorReady?: (editor: TiptapEditor | null) => void;
 };
-
-function mergeConfig(
-  defaults: EditorConfig,
-  overrides?: Partial<EditorConfig>
-): EditorConfig {
-  if (!overrides) return defaults;
-  return {
-    features: { ...defaults.features, ...overrides.features },
-    image: { ...defaults.image, ...overrides.image },
-    theme: overrides.theme ?? defaults.theme,
-    customSlashItems: overrides.customSlashItems ?? defaults.customSlashItems,
-    unstyled: overrides.unstyled ?? defaults.unstyled,
-  };
-}
 
 export function Editor({
   content = '',
@@ -46,11 +38,23 @@ export function Editor({
   editable = true,
   className = '',
   config: userConfig,
+  plugins: userPlugins,
+  unknownPluginSyntax = 'legacy',
   toolbarExtra,
   onEditorReady,
 }: EditorProps) {
-  const config = useMemo(() => mergeConfig(DEFAULT_EDITOR_CONFIG, userConfig), [userConfig]);
-  const extensions = useMemo(() => createEditorExtensions({ placeholder, config }), [placeholder, config]);
+  const config = mergeEditorConfig(DEFAULT_EDITOR_CONFIG, userConfig);
+  const liveConfig = useLiveEditorConfig(config);
+  const plugins = useStablePluginList(userPlugins);
+  const syntaxMode = useStablePluginSyntax(unknownPluginSyntax);
+  useStableFeatureSchema(config.features);
+  const extensionSet = useMemo(() => createEditorExtensionSet({
+    placeholder,
+    config: liveConfig,
+    plugins,
+    unknownPluginSyntax: syntaxMode,
+  }), [placeholder, liveConfig, plugins, syntaxMode]);
+  const extensions = extensionSet.extensions;
 
   const syncingFromParent = useRef(false);
 
@@ -129,7 +133,7 @@ export function Editor({
         data-theme={config.theme}
         data-unstyled={config.unstyled ? '' : undefined}
       >
-        <EditorToolbar editor={editor} extra={toolbarExtra} />
+        <EditorToolbar editor={editor} extra={toolbarExtra} pluginItems={extensionSet.composition.toolbarItems} />
         <EditorCodeBlockBar editor={editor} />
         <EditorBubbleMenu editor={editor} />
         <EditorContent editor={editor} className="tiptap-root" />

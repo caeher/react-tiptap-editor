@@ -108,6 +108,16 @@ export default defineConfig({
   base: pagesBase(),
   resolve: {
     alias: [
+      ...['math', 'chemistry', 'diagrams', 'citations', 'footnotes', 'figures', 'cross-references', 'toc', 'callouts'].flatMap((plugin) => [
+        {
+          find: `@caeher/react-tiptap-editor/plugins/${plugin}/style`,
+          replacement: resolve(projectRoot, 'src/plugins/plugin.css'),
+        },
+        {
+          find: `@caeher/react-tiptap-editor/plugins/${plugin}`,
+          replacement: resolve(projectRoot, `src/plugin-entries/${plugin}.ts`),
+        },
+      ]),
       {
         find: "@caeher/react-tiptap-editor/streaming/style",
         replacement: resolve(projectRoot, "src/streaming/streaming.css"),

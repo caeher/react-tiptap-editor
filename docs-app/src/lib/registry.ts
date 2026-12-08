@@ -3,6 +3,7 @@ export type PageStatus = "new" | "beta"
 export type DocCategory =
   | "Getting started"
   | "Editor"
+  | "Plugins"
   | "Streaming"
   | "Reference"
 
@@ -44,6 +45,12 @@ export const DOC_PAGES: RegistryEntry<DocCategory>[] = [
     title: "Content preview",
     description: "Read-only ContentEditorPreview with the same rendering stack.",
     category: "Editor",
+  },
+  {
+    slug: "plugins",
+    title: "Plugins",
+    description: "Versioned plugin contract, isolated routes, capability matrix, and remount behavior.",
+    category: "Plugins",
   },
   {
     slug: "configuration",
@@ -114,6 +121,7 @@ export const DOC_PAGES: RegistryEntry<DocCategory>[] = [
 export const DOC_CATEGORIES: DocCategory[] = [
   "Getting started",
   "Editor",
+  "Plugins",
   "Streaming",
   "Reference",
 ]

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { Editor, Range } from '@tiptap/core';
 
 /** Image handling modes */
@@ -79,6 +79,34 @@ export interface EditorConfig {
    * `className` you pass. Default: false.
    */
   unstyled?: boolean;
+}
+
+export function mergeEditorConfig(defaults: EditorConfig, overrides?: Partial<EditorConfig>): EditorConfig {
+  if (!overrides) return defaults;
+  return {
+    features: { ...defaults.features, ...overrides.features },
+    image: { ...defaults.image, ...overrides.image },
+    theme: overrides.theme ?? defaults.theme,
+    customSlashItems: overrides.customSlashItems ?? defaults.customSlashItems,
+    unstyled: overrides.unstyled ?? defaults.unstyled,
+  };
+}
+
+function createLiveEditorConfig(initial: EditorConfig) {
+  let current = initial;
+  return {
+    value: new Proxy(initial, {
+      get: (_target, key) => current[key as keyof EditorConfig],
+    }),
+    update(next: EditorConfig) { current = next; },
+  };
+}
+
+/** Updates visual config through a stable proxy without rebuilding the editor schema. */
+export function useLiveEditorConfig(config: EditorConfig): EditorConfig {
+  const [live] = useState(() => createLiveEditorConfig(config));
+  useEffect(() => live.update(config), [config, live]);
+  return live.value;
 }
 
 /** Shiki theme used for code blocks when the editor UI theme is `light`. */

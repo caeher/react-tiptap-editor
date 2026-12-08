@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor'
 import { Sun, Moon } from 'lucide-react'
 import StreamingDemo from './StreamingDemo'
+import PluginDemo from './PluginDemo'
 
 function App() {
   const [content, setContent] = useState(
@@ -89,6 +90,7 @@ function App() {
           </div>
         </div>
         <StreamingDemo theme={isDark ? 'dark' : 'light'} />
+        <PluginDemo theme={isDark ? 'dark' : 'light'} />
       </main>
 
       <footer className="py-12 border-t border-slate-200 dark:border-slate-800 mt-12">

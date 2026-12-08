@@ -162,6 +162,49 @@
   overflow-x: auto;
 }
 
+/* Shiki dual themes follow the resolved editor theme without recreating the editor. */
+[data-theme='light'] .tiptap .shiki,
+[data-theme='light'] .tiptap .shiki span {
+  color: var(--shiki-light) !important;
+  background-color: var(--shiki-light-bg) !important;
+}
+
+[data-theme='dark'] .tiptap .shiki,
+[data-theme='dark'] .tiptap .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='system'] .tiptap .shiki,
+  [data-theme='system'] .tiptap .shiki span {
+    color: var(--shiki-light) !important;
+    background-color: var(--shiki-light-bg) !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] .tiptap .shiki,
+  [data-theme='system'] .tiptap .shiki span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+
+.te-plugin-source {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border-radius: 0.25rem;
+  background: var(--te-bg-hover, rgba(127, 127, 127, 0.12));
+  color: var(--te-text, inherit);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+[data-te-opaque-block] { display: block; padding: 0.75rem; }
+
 /* Custom scrollbar for code-block dropdowns */
 .custom-scroll::-webkit-scrollbar {
   width: 6px;

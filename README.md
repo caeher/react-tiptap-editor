@@ -83,9 +83,9 @@ In **`ContentEditorPreview`**, there is no toolbar: the Shiki `defaultTheme` fol
 |----------------|---------------------|
 | `light` | `github-light` |
 | `dark` | `material-theme-darker` |
-| `system` or omitted | `material-theme-darker` |
+| `system` or omitted | Dual light/dark theme follows `prefers-color-scheme` |
 
-The preview does not read `prefers-color-scheme` for `system`. For a preview that tracks OS dark mode, resolve light vs dark in your app and pass `config={{ theme: 'light' | 'dark' }}` explicitly.
+The editor and preview keep their TipTap instance when the theme changes. CSS variables select the resolved Shiki theme for `light`, `dark`, or `system`.
 
 Per-block theme from the editor still wins when it is stored on the node.
 
@@ -147,6 +147,63 @@ Components never import CSS on their own: the default look is opt-in through `@c
 
 In headless mode only stable hooks remain for your own styles: semantic classes (`te-editor`, `te-preview`, `tiptap-root`, `tiptap-editor-shell`, `te-toolbar-button`, `te-bubble-button`) and state attributes (`data-theme`, `data-unstyled`, `data-active`, `aria-pressed`).
 
+## Plugins
+
+The root entry exports the versioned `EditorPlugin` contract, Markdown codec
+types, `inspectPluginMarkdown`, `PLUGIN_CAPABILITY_MATRIX`, and the headless
+`createEditorExtensions` builder. Plugins are trusted application code; a
+document cannot download or activate plugins.
+
+Memoize plugin instances and share the same list with the editor and preview:
+
+```tsx
+import { useMemo, useState } from 'react';
+import { ContentEditorPreview, Editor, type EditorPlugin } from '@caeher/react-tiptap-editor';
+
+function ScientificEditor() {
+  const [markdown, setMarkdown] = useState('# Notes');
+  const plugins = useMemo<readonly EditorPlugin[]>(() => [myPlugin], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+`createEditorExtensions({ plugins, config })` builds the same schema without
+React UI. Plugin extensions and Markdown codecs register synchronously. Lazy
+renderers can use `createRendererLoader` or `createPluginRendererState`; the
+renderer helpers avoid DOM access during SSR and keep source visible while
+loading or after a failed import.
+
+`unknownPluginSyntax` controls imports when a plugin codec is missing:
+
+| Value | Behavior |
+|---|---|
+| `legacy` | Current Markdown behavior; this is the default. |
+| `preserve` | Keeps recognized plugin syntax in accessible opaque nodes and round-trips that source byte for byte, including with code blocks disabled. |
+| `error` | Rejects unsupported Markdown before replacing the current document. |
+
+Use `inspectPluginMarkdown(source, plugins)` to get missing plugin IDs and
+source ranges without changing content. `setup(editor)` runs for each editor
+instance and can return an idempotent cleanup. Preview shares the plugin schema
+and codecs, but skips plugin toolbar/slash contributions and setup.
+
+Changing plugin IDs, schema features, or codecs requires saving Markdown and
+remounting with a new React `key`. Recreating an equivalent array with the same
+memoized plugin objects does not recreate the editor or discard history.
+
+The package publishes isolated routes and `/style` subroutes for `math`,
+`chemistry`, `diagrams`, `citations`, `footnotes`, `figures`,
+`cross-references`, `toc`, and `callouts`. This release contains route markers
+and the shared contract; the specialized plugin implementations and rendering
+engines are delivered by the dependent issues. The root entry does not import
+those engines. Install an optional peer only when a selected plugin requires
+it, and keep the source fallback visible if its renderer is unavailable.
+
+The traditional root entry supports ESM and CommonJS `require()`. Streaming
+continues to use the separate `/streaming` entry.
+
 ## Props Reference
 
 ### `<Editor />`
@@ -159,6 +216,8 @@ In headless mode only stable hooks remain for your own styles: semantic classes 
 | `editable` | `boolean` | `true` | Whether the editor is read-only or not. |
 | `className` | `string` | `''` | Additional CSS classes for the editor container. |
 | `config` | `Partial<EditorConfig>` | `{}` | Advanced configuration for features and images. |
+| `plugins` | `readonly EditorPlugin[]` | `[]` | Opt-in schema, Markdown, slash, toolbar, target, and setup contributions. |
+| `unknownPluginSyntax` | `'legacy' \| 'preserve' \| 'error'` | `'legacy'` | Handling for known syntax without a registered codec. |
 
 ### `<ContentEditorPreview />`
 
@@ -167,6 +226,8 @@ In headless mode only stable hooks remain for your own styles: semantic classes 
 | `content` | `string` | `''` | Markdown source to render. |
 | `className` | `string` | `''` | Additional CSS classes for the outer container. |
 | `config` | `Partial<EditorConfig>` | `{}` | Same shape as for `Editor` (features, image, `theme`). Slash commands are always off in preview. |
+| `plugins` | `readonly EditorPlugin[]` | `[]` | Same schema and codecs as the editable editor; plugin UI and setup are skipped. |
+| `unknownPluginSyntax` | `'legacy' \| 'preserve' \| 'error'` | `'legacy'` | Handling for known syntax without a registered codec. |
 
 ## Streaming preview (experimental)
 

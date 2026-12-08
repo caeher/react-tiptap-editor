@@ -23,7 +23,8 @@ import 'streamdown/styles.css';
 ```
 
 The traditional entry does not import Streamdown or any `@streamdown/*`
-plugin, so streaming remains a separate entry. The streaming entry is ESM and carries a `use client` boundary. On Node
+plugin, editor plugin route, or scientific renderer, so streaming remains a
+separate entry. The streaming entry is ESM and carries a `use client` boundary. On Node
 22, CommonJS consumers need a version that supports `require(esm)` (22.12+), or
 must use dynamic `import()`. Prefer ESM for the streaming entry.
 
@@ -198,12 +199,39 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
 
-The inspector is deliberately conservative and may flag code examples. Every
-diagnostic currently blocks conversion until explicitly confirmed. Handoff uses
+Pass installed editor plugin IDs to `inspectStreamingMarkdown` to skip constructs
+with registered codecs. The third argument accepts plugin objects or `{ id }`
+values; the streaming entry imports only the lightweight scanner, never plugin
+engines. For missing codecs, `unknownPluginSyntax="preserve"` keeps recognized
+source in accessible opaque nodes and `"error"` blocks replacement before the
+current document changes. Remaining diagnostics block conversion until explicitly confirmed. Handoff uses
 `accept(true)`; insertion uses `accept({ confirmLoss: true })`. Keep the canonical
 source separately when approving lossy conversion or resetting a session. Preview
 fallbacks retain readable source if a rendering block fails. Relative/unsafe URLs
 are disabled in preview; Mermaid security is forced to strict.
+
+## Editor plugin capabilities
+
+The main package publishes these opt-in editor plugin routes. Streaming can
+inspect their presence without importing their renderers:
+
+| Syntax | Editor plugin ID |
+| --- | --- |
+| `$...$`, `$$...$$` | `math` |
+| `smiles` fences | `chemistry` |
+| `mermaid` fences | `diagrams` |
+| `[@key]`, bibliography fences | `citations` |
+| `[^id]` | `footnotes` |
+| Figure/table directives | `figures` |
+| `{#type:id}` labels | `cross-references` |
+| `toc` fences | `toc` |
+| Callout/theorem/proof directives | `callouts` |
+
+Use `Editor` and `ContentEditorPreview` with the same memoized plugin list.
+Schema, codec, or plugin ID changes require saving Markdown and remounting the
+editor; recreating an equivalent array with the same plugin objects keeps the
+current editor and undo history. The reserved routes in this release expose
+the contract only; specialized plugin renderers arrive in issues 002–010.
 
 ## Reproduce validation
 
@@ -240,9 +268,8 @@ SSR uses React's streaming API to resolve renderer Suspense; `renderToString`
 alone is not the streaming preview SSR contract. This matrix covers Node and
 jsdom with core rendering, not every plugin/framework combination.
 
-The smoke also records a separate CommonJS probe. The existing `tiptap-markdown`
-UMD entry fails under Node's `require(esm)` loader in the tested environment;
-traditional ESM consumers pass. This packaging limitation is recorded for follow-up
-in validation notes and is not counted as a passing CommonJS compatibility check.
+The package smoke asserts root `require()` for React 18 and 19 and loads an
+ESM-only renderer through dynamic `import()` from a CommonJS consumer. The root
+bundles `tiptap-markdown`'s ESM source; TipTap and ProseMirror remain external.
 
 See [validation notes](../validation/README.md) for actual results and known limits.

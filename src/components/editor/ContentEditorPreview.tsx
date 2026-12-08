@@ -1,14 +1,17 @@
 import type { Editor as TiptapEditor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useMemo } from 'react';
-import { createEditorExtensions } from './extensions';
+import { createEditorExtensionSet } from './extensions';
 import {
   EditorConfigContext,
   DEFAULT_EDITOR_CONFIG,
-  codeBlockShikiThemeForEditorTheme,
   type EditorConfig,
+  mergeEditorConfig,
+  useLiveEditorConfig,
   cx,
 } from './EditorConfig';
+import type { EditorPlugin, UnknownPluginSyntax } from '../../plugins/types';
+import { useStableFeatureSchema, useStablePluginList, useStablePluginSyntax } from '../../plugins/react';
 
 function getMarkdown(editor: TiptapEditor): string {
   const storage = editor.storage as { markdown?: { getMarkdown?: () => string } };
@@ -20,21 +23,10 @@ export type ContentEditorPreviewProps = {
   content?: string;
   className?: string;
   config?: Partial<EditorConfig>;
+  /** Same plugin set as the editable editor; UI and setup contributions are skipped. */
+  plugins?: readonly EditorPlugin[];
+  unknownPluginSyntax?: UnknownPluginSyntax;
 };
-
-function mergeConfig(
-  defaults: EditorConfig,
-  overrides?: Partial<EditorConfig>
-): EditorConfig {
-  if (!overrides) return defaults;
-  return {
-    features: { ...defaults.features, ...overrides.features },
-    image: { ...defaults.image, ...overrides.image },
-    theme: overrides.theme ?? defaults.theme,
-    customSlashItems: overrides.customSlashItems ?? defaults.customSlashItems,
-    unstyled: overrides.unstyled ?? defaults.unstyled,
-  };
-}
 
 const PREVIEW_SHELL_CLASS =
   'tiptap-editor-shell prose max-w-none px-4 py-3 text-[15px] leading-relaxed focus:outline-none text-inherit prose-headings:text-inherit prose-a:text-inherit prose-strong:text-inherit prose-p:text-inherit';
@@ -43,17 +35,22 @@ export function ContentEditorPreview({
   content = '',
   className = '',
   config: userConfig,
+  plugins: userPlugins,
+  unknownPluginSyntax = 'legacy',
 }: ContentEditorPreviewProps) {
-  const config = useMemo(() => mergeConfig(DEFAULT_EDITOR_CONFIG, userConfig), [userConfig]);
-  const extensions = useMemo(
-    () =>
-      createEditorExtensions({
-        config,
-        slashCommand: false,
-        codeBlockDefaultTheme: codeBlockShikiThemeForEditorTheme(config.theme),
-      }),
-    [config]
-  );
+  const config = mergeEditorConfig(DEFAULT_EDITOR_CONFIG, userConfig);
+  const liveConfig = useLiveEditorConfig(config);
+  const plugins = useStablePluginList(userPlugins);
+  const syntaxMode = useStablePluginSyntax(unknownPluginSyntax);
+  useStableFeatureSchema(config.features);
+  const extensionSet = useMemo(() => createEditorExtensionSet({
+    config: liveConfig,
+    plugins,
+    unknownPluginSyntax: syntaxMode,
+    slashCommand: false,
+    mode: 'preview',
+  }), [liveConfig, plugins, syntaxMode]);
+  const extensions = extensionSet.extensions;
 
   const editor = useEditor(
     {

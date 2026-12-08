@@ -6,7 +6,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": [
-    "*.css"
+    "**/*.css"
   ],
   "exports": {
     ".": {
@@ -26,6 +26,96 @@
     "./streaming/style": {
       "types": "./dist/streaming.css.d.ts",
       "default": "./dist/streaming.css"
+    },
+    "./plugins/math": {
+      "types": "./dist/plugins/math.d.ts",
+      "import": "./dist/plugins/math.js",
+      "require": "./dist/plugins/math.cjs",
+      "default": "./dist/plugins/math.js"
+    },
+    "./plugins/math/style": {
+      "types": "./dist/plugins/math.css.d.ts",
+      "default": "./dist/plugins/math.css"
+    },
+    "./plugins/chemistry": {
+      "types": "./dist/plugins/chemistry.d.ts",
+      "import": "./dist/plugins/chemistry.js",
+      "require": "./dist/plugins/chemistry.cjs",
+      "default": "./dist/plugins/chemistry.js"
+    },
+    "./plugins/chemistry/style": {
+      "types": "./dist/plugins/chemistry.css.d.ts",
+      "default": "./dist/plugins/chemistry.css"
+    },
+    "./plugins/diagrams": {
+      "types": "./dist/plugins/diagrams.d.ts",
+      "import": "./dist/plugins/diagrams.js",
+      "require": "./dist/plugins/diagrams.cjs",
+      "default": "./dist/plugins/diagrams.js"
+    },
+    "./plugins/diagrams/style": {
+      "types": "./dist/plugins/diagrams.css.d.ts",
+      "default": "./dist/plugins/diagrams.css"
+    },
+    "./plugins/citations": {
+      "types": "./dist/plugins/citations.d.ts",
+      "import": "./dist/plugins/citations.js",
+      "require": "./dist/plugins/citations.cjs",
+      "default": "./dist/plugins/citations.js"
+    },
+    "./plugins/citations/style": {
+      "types": "./dist/plugins/citations.css.d.ts",
+      "default": "./dist/plugins/citations.css"
+    },
+    "./plugins/footnotes": {
+      "types": "./dist/plugins/footnotes.d.ts",
+      "import": "./dist/plugins/footnotes.js",
+      "require": "./dist/plugins/footnotes.cjs",
+      "default": "./dist/plugins/footnotes.js"
+    },
+    "./plugins/footnotes/style": {
+      "types": "./dist/plugins/footnotes.css.d.ts",
+      "default": "./dist/plugins/footnotes.css"
+    },
+    "./plugins/figures": {
+      "types": "./dist/plugins/figures.d.ts",
+      "import": "./dist/plugins/figures.js",
+      "require": "./dist/plugins/figures.cjs",
+      "default": "./dist/plugins/figures.js"
+    },
+    "./plugins/figures/style": {
+      "types": "./dist/plugins/figures.css.d.ts",
+      "default": "./dist/plugins/figures.css"
+    },
+    "./plugins/cross-references": {
+      "types": "./dist/plugins/cross-references.d.ts",
+      "import": "./dist/plugins/cross-references.js",
+      "require": "./dist/plugins/cross-references.cjs",
+      "default": "./dist/plugins/cross-references.js"
+    },
+    "./plugins/cross-references/style": {
+      "types": "./dist/plugins/cross-references.css.d.ts",
+      "default": "./dist/plugins/cross-references.css"
+    },
+    "./plugins/toc": {
+      "types": "./dist/plugins/toc.d.ts",
+      "import": "./dist/plugins/toc.js",
+      "require": "./dist/plugins/toc.cjs",
+      "default": "./dist/plugins/toc.js"
+    },
+    "./plugins/toc/style": {
+      "types": "./dist/plugins/toc.css.d.ts",
+      "default": "./dist/plugins/toc.css"
+    },
+    "./plugins/callouts": {
+      "types": "./dist/plugins/callouts.d.ts",
+      "import": "./dist/plugins/callouts.js",
+      "require": "./dist/plugins/callouts.cjs",
+      "default": "./dist/plugins/callouts.js"
+    },
+    "./plugins/callouts/style": {
+      "types": "./dist/plugins/callouts.css.d.ts",
+      "default": "./dist/plugins/callouts.css"
     }
   },
   "files": [
@@ -37,13 +127,14 @@
   },
   "scripts": {
     "test": "vitest run && node --experimental-strip-types --test tests/streaming-session.test.mjs",
-    "test:package": "node scripts/package-smoke.mjs",
+    "test:package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-smoke.ps1",
+    "test:package:node": "node scripts/package-smoke.mjs",
     "dev": "vite playground",
     "playground": "vite playground",
     "dev:docs": "vite --config vite.config.docs.ts",
     "build:docs": "vite build --config vite.config.docs.ts",
     "preview:docs": "vite preview --config vite.config.docs.ts",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node scripts/copy-styles.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.ts src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.ts src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:streamdown --external:@streamdown/* && esbuild src/index.ts src/plugin-entries/math.ts src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.ts src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:streamdown --external:@streamdown/* && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -84,6 +175,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "clsx": "^2.1.1",
+    "esbuild": "0.28.2",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
@@ -114,6 +206,60 @@
       ],
       "streaming/style": [
         "./dist/streaming.css.d.ts"
+      ],
+      "plugins/math": [
+        "./dist/plugins/math.d.ts"
+      ],
+      "plugins/math/style": [
+        "./dist/plugins/math.css.d.ts"
+      ],
+      "plugins/chemistry": [
+        "./dist/plugins/chemistry.d.ts"
+      ],
+      "plugins/chemistry/style": [
+        "./dist/plugins/chemistry.css.d.ts"
+      ],
+      "plugins/diagrams": [
+        "./dist/plugins/diagrams.d.ts"
+      ],
+      "plugins/diagrams/style": [
+        "./dist/plugins/diagrams.css.d.ts"
+      ],
+      "plugins/citations": [
+        "./dist/plugins/citations.d.ts"
+      ],
+      "plugins/citations/style": [
+        "./dist/plugins/citations.css.d.ts"
+      ],
+      "plugins/footnotes": [
+        "./dist/plugins/footnotes.d.ts"
+      ],
+      "plugins/footnotes/style": [
+        "./dist/plugins/footnotes.css.d.ts"
+      ],
+      "plugins/figures": [
+        "./dist/plugins/figures.d.ts"
+      ],
+      "plugins/figures/style": [
+        "./dist/plugins/figures.css.d.ts"
+      ],
+      "plugins/cross-references": [
+        "./dist/plugins/cross-references.d.ts"
+      ],
+      "plugins/cross-references/style": [
+        "./dist/plugins/cross-references.css.d.ts"
+      ],
+      "plugins/toc": [
+        "./dist/plugins/toc.d.ts"
+      ],
+      "plugins/toc/style": [
+        "./dist/plugins/toc.css.d.ts"
+      ],
+      "plugins/callouts": [
+        "./dist/plugins/callouts.d.ts"
+      ],
+      "plugins/callouts/style": [
+        "./dist/plugins/callouts.css.d.ts"
       ]
     }
   },

@@ -24,15 +24,19 @@ import {
   Columns3,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { EditorLinkPopover } from './EditorLinkPopover';
 import { useEditorConfig } from './EditorConfig';
 import { EditorImagePopover } from './EditorImagePopover';
 import { EditorImageUpload } from './EditorImageUpload';
+import type { PluginToolbarItem } from '../../plugins/types';
+
+const ToolbarEditableContext = createContext(true);
 
 type EditorToolbarProps = {
   editor: Editor | null;
   extra?: React.ReactNode;
+  pluginItems?: readonly PluginToolbarItem[];
 };
 
 function ToolbarButton({
@@ -49,18 +53,20 @@ function ToolbarButton({
   children: React.ReactNode;
 }) {
   const tw = useTw();
+  const editable = useContext(ToolbarEditableContext);
+  const isDisabled = disabled || !editable;
   return (
     <button
       type="button"
       title={title}
       aria-label={title}
-      disabled={disabled}
+      disabled={isDisabled}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
+      onClick={() => { if (!isDisabled) onClick(); }}
       aria-pressed={active ?? undefined}
       data-active={active ? '' : undefined}
       className={`te-toolbar-button ${tw(`rounded-lg p-2 transition ${
-        disabled
+        isDisabled
           ? 'cursor-not-allowed text-[var(--te-text-muted)] opacity-50'
           : active
             ? 'bg-[var(--te-accent)]/20 text-[var(--te-accent)]'
@@ -72,12 +78,24 @@ function ToolbarButton({
   );
 }
 
-export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
+export function EditorToolbar({ editor, extra, pluginItems = [] }: EditorToolbarProps) {
   const tw = useTw();
   const config = useEditorConfig();
   const { features, image: imageConfig } = config;
   const [headingOpen, setHeadingOpen] = useState(false);
   const headingRef = useRef<HTMLDivElement>(null);
+  const [, setEditorVersion] = useState(0);
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const update = () => setEditorVersion((version) => version + 1);
+    editor.on('transaction', update);
+    editor.on('selectionUpdate', update);
+    return () => {
+      editor.off('transaction', update);
+      editor.off('selectionUpdate', update);
+    };
+  }, [editor]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -98,11 +116,17 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
   }
 
   const chain = () => editor.chain().focus();
+  const editable = editor.isEditable;
 
   const headingActive = [1, 2, 3, 4].find((level) => editor.isActive('heading', { level }));
 
   return (
-    <div className={tw('flex flex-wrap items-center gap-1 border-b border-[var(--te-border-muted)] px-2 py-2')}>
+    <ToolbarEditableContext.Provider value={editable}>
+    <div
+      className={tw('flex flex-wrap items-center gap-1 border-b border-[var(--te-border-muted)] px-2 py-2')}
+      aria-disabled={!editable || undefined}
+      inert={!editable || undefined}
+    >
       <ToolbarButton title="Undo" onClick={() => chain().undo().run()} disabled={!editor.can().undo()}>
         <Undo2 size={18} />
       </ToolbarButton>
@@ -118,6 +142,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
             type="button"
             title="Heading level"
             aria-label="Heading level"
+            disabled={!editable}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setHeadingOpen((o) => !o)}
             className={tw('flex items-center gap-1 rounded-lg px-2 py-2 text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
@@ -133,6 +158,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
             <div className={tw('absolute left-0 top-full z-20 mt-1 min-w-[160px] rounded-xl border border-[var(--te-border-muted)] bg-[var(--te-bg-surface)] py-1 shadow-xl')}>
               <button
                 type="button"
+                disabled={!editable}
                 className={tw('flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
@@ -146,6 +172,7 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
                 <button
                   key={level}
                   type="button"
+                  disabled={!editable}
                   className={tw('flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
@@ -323,6 +350,34 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
         </>
       )}
 
+      {pluginItems.length > 0 && (
+        <>
+          <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
+          {pluginItems.map((item) => {
+            const active = item.isActive?.(editor) ?? false;
+            const enabled = item.isEnabled?.(editor) ?? true;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                aria-label={item.label}
+                aria-pressed={item.isActive ? active : undefined}
+                data-active={active ? '' : undefined}
+                disabled={!editable || !enabled}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  if (editor.isEditable && !editor.isDestroyed && (item.isEnabled?.(editor) ?? true)) item.run(editor);
+                }}
+                className={`te-toolbar-button ${tw('rounded-lg p-2 text-[var(--te-text-muted)] hover:bg-[var(--te-bg-hover)] hover:text-[var(--te-text)]')}`.trim()}
+              >
+                {item.icon ?? item.label}
+              </button>
+            );
+          })}
+        </>
+      )}
+
       {extra && (
         <>
           <div className={tw('mx-1 h-6 w-px bg-[var(--te-border-muted)]')} />
@@ -330,5 +385,6 @@ export function EditorToolbar({ editor, extra }: EditorToolbarProps) {
         </>
       )}
     </div>
+    </ToolbarEditableContext.Provider>
   );
 }

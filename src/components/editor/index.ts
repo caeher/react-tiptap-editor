@@ -21,6 +21,6 @@ export { EditorBubbleMenu } from './EditorBubbleMenu';
 export { EditorCodeBlockBar } from './EditorCodeBlockBar';
 export { EditorLinkPopover } from './EditorLinkPopover';
 export { SlashCommandMenu } from './SlashCommandMenu';
-export { createEditorExtensions, createSlashCommandExtension, slashPluginKey } from './extensions';
+export { createEditorExtensions, createSlashCommandExtension, slashPluginKey, type CreateEditorExtensionsOptions } from './extensions';
 export { getSlashItems, useEditorSlashCommand, type SlashItem } from './hooks/useEditorSlashCommand';
 export { HEADING_LEVELS, markLabel, type ToolbarMark } from './hooks/useEditorToolbar';

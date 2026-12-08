@@ -8,7 +8,6 @@ import { SlashCommandMenu, type SlashCommandMenuRef } from '../SlashCommandMenu'
 import type { SlashItem } from '../hooks/useEditorSlashCommand';
 import { getSlashItems } from '../hooks/useEditorSlashCommand';
 import type { EditorConfig } from '../EditorConfig';
-
 export const slashPluginKey = new PluginKey('slashCommand');
 
 function positionSlashMenu(renderer: ReactRenderer, clientRect: (() => DOMRect | null) | null | undefined) {
@@ -21,8 +20,8 @@ function positionSlashMenu(renderer: ReactRenderer, clientRect: (() => DOMRect |
   el.style.top = `${Math.min(window.innerHeight - 8, rect.bottom + 8)}px`;
 }
 
-export function createSlashCommandExtension(config?: EditorConfig) {
-  const getItems = () => getSlashItems(config);
+export function createSlashCommandExtension(config?: EditorConfig, pluginItems: readonly SlashItem[] = []) {
+  const getItems = () => [...getSlashItems(config), ...pluginItems];
 
   return Extension.create({
     name: 'slashCommand',
@@ -43,6 +42,7 @@ export function createSlashCommandExtension(config?: EditorConfig) {
             range: Range;
             props: SlashItem;
           }) => {
+            if (!editor.isEditable || editor.isDestroyed) return;
             props.command({ editor, range });
           },
           items: ({ query }: { query: string }) => {

@@ -11,6 +11,8 @@ export interface StreamingCompatibilityEntry {
   readonly tiptap: TiptapHandoffSupport;
   /** `EditorConfig.features` flag that must be enabled for `tiptap: 'supported'`. */
   readonly editorFeature: string | null;
+  /** Optional EditorPlugin ID that supplies schema/codec support for this syntax. */
+  readonly editorPlugin?: string;
   /** Kind reported when the construct cannot be represented faithfully. */
   readonly incompatibility: TiptapIncompatibilityKind | null;
   readonly notes: string;
@@ -116,6 +118,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     peer: '@streamdown/math',
     tiptap: 'preserved-as-text',
     editorFeature: null,
+    editorPlugin: 'math',
     incompatibility: 'math-block',
     notes: 'No math node in the editor schema: the TeX source is kept as text.',
   },
@@ -125,6 +128,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     peer: '@streamdown/math',
     tiptap: 'requires-confirmation',
     editorFeature: null,
+    editorPlugin: 'math',
     incompatibility: 'math-inline',
     notes: 'Characters such as _ or * inside TeX may be parsed as marks by the editor.',
   },
@@ -134,6 +138,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     peer: '@streamdown/mermaid',
     tiptap: 'preserved-as-code',
     editorFeature: 'codeBlock',
+    editorPlugin: 'diagrams',
     incompatibility: 'mermaid',
     notes: 'The editor keeps the diagram source as a `mermaid` code block; it is not rendered.',
   },
@@ -152,8 +157,69 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     peer: null,
     tiptap: 'preserved-as-text',
     editorFeature: null,
+    editorPlugin: 'footnotes',
     incompatibility: 'footnote',
     notes: 'No footnote node in the editor schema: references and definitions stay as text.',
+  },
+  {
+    feature: 'Citations and bibliography',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'citations',
+    incompatibility: 'citation',
+    notes: 'Install the citations EditorPlugin for structured citations and bibliography blocks.',
+  },
+  {
+    feature: 'SMILES chemistry fences',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'chemistry',
+    incompatibility: 'smiles',
+    notes: 'Install the chemistry EditorPlugin to parse and render SMILES source.',
+  },
+  {
+    feature: 'Figure and table directives',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'figures',
+    incompatibility: 'figure',
+    notes: 'Install the figures EditorPlugin for structured directives and targets.',
+  },
+  {
+    feature: 'Callout, theorem, and proof directives',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'callouts',
+    incompatibility: 'callout',
+    notes: 'Install the callouts EditorPlugin for structured block content and targets.',
+  },
+  {
+    feature: 'Cross-reference labels',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'cross-references',
+    incompatibility: 'target-label',
+    notes: 'Install the cross-references EditorPlugin to resolve labels against registered targets.',
+  },
+  {
+    feature: 'Table of contents fences',
+    preview: 'core',
+    peer: null,
+    tiptap: 'requires-confirmation',
+    editorFeature: null,
+    editorPlugin: 'toc',
+    incompatibility: 'toc',
+    notes: 'Install the toc EditorPlugin to render a derived table of contents.',
   },
   {
     feature: 'Raw HTML',

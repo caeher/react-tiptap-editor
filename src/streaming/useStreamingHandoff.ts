@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StreamingSessionState, TiptapIncompatibility } from './types';
+import { inspectPluginMarkdown, type PluginSyntaxPresence } from '../plugins/markdown-inspection';
 
 /** Conservative review: ambiguous syntax requires explicit acceptance. */
-export function inspectStreamingMarkdown(markdown: string, disabledFeatures: readonly string[] = []): TiptapIncompatibility[] {
-  const result: TiptapIncompatibility[] = [];
+export function inspectStreamingMarkdown(
+  markdown: string,
+  disabledFeatures: readonly string[] = [],
+  plugins: readonly PluginSyntaxPresence[] = [],
+): TiptapIncompatibility[] {
+  const result: TiptapIncompatibility[] = inspectPluginMarkdown(markdown, plugins).map((diagnostic) => ({
+    kind: diagnostic.kind as TiptapIncompatibility['kind'],
+    handling: 'requires-confirmation',
+    range: diagnostic.range,
+    requiredPlugin: diagnostic.requiredPlugin,
+    message: diagnostic.message,
+  }));
   const patterns: [TiptapIncompatibility['kind'], RegExp][] = [
-    ['mermaid', /^\s*(`{3,}|~{3,})mermaid\b/gm],
-    ['math-block', /\$\$[\s\S]*?(?:\$\$|$)/g],
-    ['math-inline', /(?<!\$)\$(?!\$)[^\n$]+\$/g],
     ['raw-html', /<\/?[a-zA-Z][^>]*>/g],
-    ['footnote', /\[\^[^\]]+\]/g],
     ['cjk-emphasis', /[\u3000-\u9fff][*_]|[*_][\u3000-\u9fff]/g],
     ['disabled-feature', /^#{5,6}\s.+/gm],
   ];

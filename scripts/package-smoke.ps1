@@ -1,0 +1,132 @@
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$manifest = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
+$output = Join-Path $root 'validation'
+New-Item -ItemType Directory -Path $output -Force | Out-Null
+$workspace = Join-Path ([System.IO.Path]::GetTempPath()) ("tiptap-package-smoke-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $workspace -Force | Out-Null
+$npmCache = Join-Path ([System.IO.Path]::GetTempPath()) 'react-tiptap-editor-package-smoke-cache'
+New-Item -ItemType Directory -Path $npmCache -Force | Out-Null
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+
+function Write-Utf8File([string]$path, [string]$content) {
+  [System.IO.File]::WriteAllText($path, $content, $utf8)
+}
+
+function Read-LastJsonLine($lines, [string]$description) {
+  $line = @($lines | ForEach-Object { "$_" } | Where-Object { $_.Trim().StartsWith('{') } | Select-Object -Last 1)
+  if (-not $line) { throw "$description did not print its JSON result." }
+  return ($line[0] | ConvertFrom-Json)
+}
+
+Write-Host 'Packing the built library...'
+$packLines = & npm pack --silent --ignore-scripts --json --cache $npmCache --pack-destination $workspace
+if ($LASTEXITCODE -ne 0) { throw "npm pack failed: $([string]::Join([Environment]::NewLine, $packLines))" }
+$packed = ([string]::Join([Environment]::NewLine, $packLines)) | ConvertFrom-Json
+$tarball = Join-Path $workspace $packed[0].filename
+$results = @()
+
+foreach ($major in @(18, 19)) {
+  $consumer = Join-Path $workspace "react-$major"
+  New-Item -ItemType Directory -Path $consumer -Force | Out-Null
+  $dependencies = [ordered]@{}
+  $dependencies[$manifest.name] = "file:$($tarball.Replace('\', '/'))"
+  $dependencies.react = "$major"
+  $dependencies['react-dom'] = "$major"
+  $dependencies['@types/react'] = "$major"
+  $dependencies['@types/react-dom'] = "$major"
+  $dependencies.typescript = $manifest.devDependencies.typescript
+  $dependencies.jsdom = $manifest.devDependencies.jsdom
+  $consumerManifest = [ordered]@{ private = $true; type = 'module'; dependencies = $dependencies }
+  Write-Utf8File (Join-Path $consumer 'package.json') ($consumerManifest | ConvertTo-Json -Depth 10)
+
+  Push-Location $consumer
+  try {
+    Write-Host "Installing isolated React $major consumer..."
+    $installOutput = & npm install --ignore-scripts --no-audit --no-fund --cache $npmCache 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "npm install for React $major failed: $([string]::Join([Environment]::NewLine, $installOutput))" }
+
+    Copy-Item (Join-Path $root 'scripts/package-traditional.mjs') (Join-Path $consumer 'traditional.mjs')
+    Copy-Item (Join-Path $root 'scripts/package-cjs-consumer.cjs') (Join-Path $consumer 'commonjs.cjs')
+    Copy-Item (Join-Path $root 'scripts/package-consumer.mjs') (Join-Path $consumer 'streaming.mjs')
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $traditionalOutput = & node traditional.mjs 2>&1
+    $traditionalExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousErrorActionPreference
+    if ($traditionalExitCode -ne 0) { throw "React $major traditional ESM/CJS smoke failed: $([string]::Join([Environment]::NewLine, $traditionalOutput))" }
+    $traditional = Read-LastJsonLine $traditionalOutput "React $major traditional smoke"
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $commonJsOutput = & node commonjs.cjs 2>&1
+    $commonJsExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousErrorActionPreference
+    if ($commonJsExitCode -ne 0) { throw "React $major CommonJS consumer failed: $([string]::Join([Environment]::NewLine, $commonJsOutput))" }
+    $commonJs = Read-LastJsonLine $commonJsOutput "React $major CommonJS consumer"
+    if (-not $commonJs.commonJS -or -not $commonJs.dynamicImport) { throw "React $major CommonJS consumer did not load a dynamic ESM renderer." }
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $streamingOutput = & node streaming.mjs 2>&1
+    $streamingExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousErrorActionPreference
+    if ($streamingExitCode -ne 0) { throw "React $major streaming smoke failed: $([string]::Join([Environment]::NewLine, $streamingOutput))" }
+    $streaming = Read-LastJsonLine $streamingOutput "React $major streaming smoke"
+
+    $packageName = $manifest.name
+    $consumerTypeScript = @"
+import { Editor, ContentEditorPreview, type EditorProps } from '$packageName';
+import { PLUGIN_ID as mathPlugin, type EditorPlugin as MathPlugin } from '$packageName/plugins/math';
+import { PLUGIN_ID as chemistryPlugin, type EditorPlugin as ChemistryPlugin } from '$packageName/plugins/chemistry';
+import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from '$packageName/plugins/diagrams';
+import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '$packageName/plugins/citations';
+import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } from '$packageName/plugins/footnotes';
+import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '$packageName/plugins/figures';
+import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '$packageName/plugins/cross-references';
+import { PLUGIN_ID as tocPlugin, type EditorPlugin as TocPlugin } from '$packageName/plugins/toc';
+import { PLUGIN_ID as calloutsPlugin, type EditorPlugin as CalloutsPlugin } from '$packageName/plugins/callouts';
+import { StreamingContentPreview, StreamingEditorFlow, createStreamingSession, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX, type StreamingInsertionOptions } from '$packageName/streaming';
+import '$packageName/style';
+import '$packageName/streaming/style';
+import '$packageName/plugins/math/style';
+import '$packageName/plugins/chemistry/style';
+import '$packageName/plugins/diagrams/style';
+import '$packageName/plugins/citations/style';
+import '$packageName/plugins/footnotes/style';
+import '$packageName/plugins/figures/style';
+import '$packageName/plugins/cross-references/style';
+import '$packageName/plugins/toc/style';
+import '$packageName/plugins/callouts/style';
+const props: EditorProps = {content:'hello'};
+const pluginContracts: Array<[string, MathPlugin | ChemistryPlugin | DiagramsPlugin | CitationsPlugin | FootnotesPlugin | FiguresPlugin | CrossReferencesPlugin | TocPlugin | CalloutsPlugin]> = [];
+const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
+const controller = createStreamingSession();
+const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
+export {element, pluginContracts, routeIds, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export type {StreamingInsertionOptions};
+"@
+    Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript
+    $tsconfig = @{ compilerOptions = @{ target = 'ES2023'; module = 'ESNext'; moduleResolution = 'Bundler'; jsx = 'react-jsx'; strict = $true; skipLibCheck = $true; noEmit = $true }; include = @('consumer.tsx') }
+    Write-Utf8File (Join-Path $consumer 'tsconfig.json') ($tsconfig | ConvertTo-Json -Depth 10)
+    $typeOutput = & (Join-Path $consumer 'node_modules/.bin/tsc.cmd') --noEmit 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major type consumer failed: $([string]::Join([Environment]::NewLine, $typeOutput))" }
+
+    $result = [ordered]@{}
+    foreach ($source in @($traditional, $commonJs, $streaming)) {
+      foreach ($property in $source.PSObject.Properties) { $result[$property.Name] = $property.Value }
+    }
+    $result.types = $true
+    $result.publicStyles = $true
+    $results += [pscustomobject]$result
+    $report = [ordered]@{ generatedAt = [DateTime]::UtcNow.ToString('o'); node = (& node --version); tarball = $packed[0].filename; results = $results }
+    Write-Utf8File (Join-Path $output 'package-smoke.json') (($report | ConvertTo-Json -Depth 20) + [Environment]::NewLine)
+    Write-Host "React ${major}: ESM/CJS package, streaming, plugin routes, styles, and type declarations passed."
+  }
+  finally {
+    Pop-Location
+  }
+}
+
+$report = [ordered]@{ generatedAt = [DateTime]::UtcNow.ToString('o'); node = (& node --version); tarball = $packed[0].filename; results = $results }
+Write-Utf8File (Join-Path $output 'package-smoke.json') (($report | ConvertTo-Json -Depth 20) + [Environment]::NewLine)
+Write-Host "Consumer fixtures retained at $workspace"

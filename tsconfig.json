@@ -22,5 +22,5 @@
       "@caeher/react-tiptap-editor/streaming/style": ["./src/streaming/streaming.css"]
     }
   },
-  "include": ["src", "tsup.config.ts", "docs-app", "vite.config.docs.ts"]
+  "include": ["src", "docs-app", "vite.config.docs.ts"]
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- this module is the registry of documentation page components. */
 import * as React from "react"
 import { Link } from "react-router"
 import { Badge, Button } from "@caeher/ui"
@@ -15,6 +16,7 @@ import {
   STREAMING_COMPATIBILITY_MATRIX,
   type StreamingCompatibilityEntry,
 } from "@caeher/react-tiptap-editor/streaming"
+import { PLUGIN_CAPABILITY_MATRIX } from "@caeher/react-tiptap-editor"
 
 const installSnippet = `npm i @caeher/react-tiptap-editor`
 
@@ -46,7 +48,9 @@ const editorProps = [
   { name: "placeholder", type: "string", description: "Empty editor placeholder." },
   { name: "editable", type: "boolean", default: "true", description: "Read-only when false." },
   { name: "className", type: "string", default: "''", description: "Extra classes on the container." },
-  { name: "config", type: "Partial<EditorConfig>", default: "{}", description: "Features, image, theme." },
+  { name: "config", type: "Partial<EditorConfig>", default: "{}", description: "Features, image, theme, and headless styling." },
+  { name: "plugins", type: "readonly EditorPlugin[]", default: "[]", description: "Opt-in schema, Markdown codecs, toolbar, slash, targets, and setup." },
+  { name: "unknownPluginSyntax", type: "'legacy' | 'preserve' | 'error'", default: "'legacy'", description: "How known syntax is handled when its codec is missing." },
   { name: "toolbarExtra", type: "ReactNode", description: "Nodes rendered in the toolbar." },
   { name: "onEditorReady", type: "(editor) => void", description: "Live TipTap instance for integrations." },
 ]
@@ -55,6 +59,8 @@ const previewProps = [
   { name: "content", type: "string", default: "''", description: "Markdown to render." },
   { name: "className", type: "string", default: "''", description: "Wrapper classes." },
   { name: "config", type: "Partial<EditorConfig>", default: "{}", description: "Same as Editor; slash commands stay off." },
+  { name: "plugins", type: "readonly EditorPlugin[]", default: "[]", description: "Same schema/codecs as Editor; plugin UI and setup are skipped." },
+  { name: "unknownPluginSyntax", type: "'legacy' | 'preserve' | 'error'", default: "'legacy'", description: "How known syntax is handled when its codec is missing." },
 ]
 
 function Introduction() {
@@ -199,13 +205,82 @@ function PreviewPage() {
       </DocSection>
       <DocSection title="Theme note">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          For <code>config.theme: &apos;system&apos;</code>, the preview does not read <code>prefers-color-scheme</code>.
-          Resolve light vs dark in your app and pass <code>light</code> or <code>dark</code> explicitly when you need OS
-          sync.
+          <code>light</code>, <code>dark</code>, and <code>system</code> update Shiki dual-theme CSS without recreating the editor instance.
         </p>
       </DocSection>
       <DocSection title="Props">
         <PropsTable props={previewProps} />
+      </DocSection>
+    </>
+  )
+}
+
+function PluginsPage() {
+  const example = `const plugins = useMemo(() => [myPlugin], [])
+
+<Editor plugins={plugins} unknownPluginSyntax="preserve" />
+<ContentEditorPreview plugins={plugins} unknownPluginSyntax="preserve" />
+
+const extensions = createEditorExtensions({ plugins, config })`
+  return (
+    <>
+      <DocSection title="Versioned contract">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>EditorPlugin</code> and <code>createEditorExtensions</code> from the root. A plugin can register
+          TipTap schema, synchronous Markdown codecs, slash items, toolbar items, target providers, styles, and
+          per-editor setup/cleanup. Plugins are trusted code supplied by the application.
+        </p>
+        <CodeBlock lang="tsx">{example}</CodeBlock>
+      </DocSection>
+      <DocSection title="Capability matrix">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-xs">
+            <thead>
+              <tr className="border-b text-muted-foreground">
+                <th className="py-2 pr-3">Plugin</th>
+                <th className="py-2 pr-3">Syntax</th>
+                <th className="py-2 pr-3">Infrastructure contract</th>
+                <th className="py-2">Renderer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PLUGIN_CAPABILITY_MATRIX.map((entry) => (
+                <tr key={entry.id} className="border-b border-border align-top">
+                  <td className="py-2 pr-3"><code>{entry.entrypoint}</code></td>
+                  <td className="py-2 pr-3">{entry.syntax}</td>
+                  <td className="py-2 pr-3">{entry.infrastructure.join(", ")}</td>
+                  <td className="py-2">{entry.renderer}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
+          The entry routes are reserved for issues 002–010. This infrastructure release includes the route markers and
+          contract; specialized extensions and engines are not included yet.
+        </p>
+      </DocSection>
+      <DocSection title="Source preservation and remounts">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          <code>legacy</code> keeps current parsing, <code>preserve</code> stores recognized unsupported constructs as
+          accessible source, and <code>error</code> blocks a replacement before it changes the document. Use
+          <code> inspectPluginMarkdown</code> for ranges and required plugin IDs. Plugin/schema changes need a saved
+          Markdown remount with a new <code>key</code>; an equivalent array with the same memoized plugin instances
+          keeps editor history. Preview uses the same codecs and skips plugin UI/setup.
+        </p>
+        <CodeBlock lang="tsx">{`const plugins = useMemo(() => [myPlugin], [])
+<Editor key={documentSchemaVersion} plugins={plugins} onEditorReady={setEditor} />`}</CodeBlock>
+      </DocSection>
+      <DocSection title="Isolated imports and styles">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          The package publishes <code>/plugins/math</code>, <code>/chemistry</code>, <code>/diagrams</code>,
+          <code>/citations</code>, <code>/footnotes</code>, <code>/figures</code>, <code>/cross-references</code>,
+          <code>/toc</code>, and <code>/callouts</code>, each with a <code>/style</code> route. Import only the selected
+          route and its CSS. The root editor entry does not import scientific engines; renderer helpers defer imports
+          and retain source on load errors.
+        </p>
+        <CodeBlock lang="tsx">{`import { PLUGIN_ID } from "@caeher/react-tiptap-editor/plugins/math"
+import "@caeher/react-tiptap-editor/plugins/math/style"`}</CodeBlock>
       </DocSection>
     </>
   )
@@ -290,6 +365,7 @@ function MarkdownPage() {
           <li>Links, images, blockquotes, horizontal rules</li>
           <li>GitHub-flavored tables (resizable in the editor)</li>
           <li>Fenced code with language id</li>
+          <li>Scientific syntax is opt-in; use <code>unknownPluginSyntax="preserve"</code> to retain unsupported source.</li>
         </ul>
       </DocSection>
     </>
@@ -383,6 +459,7 @@ function StreamingCompatibilityPage() {
               <tr className="border-b text-muted-foreground">
                 <th className="py-2 pr-3">Construct</th>
                 <th className="py-2 pr-3">In Editor</th>
+                <th className="py-2 pr-3">Editor plugin</th>
                 <th className="py-2">Notes</th>
               </tr>
             </thead>
@@ -391,6 +468,7 @@ function StreamingCompatibilityPage() {
                 <tr key={row.feature} className="border-b border-border align-top">
                   <td className="py-2 pr-3 text-foreground">{row.feature}</td>
                   <td className="py-2 pr-3 font-mono text-tag-foreground">{row.tiptap}</td>
+                  <td className="py-2 pr-3 font-mono text-tag-foreground">{row.editorPlugin ?? "—"}</td>
                   <td className="py-2 text-muted-foreground">{row.notes || "—"}</td>
                 </tr>
               ))}
@@ -436,6 +514,7 @@ export const DOC_CONTENT: Record<string, React.ComponentType> = {
   "quick-start": QuickStart,
   editor: EditorPage,
   preview: PreviewPage,
+  plugins: PluginsPage,
   configuration: ConfigurationPage,
   images: ImagesPage,
   "code-blocks": CodeBlocksPage,

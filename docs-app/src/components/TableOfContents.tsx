@@ -24,7 +24,6 @@ function useActiveHeading(headings: Heading[]) {
 
   React.useEffect(() => {
     if (!headings.length) {
-      setActive(undefined)
       return
     }
     let frame = 0
@@ -55,7 +54,7 @@ function useActiveHeading(headings: Heading[]) {
     }
   }, [headings])
 
-  return active
+  return headings.length ? active : undefined
 }
 
 /** Índice "En esta página" generado desde los `h2/h3` de la página actual. */

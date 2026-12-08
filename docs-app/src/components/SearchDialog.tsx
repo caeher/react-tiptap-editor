@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- this component module also exports its documented keyboard helpers. */
 import * as React from "react"
 import { useNavigate } from "react-router"
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@caeher/ui"
@@ -112,17 +113,16 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     }
   }, [open, searchIndex])
 
-  React.useEffect(() => {
-    if (!open) {
-      setQuery("")
-      setAnnouncement("")
-    }
-  }, [open])
-
   return (
     <CommandDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          setQuery("")
+          setAnnouncement("")
+        }
+        onOpenChange(nextOpen)
+      }}
       title="Search documentation"
       description="Find pages, sections, and quick actions."
       className="max-h-[min(80vh,36rem)]"

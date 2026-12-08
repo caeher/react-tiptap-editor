@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * `@caeher/react-tiptap-editor/streaming`
  *

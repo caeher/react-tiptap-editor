@@ -187,6 +187,16 @@ export type TiptapIncompatibilityKind =
   | 'raw-html'
   | 'footnote'
   | 'cjk-emphasis'
+  | 'citation'
+  | 'target-label'
+  | 'smiles'
+  | 'bibliography'
+  | 'toc'
+  | 'figure'
+  | 'table'
+  | 'callout'
+  | 'theorem'
+  | 'proof'
   /** Construct exists in the schema but is disabled by `EditorConfig.features`. */
   | 'disabled-feature';
 
@@ -201,6 +211,8 @@ export interface TiptapIncompatibility {
   readonly handling: Exclude<TiptapHandoffSupport, 'supported'>;
   /** Offsets into the canonical Markdown (`[start, end)`). */
   readonly range: { readonly start: number; readonly end: number };
+  /** Optional plugin ID that provides a lossless schema/codec for this syntax. */
+  readonly requiredPlugin?: string;
   /** Human readable explanation, safe to show in UI. */
   readonly message: string;
 }

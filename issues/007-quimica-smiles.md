@@ -1,6 +1,6 @@
 # 007 — Química: estructuras SMILES 2D y fórmulas mhchem
 
-Prioridad: P2. Estado: pending. Dependencias entre issues: 001; 002 requerido solo para la opción de fórmulas. 005/006 opcionales para pies y referencias.
+Prioridad: P2. Estado: done. Dependencias entre issues: 001; 002 requerido solo para la opción de fórmulas. 005/006 opcionales para pies y referencias.
 
 ## Contexto
 
@@ -52,12 +52,12 @@ SMILES es un bloque, no interpretación automática de texto de párrafo. Tema d
 
 ## Criterios de aceptación verificables
 
-- [ ] SMILES simple/aromático/Kekulé, anillos, sales desconectadas, isótopos/cargas y estereoquímica tienen fixtures con límites documentados.
-- [ ] Reacciones con y sin agentes se renderizan mediante API real, incluida falla de sintaxis sin pérdida de fuente.
-- [ ] SVG claro/oscuro cambia sin modificar Markdown; molécula canvas tiene fallback accesible y matriz de soporte por kind documentada.
-- [ ] Editar/cancelar/reabrir preserva SMILES exacto; renderer o peer ausente deja error recuperable.
-- [ ] Fórmulas mhchem reales muestran índices/cargas; no hay doble KaTeX, doble codec ni carga de KaTeX para solo estructuras.
-- [ ] SSR y root import sin peers científicos pasan; no se ejecutan búsquedas DOM globales.
+- [x] SMILES simple/aromático/Kekulé, anillos, sales desconectadas, isótopos/cargas y estereoquímica tienen fixtures con límites documentados.
+- [x] Reacciones con y sin agentes se renderizan mediante API real, incluida falla de sintaxis sin pérdida de fuente.
+- [x] SVG claro/oscuro cambia sin modificar Markdown; molécula canvas tiene fallback accesible y matriz de soporte por kind documentada.
+- [x] Editar/cancelar/reabrir preserva SMILES exacto; renderer o peer ausente deja error recuperable.
+- [x] Fórmulas mhchem reales muestran índices/cargas; no hay doble KaTeX, doble codec ni carga de KaTeX para solo estructuras.
+- [x] SSR y root import sin peers científicos pasan; no se ejecutan búsquedas DOM globales.
 
 ## Pruebas requeridas (Vitest)
 

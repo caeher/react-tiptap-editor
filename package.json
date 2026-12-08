@@ -126,7 +126,7 @@
     "url": "https://github.com/caeher/react-tiptap-editor/issues"
   },
   "scripts": {
-    "test": "vitest run && node --experimental-strip-types --test tests/streaming-session.test.mjs",
+    "test": "vitest run && node --experimental-strip-types tests/streaming-session.test.mjs",
     "test:package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-smoke.ps1",
     "test:package:node": "node scripts/package-smoke.mjs",
     "benchmark:math": "esbuild src/plugin-entries/math.tsx --bundle --splitting --format=esm --platform=browser --target=es2022 --minify --outdir=validation/.math-consumer-bundle --external:react --external:react-dom --external:@tiptap/* --external:lucide-react && node scripts/math-performance.mjs",
@@ -135,7 +135,7 @@
     "dev:docs": "vite --config vite.config.docs.ts",
     "build:docs": "vite build --config vite.config.docs.ts",
     "preview:docs": "vite preview --config vite.config.docs.ts",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -168,7 +168,8 @@
     "@citation-js/core": "^0.9.0",
     "@citation-js/plugin-bibtex": "^0.9.0",
     "@citation-js/plugin-csl": "^0.9.0",
-    "citeproc": "^2.5.0"
+    "citeproc": "^2.5.0",
+    "smiles-drawer": "^2.4.2"
   },
   "peerDependenciesMeta": {
     "katex": {
@@ -185,6 +186,9 @@
     },
     "citeproc": {
       "optional": true
+    },
+    "smiles-drawer": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -197,10 +201,10 @@
     "@citation-js/core": "^0.9.0",
     "@citation-js/plugin-bibtex": "^0.9.0",
     "@citation-js/plugin-csl": "^0.9.0",
-    "citeproc": "^2.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "citeproc": "^2.5.0",
     "clsx": "^2.1.1",
     "esbuild": "0.28.2",
     "eslint": "^10.16.0",
@@ -212,6 +216,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router": "^7.6.3",
+    "smiles-drawer": "2.4.2",
     "standard-version": "^9.5.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.2.4",

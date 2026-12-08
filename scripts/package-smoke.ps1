@@ -26,12 +26,15 @@ if ($LASTEXITCODE -ne 0) { throw "npm pack failed: $([string]::Join([Environment
 $packed = ([string]::Join([Environment]::NewLine, $packLines)) | ConvertFrom-Json
 $tarball = Join-Path $workspace $packed[0].filename
 $rootBundle = [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.js')) + [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.cjs'))
-if ([regex]::IsMatch($rootBundle, '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["'']katex(?:/[^"'']*)?["'']')) { throw 'The package root statically imports KaTeX.' }
+if ([regex]::IsMatch($rootBundle, '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:katex|smiles-drawer)(?:/[^"'']*)?["'']')) { throw 'The package root statically imports KaTeX or SmilesDrawer.' }
 $citationEnginePattern = '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:@citation-js/[^"'']+|citeproc)(?:/[^"'']*)?["'']'
 if ([regex]::IsMatch($rootBundle, $citationEnginePattern)) { throw 'The package root statically imports Citation.js or citeproc.' }
 $packedPaths = @($packed[0].files | ForEach-Object { $_.path })
 foreach ($requiredPath in @('dist/plugins/math.js', 'dist/plugins/math.css', 'dist/plugins/math.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The math tarball is missing $requiredPath." }
+}
+foreach ($requiredPath in @('dist/plugins/chemistry.js', 'dist/plugins/chemistry.css', 'dist/plugins/chemistry.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The chemistry tarball is missing $requiredPath." }
 }
 foreach ($requiredPath in @('dist/plugins/citations.js', 'dist/plugins/citations.css', 'dist/plugins/citations.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The citations tarball is missing $requiredPath." }
@@ -43,6 +46,7 @@ foreach ($requiredPath in @('dist/plugins/cross-references.js', 'dist/plugins/cr
   if ($packedPaths -notcontains $requiredPath) { throw "The cross-references tarball is missing $requiredPath." }
 }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/chemistry.css')).Contains('.te-chemistry-node')) { throw 'The packaged chemistry stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/cross-references.css')).Contains('.te-cross-reference')) { throw 'The packaged cross-references stylesheet is missing its editor styles.' }
@@ -84,6 +88,11 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major math route consumer failed: $([string]::Join([Environment]::NewLine, $mathRouteOutput))" }
     $mathRoute = Read-LastJsonLine $mathRouteOutput "React $major math route consumer"
     if ($mathRoute.plugin -ne 'math' -or $mathRoute.route -ne 'math') { throw "React $major math route failed without rendering." }
+    Write-Utf8File (Join-Path $consumer 'chemistry-route.mjs') "import { chemistryPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/chemistry';`nconst plugin = chemistryPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $chemistryRouteOutput = & node chemistry-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major chemistry route consumer failed without the optional peer: $([string]::Join([Environment]::NewLine, $chemistryRouteOutput))" }
+    $chemistryRoute = Read-LastJsonLine $chemistryRouteOutput "React $major chemistry route consumer"
+    if ($chemistryRoute.plugin -ne 'chemistry' -or $chemistryRoute.route -ne 'chemistry') { throw "The chemistry route did not load without SmilesDrawer." }
     Write-Utf8File (Join-Path $consumer 'citations-route.mjs') "import { citationsPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/citations';`nconst plugin = citationsPlugin({source:'embedded'});`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
     $citationsRouteOutput = & node citations-route.mjs 2>&1
     if ($LASTEXITCODE -ne 0) { throw "React $major citations route consumer failed without optional peers: $([string]::Join([Environment]::NewLine, $citationsRouteOutput))" }
@@ -106,7 +115,7 @@ foreach ($major in @(18, 19)) {
     $ErrorActionPreference = $previousErrorActionPreference
     if ($commonJsExitCode -ne 0) { throw "React $major CommonJS consumer failed: $([string]::Join([Environment]::NewLine, $commonJsOutput))" }
     $commonJs = Read-LastJsonLine $commonJsOutput "React $major CommonJS consumer"
-    if (-not $commonJs.commonJS -or -not $commonJs.dynamicImport) { throw "React $major CommonJS consumer did not load a dynamic ESM renderer." }
+    if (-not $commonJs.commonJS -or -not $commonJs.dynamicImport -or -not $commonJs.chemistryRoute) { throw "React $major CommonJS consumer did not load its dynamic renderer or chemistry route." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $streamingOutput = & node streaming.mjs 2>&1
@@ -119,7 +128,7 @@ foreach ($major in @(18, 19)) {
     $consumerTypeScript = @"
 import { Editor, ContentEditorPreview, type EditorProps } from '$packageName';
 import { PLUGIN_ID as mathPlugin, mathPlugin as createMathPlugin, type EditorPlugin as MathPlugin, type MathPluginOptions } from '$packageName/plugins/math';
-import { PLUGIN_ID as chemistryPlugin, type EditorPlugin as ChemistryPlugin } from '$packageName/plugins/chemistry';
+import { PLUGIN_ID as chemistryPlugin, chemistryPlugin as createChemistryPlugin, type EditorPlugin as ChemistryPlugin, type ChemistryPluginOptions } from '$packageName/plugins/chemistry';
 import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from '$packageName/plugins/diagrams';
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '$packageName/plugins/citations';
 import { citationsPlugin as createCitationsPlugin, type CitationPluginOptions } from '$packageName/plugins/citations';
@@ -145,13 +154,15 @@ const props: EditorProps = {content:'hello'};
 const pluginContracts: Array<[string, MathPlugin | ChemistryPlugin | DiagramsPlugin | CitationsPlugin | FootnotesPlugin | FiguresPlugin | CrossReferencesPlugin | TocPlugin | CalloutsPlugin]> = [];
 const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
 const mathInstance: MathPlugin = createMathPlugin(mathOptions);
+const chemistryOptions: ChemistryPluginOptions = { structures: true, renderer: 'canvas', maxInputLength: 20000 };
+const chemistryInstance: ChemistryPlugin = createChemistryPlugin(chemistryOptions);
 const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
 const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, chemistryInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 "@
     Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript

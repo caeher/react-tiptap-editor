@@ -179,7 +179,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     editorFeature: null,
     editorPlugin: 'chemistry',
     incompatibility: 'smiles',
-    notes: 'Install the chemistry EditorPlugin to parse and render SMILES source.',
+    notes: 'The built-in Streamdown preview has no SMILES renderer; install the chemistry EditorPlugin for TipTap rendering. Streaming transport keeps the fence as Markdown source.',
   },
   {
     feature: 'Figure and table directives',

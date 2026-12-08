@@ -18,6 +18,8 @@ for (const name of ['math', 'chemistry', 'diagrams', 'citations', 'footnotes', '
   copyFileSync(`dist/plugin-entries/${name}.d.ts`, `dist/plugins/${name}.d.ts`);
   const pluginStyles = name === 'math'
     ? readFileSync('src/plugins/math.css', 'utf8')
+    : name === 'chemistry'
+      ? readFileSync('src/plugins/chemistry.css', 'utf8')
     : name === 'citations'
       ? readFileSync('src/plugins/citations.css', 'utf8')
       : name === 'footnotes'

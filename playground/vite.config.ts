@@ -16,6 +16,8 @@ export default defineConfig({
       '@caeher/react-tiptap-editor/plugins/footnotes': resolve(__dirname, '../src/plugin-entries/footnotes.ts'),
       '@caeher/react-tiptap-editor/plugins/figures/style': resolve(__dirname, '../src/plugins/figures.css'),
       '@caeher/react-tiptap-editor/plugins/figures': resolve(__dirname, '../src/plugin-entries/figures.ts'),
+      '@caeher/react-tiptap-editor/plugins/chemistry/style': resolve(__dirname, '../src/plugins/chemistry.css'),
+      '@caeher/react-tiptap-editor/plugins/chemistry': resolve(__dirname, '../src/plugin-entries/chemistry.ts'),
       '@caeher/react-tiptap-editor/plugins/cross-references/style': resolve(__dirname, '../src/plugins/cross-references.css'),
       '@caeher/react-tiptap-editor/plugins/cross-references': resolve(__dirname, '../src/plugin-entries/cross-references.ts'),
       '@caeher/react-tiptap-editor': resolve(__dirname, '../src/index.ts'),

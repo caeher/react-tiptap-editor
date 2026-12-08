@@ -1,3 +1,3 @@
-/** Route marker for the optional chemistry plugin planned in issue 007. */
-export const PLUGIN_ID = 'chemistry' as const;
+export { chemistryPlugin, classifyChemicalSource, PLUGIN_ID } from '../plugins/chemistry';
+export type { ChemicalKind, ChemicalRenderer, ChemistryPluginOptions } from '../plugins/chemistry';
 export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext } from '../plugins/types';

@@ -168,6 +168,9 @@ importers:
       react-router:
         specifier: ^7.6.3
         version: 7.18.7(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      smiles-drawer:
+        specifier: 2.4.2
+        version: 2.4.2
       standard-version:
         specifier: ^9.5.0
         version: 9.5.0
@@ -2896,6 +2899,9 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
+  chroma-js@2.6.0:
+    resolution: {integrity: sha512-BLHvCB9s8Z1EV4ethr6xnkl/P2YRFOGqfgvuMG/MyCbZPrTA+NeiByY6XvgF0zP4/2deU2CXnWyMa3zu1LqQ3A==}
+
   chunk-data@0.1.0:
     resolution: {integrity: sha512-zFyPtyC0SZ6Zu79b9sOYtXZcgrsXe0RpePrzRyj52hYVFG1+Rk6rBqjjOEk+GNQwc3PIX+86teQMok970pod1g==}
     engines: {node: '>=20'}
@@ -5480,6 +5486,9 @@ packages:
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
     engines: {node: '>=8'}
+
+  smiles-drawer@2.4.2:
+    resolution: {integrity: sha512-EfnEfH05BWJkI4OXJd8g+l0VRsm0Xgrfasr+cVrD14pCfRMg6mBTvxBLPVh66QJl9/JOZQI/jVqGEg1aEB+4gA==}
 
   sonic-boom@3.8.1:
     resolution: {integrity: sha512-y4Z8LCDBuum+PBP3lSV7RHrXscqksve/bi0as7mhwVnBW+/wUqKT/2Kb7um8yqcFy0duYbbPxzt89Zy2nOCaxg==}
@@ -8821,6 +8830,8 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
+  chroma-js@2.6.0: {}
+
   chunk-data@0.1.0: {}
 
   citeproc@2.5.0: {}
@@ -11958,6 +11969,10 @@ snapshots:
   signal-exit@3.0.7: {}
 
   slash@3.0.0: {}
+
+  smiles-drawer@2.4.2:
+    dependencies:
+      chroma-js: 2.6.0
 
   sonic-boom@3.8.1:
     dependencies:

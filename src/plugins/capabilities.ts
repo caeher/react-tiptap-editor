@@ -3,13 +3,13 @@ export interface PluginCapabilityEntry {
   readonly entrypoint: `@caeher/react-tiptap-editor/plugins/${string}`;
   readonly syntax: string;
   readonly infrastructure: readonly string[];
-  readonly renderer: 'none in this release' | 'KaTeX (lazy, HTML + MathML)' | 'CSL processor (lazy, document-wide)' | 'Editable endnotes (no external renderer)';
+  readonly renderer: 'none in this release' | 'KaTeX (lazy, HTML + MathML)' | 'SmilesDrawer 2.4.2 (lazy SVG/canvas)' | 'CSL processor (lazy, document-wide)' | 'Editable endnotes (no external renderer)';
 }
 
 /** Published opt-in routes for the scientific plugin contracts. */
 export const PLUGIN_CAPABILITY_MATRIX: readonly PluginCapabilityEntry[] = Object.freeze([
   { id: 'math', entrypoint: '@caeher/react-tiptap-editor/plugins/math', syntax: '$…$ and $$…$$', infrastructure: ['inline/block schema', 'source editor', 'Markdown codecs', 'toolbar', 'slash', 'equation targets'], renderer: 'KaTeX (lazy, HTML + MathML)' },
-  { id: 'chemistry', entrypoint: '@caeher/react-tiptap-editor/plugins/chemistry', syntax: 'smiles fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
+  { id: 'chemistry', entrypoint: '@caeher/react-tiptap-editor/plugins/chemistry', syntax: 'smiles fences; optional mhchem via math', infrastructure: ['molecule/reaction schema', 'Markdown codecs', 'toolbar', 'slash', 'figureBody', 'targets'], renderer: 'SmilesDrawer 2.4.2 (lazy SVG/canvas)' },
   { id: 'diagrams', entrypoint: '@caeher/react-tiptap-editor/plugins/diagrams', syntax: 'mermaid fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
   { id: 'citations', entrypoint: '@caeher/react-tiptap-editor/plugins/citations', syntax: '[@key] and bibliography fences', infrastructure: ['inline/block schema', 'Markdown codecs', 'citation dialog', 'source/settings stores', 'document-wide processor'], renderer: 'CSL processor (lazy, document-wide)' },
   { id: 'footnotes', entrypoint: '@caeher/react-tiptap-editor/plugins/footnotes', syntax: '[^id] and [^id]: definitions', infrastructure: ['editable inline references', 'editable block definitions', 'Markdown codecs', 'toolbar', 'slash', 'backlinks'], renderer: 'Editable endnotes (no external renderer)' },

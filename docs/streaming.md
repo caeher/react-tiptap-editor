@@ -193,12 +193,17 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Blockquote / rule | Core | Supported |
 | Fenced code | Core, optional highlighting plugin | Supported with codeBlock feature |
 | Mermaid | Mermaid plugin | Source retained as code; review required |
+| SMILES structures | No built-in Streamdown renderer | TipTap supports the opt-in chemistry plugin; the streaming preview keeps the fence as source/code |
 | Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
 | Footnotes | Core | Supported with `footnotesPlugin`; otherwise `inspectStreamingMarkdown` reports the source for confirmation |
 | Figure/table directives | Core | Requires `figuresPlugin`; each wrapper needs a body and final `caption:` paragraph. Figure images and TableKit tables use their existing features; Mermaid/SMILES bodies also require their own `figureBody` plugin. |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
+
+The streaming compatibility matrix describes the destination renderer separately from TipTap. Streamdown does not
+include a built-in SMILES renderer; installing `chemistryPlugin` does not make SMILES render in the streaming preview.
+Pass a target-specific inspector when an application supplies its own Streamdown renderer.
 
 The `math` option in `StreamingContentPreview` is a Streamdown renderer. It is
 separate from `mathPlugin` at `@caeher/react-tiptap-editor/plugins/math`, which

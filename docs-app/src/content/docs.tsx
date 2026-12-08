@@ -259,8 +259,8 @@ const extensions = createEditorExtensions({ plugins, config })`
           </table>
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
-          Math and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
-          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. Other specialized routes retain source until their issues implement them.
+          Math, chemistry, and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
+          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. Diagram, TOC, and callout routes retain source until their issues implement them.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -619,6 +619,62 @@ function MarkdownPage() {
           <li>Fenced code with language id</li>
           <li>Scientific syntax is opt-in; use <code>unknownPluginSyntax="preserve"</code> to retain unsupported source.</li>
         </ul>
+      </DocSection>
+      <DocSection title="Chemistry structures and mhchem">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Install the optional <code>smiles-drawer</code> peer with <code>pnpm add smiles-drawer@^2.4.2</code>. Import
+          <code> chemistryPlugin</code> from <code>/plugins/chemistry</code> and its <code>/style</code> route. SmilesDrawer
+          is loaded only when a structure node renders; a missing peer leaves the SMILES source visible with a retry action.
+          The tested npm tarball is 2.4.2, while the project site currently advertises 2.2.1; the API fixture targets npm 2.4.2.
+        </p>
+        <CodeBlock lang="tsx">{`const plugins = useMemo(() => [chemistryPlugin({
+  structures: true,
+  renderer: "svg", // molecules can also use "canvas"; reactions use SVG
+})], [])
+
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+<ContentEditorPreview content={markdown} plugins={plugins} />`}</CodeBlock>
+        <CodeBlock>{`\`\`\`smiles
+CCO
+\`\`\`
+
+\`\`\`smiles
+CCO.O=O>>CC=O.O
+\`\`\``}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          A molecule fence stores its exact SMILES source; dot-separated components, aromatic and Kekulé forms, ring closures,
+          isotopes, charges, and stereochemistry are covered by parser fixtures. Reaction detection accepts the
+          <code> reactants&gt;reagents&gt;products</code> and <code>reactants&gt;&gt;products</code> separators. A malformed
+          source reports an error on its own node without changing neighboring content. Canvas is available for molecules;
+          reaction/canvas requests fall back to SVG. Canvas includes an accessible label and a readable, copyable source.
+          The default input limit is 20,000 characters and <code>maxInputLength</code> changes it. SMILES drawings show
+          connectivity only; they do not validate chemistry, balance reactions, or infer a mechanism. Figure labels and
+          explanatory captions belong to <code>figuresPlugin</code>'s wrapper.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-xs">
+            <thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Structure</th><th className="py-2 pr-3">SVG</th><th className="py-2">Canvas</th></tr></thead>
+            <tbody>
+              <tr className="border-b border-border"><th scope="row" className="py-2 pr-3">Molecule</th><td className="py-2 pr-3">Supported, responsive viewBox</td><td className="py-2">Supported, with accessible source</td></tr>
+              <tr><th scope="row" className="py-2 pr-3">Reaction</th><td className="py-2 pr-3">Supported by ReactionParser and ReactionDrawer</td><td className="py-2">Uses the SVG adapter</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <DocSection title="mhchem formulas">
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Set <code>formulas: true</code> to require <code>mathPlugin()</code> and add mhchem to the existing math renderer.
+            It adds no formula node or dollar codec of its own. Import the math stylesheet and KaTeX CSS/fonts as well;
+            structure-only mode never loads KaTeX. KaTeX's official mhchem contribution is lazy-loaded before the first
+            <code> \ce</code> or <code>\pu</code> render and uses the same KaTeX ESM instance as math.
+          </p>
+          <CodeBlock>{`const plugins = useMemo(() => [mathPlugin(), chemistryPlugin({ formulas: true })], [])
+
+Water $\\ce{H2O}$; sulfate $\\ce{SO4^2-}$.
+
+$$
+\\ce{2 H2 + O2 -> 2 H2O}
+$$`}</CodeBlock>
+        </DocSection>
       </DocSection>
     </>
   )

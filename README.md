@@ -24,9 +24,9 @@ Install the package in your React application:
 npm install @caeher/react-tiptap-editor
 ```
 
-Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application. KaTeX is an optional peer used only by the separate scientific math plugin route.
+Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application. KaTeX is an optional peer for the math plugin; SmilesDrawer is an optional peer for chemistry structures.
 
-No additional packages are needed for the core editor or streaming functionality. Install KaTeX only when enabling the scientific math plugin. Keep the stylesheet imports and Tailwind setup described below.
+No additional packages are needed for the core editor or streaming functionality. Install KaTeX or SmilesDrawer only when enabling their respective scientific plugins. Keep the stylesheet imports and Tailwind setup described below.
 
 ### Tailwind Typography
 
@@ -197,14 +197,16 @@ The package publishes isolated routes and `/style` subroutes for `math`,
 `chemistry`, `diagrams`, `citations`, `footnotes`, `figures`,
 `cross-references`, `toc`, and `callouts`. The root entry does not import plugin
 engines. The math route includes editable inline/display LaTeX, lazy KaTeX
-rendering, and source fallbacks. The citations route includes local BibTeX/CSL
+rendering, and source fallbacks. The chemistry route includes editable SMILES
+molecules/reactions with a lazy SmilesDrawer renderer and optional mhchem
+contributions to the math route. The citations route includes local BibTeX/CSL
 import, document-wide CSL formatting, and source fallbacks. The footnotes route
 adds editable endnotes and backlinks without an external renderer. Figures and
 tables add editable wrappers below, and cross-references resolve stable labels
-against the installed target providers. Other reserved routes retain source
-until their issues implement them. Install an optional peer only when a selected
-plugin requires it, and keep the source fallback visible if its renderer is
-unavailable.
+against the installed target providers. Diagram, TOC, and callout routes retain
+source until their issues implement them. Install an optional peer only when a
+selected plugin requires it, and keep the source fallback visible if its
+renderer is unavailable.
 
 ### LaTeX equations
 
@@ -237,6 +239,79 @@ Use `/` to insert an inline or display equation, the toolbar buttons, or the equ
 
 The traditional root entry supports ESM and CommonJS `require()`. Streaming
 continues to use the separate `/streaming` entry.
+
+### Chemical structures and formulas
+
+Install the optional renderer peer and import the isolated chemistry route and
+its stylesheet. SMILES structures load SmilesDrawer only when a structure node
+renders; importing the root editor entry does not load it.
+
+```bash
+pnpm add smiles-drawer@^2.4.2
+```
+
+```tsx
+import { useMemo, useState } from 'react';
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor';
+import { chemistryPlugin } from '@caeher/react-tiptap-editor/plugins/chemistry';
+import '@caeher/react-tiptap-editor/plugins/chemistry/style';
+
+function ChemistryNotes() {
+  const [markdown, setMarkdown] = useState('```smiles\nCCO\n```');
+  const plugins = useMemo(() => [chemistryPlugin({ structures: true })], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+````markdown
+```smiles
+CCO
+```
+
+```smiles
+CCO.O=O>>CC=O.O
+```
+````
+
+Molecule blocks support SVG or canvas (`renderer: 'svg' | 'canvas'`). Reactions
+with the `reactants>reagents>products` or `reactants>>products` form render as
+SVG; canvas requests for reactions use the SVG adapter. The default source
+limit is 20,000 characters and can be raised or lowered with
+`maxInputLength`. A parser, peer, or size error keeps the editable SMILES,
+reports the problem beside that block, and offers a retry for peer-load errors.
+The view includes a copy-source action and uses the application light, dark,
+or system theme. `figuresPlugin` can wrap SMILES as a `figureBody`; use the
+figure caption for its explanatory text.
+
+For mhchem, install KaTeX and enable formulas with the math plugin. This keeps
+`\ce{...}` in the existing math nodes and codec; structure-only chemistry
+does not load KaTeX.
+
+```bash
+pnpm add katex
+```
+
+```tsx
+import { useMemo } from 'react';
+import { mathPlugin } from '@caeher/react-tiptap-editor/plugins/math';
+import { chemistryPlugin } from '@caeher/react-tiptap-editor/plugins/chemistry';
+import '@caeher/react-tiptap-editor/plugins/math/style';
+import 'katex/dist/katex.min.css';
+
+const plugins = useMemo(() => [mathPlugin(), chemistryPlugin({ formulas: true })], []);
+```
+
+Use `$\ce{H2O}$`, `$\ce{SO4^2-}$`, or `$$\ce{2 H2 + O2 -> 2 H2O}$$`.
+`formulas: true` requires `mathPlugin()` in the same plugin list. The mhchem
+contribution is loaded only when a formula uses `\ce` or `\pu`, before the
+first such render, and uses the same KaTeX package instance as math. The tested
+SMILES engine is npm `smiles-drawer` 2.4.2 (MIT); its project site still names
+2.2.1. The README examples use the npm tarball version. SMILES describes
+connectivity, while mhchem formats formulas and reaction notation; neither
+validates chemical feasibility or balance.
 
 ### Citations and bibliography
 
@@ -621,6 +696,7 @@ Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represen
 | Math blocks `$$…$$` | `math` plugin | `@streamdown/math` | supported with `mathPlugin` and the optional KaTeX peer |
 | Inline math `$…$` | `math` plugin | `@streamdown/math` | supported with `mathPlugin` and the optional KaTeX peer |
 | Mermaid | `mermaid` plugin | `@streamdown/mermaid` | kept as a `mermaid` code block |
+| SMILES structures | no built-in Streamdown renderer | — | rendered in TipTap with `chemistryPlugin`; streaming preview keeps the fence as source/code |
 | CJK-adjacent emphasis | `cjk` plugin | `@streamdown/cjk` | markers may stay literal |
 | Figure/table directives | core | — | requires `figuresPlugin`, one body, and a final `caption:` paragraph; image/table bodies need their core features, Mermaid/SMILES bodies need their own `figureBody` plugin |
 | Cross-reference labels and calls | core | — | requires `crossReferencesPlugin`; sections are built in, while equation and figure/table targets require `mathPlugin` and `figuresPlugin` |

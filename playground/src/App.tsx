@@ -8,6 +8,7 @@ import CitationsDemo from './CitationsDemo'
 import FootnotesDemo from './FootnotesDemo'
 import FiguresDemo from './FiguresDemo'
 import CrossReferencesDemo from './CrossReferencesDemo'
+import ChemistryDemo from './ChemistryDemo'
 
 function App() {
   const [content, setContent] = useState(
@@ -101,6 +102,7 @@ function App() {
         <FootnotesDemo theme={isDark ? 'dark' : 'light'} />
         <FiguresDemo theme={isDark ? 'dark' : 'light'} />
         <CrossReferencesDemo theme={isDark ? 'dark' : 'light'} />
+        <ChemistryDemo theme={isDark ? 'dark' : 'light'} />
       </main>
 
       <footer className="py-12 border-t border-slate-200 dark:border-slate-800 mt-12">

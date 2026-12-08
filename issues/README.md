@@ -1,7 +1,7 @@
 # Plan de plugins científicos
 
-Estado: diseño pendiente de implementación. Fecha de investigación: **2026-12-07**.
-Este cambio solo agrega planificación; las APIs y subrutas descritas todavía no existen.
+Estado de implementación: 001–007 implementados; 008–010 pendientes. Fecha de investigación: **2026-12-07**.
+Este índice conserva el diseño y el orden de trabajo; los estados por issue se reflejan en [queue.json](queue.json).
 
 ## Base revisada
 

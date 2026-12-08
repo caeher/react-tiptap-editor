@@ -22,6 +22,7 @@ type RendererState = ReturnType<typeof createPluginRendererState<MathEngine>>;
 
 interface MathNodeViewProps extends NodeViewProps {
   readonly mathOptions: MathPluginOptions;
+  readonly mhchemEnabled: boolean;
 }
 
 interface MathAttrs {
@@ -30,6 +31,15 @@ interface MathAttrs {
 }
 
 const loadKatex = createRendererLoader(() => import('katex'));
+const loadKatexWithMhchem = createRendererLoader(async () => {
+  const katex = await import('katex');
+  await import('katex/contrib/mhchem');
+  return katex;
+});
+
+function usesMhchem(latex: string): boolean {
+  return /\\(?:ce|pu)\s*\{/.test(latex);
+}
 
 function isEscaped(source: string, index: number): boolean {
   let slashes = 0;
@@ -103,7 +113,7 @@ function getAttrs(element: HTMLElement): MathAttrs {
   };
 }
 
-function createMathNode(name: MathNodeName, inline: boolean, options: MathPluginOptions) {
+function createMathNode(name: MathNodeName, inline: boolean, options: MathPluginOptions, mhchemEnabled: boolean) {
   return Node.create({
     name,
     inline,
@@ -132,7 +142,7 @@ function createMathNode(name: MathNodeName, inline: boolean, options: MathPlugin
       }, attrs.latex];
     },
     addNodeView() {
-      return ReactNodeViewRenderer((props) => <MathNodeView {...props} mathOptions={options} />);
+      return ReactNodeViewRenderer((props) => <MathNodeView {...props} mathOptions={options} mhchemEnabled={mhchemEnabled} />);
     },
   });
 }
@@ -161,7 +171,7 @@ function copyText(text: string): Promise<void> {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-function MathNodeView({ node, editor, updateAttributes, mathOptions }: MathNodeViewProps) {
+function MathNodeView({ node, editor, updateAttributes, mathOptions, mhchemEnabled }: MathNodeViewProps) {
   const inline = node.type.name === 'scientificMathInline';
   const latex = String(node.attrs.latex ?? '');
   const label = (node.attrs.label as string | null) ?? null;
@@ -179,7 +189,8 @@ function MathNodeView({ node, editor, updateAttributes, mathOptions }: MathNodeV
   const onRenderError = mathOptions.onRenderError;
 
   useEffect(() => {
-    const state = createPluginRendererState({ source: latex, loadRenderer: loadKatex });
+    const loader = mhchemEnabled && usesMhchem(latex) ? loadKatexWithMhchem : loadKatex;
+    const state = createPluginRendererState({ source: latex, loadRenderer: loader });
     rendererRef.current = state;
     const unsubscribe = state.subscribe(() => {
       const snapshot = state.getSnapshot();
@@ -191,7 +202,7 @@ function MathNodeView({ node, editor, updateAttributes, mathOptions }: MathNodeV
       state.dispose();
       if (rendererRef.current === state) rendererRef.current = null;
     };
-  }, [latex]);
+  }, [latex, mhchemEnabled]);
 
   useEffect(() => {
     if (!dialogOpen) return;
@@ -200,6 +211,7 @@ function MathNodeView({ node, editor, updateAttributes, mathOptions }: MathNodeV
 
   const rendered = useMemo(() => {
     if (labelledTagConflict) return { source: latex, error: new Error('An equation label cannot be combined with a KaTeX \\tag command.') };
+    if (usesMhchem(latex) && !mhchemEnabled) return { source: latex, error: new Error('mhchem is not enabled. Add chemistryPlugin({ formulas: true }) alongside mathPlugin().') };
     if (rendererState.status !== 'ready' || !rendererState.renderer) return null;
     try {
       const html = rendererState.renderer.renderToString(latex, {
@@ -216,7 +228,7 @@ function MathNodeView({ node, editor, updateAttributes, mathOptions }: MathNodeV
       const error = reason instanceof Error ? reason : new Error(String(reason));
       return { source: latex, error };
     }
-  }, [inline, labelledTagConflict, latex, mathOptions.macros, rendererState]);
+  }, [inline, labelledTagConflict, latex, mathOptions.macros, mhchemEnabled, rendererState]);
 
   useEffect(() => {
     if (!rendered?.error) {
@@ -370,13 +382,17 @@ function createMathJson(name: MathNodeName, latex: string, label: string | null 
 }
 
 export function mathPlugin(options: MathPluginOptions = {}): EditorPlugin {
-  const inlineNode = createMathNode('scientificMathInline', true, options);
-  const blockNode = createMathNode('scientificMathBlock', false, options);
   const codecs = createMathCodecs();
   return {
     apiVersion: 1,
     id: PLUGIN_ID,
-    extensions: () => [inlineNode, blockNode],
+    extensions(context) {
+      const mhchemEnabled = context.capabilities.has('mhchem');
+      return [
+        createMathNode('scientificMathInline', true, options, mhchemEnabled),
+        createMathNode('scientificMathBlock', false, options, mhchemEnabled),
+      ];
+    },
     markdown(registry) {
       registry.registerInline(codecs.inline);
       registry.registerBlock(codecs.block);

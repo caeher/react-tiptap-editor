@@ -60,7 +60,7 @@ function tokenizeBlockMath(source: string, offset: number): (MarkdownToken & { v
   const firstBreak = remaining.indexOf('\n');
   if (firstBreak < 0) return null;
   const opening = remaining.slice(0, firstBreak).replace(/\r$/, '');
-  const openingMatch = /^\$\$(?:[ \t]+\{#(eq:[A-Za-z0-9][\w:.-]*)\})?[ \t]*$/.exec(opening);
+  const openingMatch = /^\$\$(?:[ \t]+\{#(eq:[A-Za-z0-9_-]+)\})?[ \t]*$/.exec(opening);
   if (!openingMatch) return null;
 
   let lineStart = firstBreak + 1;
@@ -356,9 +356,11 @@ function createMathCodecs(): { inline: PluginMarkdownCodec; block: PluginMarkdow
 
 function findMathTargets(editor: TiptapEditor): readonly PluginTarget[] {
   const targets: PluginTarget[] = [];
+  let number = 0;
   editor.state.doc.descendants((node, position) => {
-    if (node.type.name !== 'scientificMathBlock' || typeof node.attrs.label !== 'string' || !node.attrs.label) return;
-    targets.push({ id: node.attrs.label, kind: 'equation', position, title: String(node.attrs.latex ?? '') });
+    if (node.type.name !== 'scientificMathBlock' || typeof node.attrs.label !== 'string' || !/^eq:[A-Za-z0-9_-]+$/.test(node.attrs.label)) return;
+    number += 1;
+    targets.push({ id: node.attrs.label, kind: 'equation', position, title: String(node.attrs.latex ?? ''), number });
   });
   return targets;
 }

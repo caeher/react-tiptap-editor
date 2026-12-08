@@ -260,7 +260,7 @@ const extensions = createEditorExtensions({ plugins, config })`
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
           Math and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
-          figures/tables provide editable wrappers and derived numbering. Other specialized routes retain source until their issues implement them.
+          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. Other specialized routes retain source until their issues implement them.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -343,6 +343,81 @@ caption: Means of three replicates.
           core image/table features disabled, imported body source stays visible and the caption remains editable. Missing
           diagram/chemistry bodies stay opaque in preserve mode; captions can still contain inline math or citations when
           those plugins are installed. Duplicate labels remain unchanged and produce an ambiguity diagnostic.
+        </p>
+      </DocSection>
+      <DocSection title="Cross-references">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>crossReferencesPlugin</code> from <code>/plugins/cross-references</code> and its <code>/style</code> route,
+          then pass the same memoized plugin list to the editor and preview. Section targets are provided by the heading schema;
+          equation targets need <code>mathPlugin</code>, and figure/table targets need <code>figuresPlugin</code>.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo } from "react"
+import { crossReferencesPlugin } from "@caeher/react-tiptap-editor/plugins/cross-references"
+import { mathPlugin } from "@caeher/react-tiptap-editor/plugins/math"
+import { figuresPlugin } from "@caeher/react-tiptap-editor/plugins/figures"
+import "@caeher/react-tiptap-editor/plugins/cross-references/style"
+
+const plugins = useMemo(() => [
+  crossReferencesPlugin(), mathPlugin(), figuresPlugin(),
+], [])
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+<ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />`}</CodeBlock>
+        <CodeBlock>{`## Methods {#sec:methods}
+
+Compare [@eq:energy], [@fig:micrograph], and [@tbl:results].
+
+$$ {#eq:energy}
+E=mc^2
+$$
+
+:::figure {#fig:micrograph}
+![Cells](./images/cells.png)
+
+caption: Cells in the sample.
+:::
+
+:::table {#tbl:results}
+| Group | Mean |
+| --- | --- |
+| A | 3.2 |
+
+caption: Means of three replicates.
+:::`}</CodeBlock>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th scope="col" className="py-2 pr-3">Target</th>
+                <th scope="col" className="py-2 pr-3">Label</th>
+                <th scope="col" className="py-2 pr-3">Provider</th>
+                <th scope="col" className="py-2">Derived number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-border align-top"><th scope="row" className="py-2 pr-3">Section</th><td className="py-2 pr-3"><code>{'{#sec:id}'}</code></td><td className="py-2 pr-3"><code>crossReferencesPlugin</code></td><td className="py-2">Hierarchical H1–H4 order</td></tr>
+              <tr className="border-b border-border align-top"><th scope="row" className="py-2 pr-3">Equation</th><td className="py-2 pr-3"><code>{'{#eq:id}'}</code></td><td className="py-2 pr-3"><code>mathPlugin</code></td><td className="py-2">Labeled display equation order</td></tr>
+              <tr className="border-b border-border align-top"><th scope="row" className="py-2 pr-3">Figure</th><td className="py-2 pr-3"><code>{'{#fig:id}'}</code></td><td className="py-2 pr-3"><code>figuresPlugin</code></td><td className="py-2">Independent figure order</td></tr>
+              <tr className="border-b border-border align-top"><th scope="row" className="py-2 pr-3">Table</th><td className="py-2 pr-3"><code>{'{#tbl:id}'}</code></td><td className="py-2 pr-3"><code>figuresPlugin</code></td><td className="py-2">Independent table order</td></tr>
+              <tr className="align-top"><th scope="row" className="py-2 pr-3">Theorem</th><td className="py-2 pr-3"><code>{'{#thm:id}'}</code></td><td className="py-2 pr-3"><code>calloutsPlugin</code></td><td className="py-2">Future target provider</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Labels are stable ASCII IDs: <code>{'{#sec:id}'}</code> at the end of an H1–H4 heading,
+          <code> {'{#eq:id}'}</code> on a display equation, and <code>{'{#fig:id}'}</code> / <code>{'{#tbl:id}'}</code> on
+          their figure/table directives. Numbers come from current document order and never enter Markdown. The v1 call syntax
+          <code> [@kind:id]</code> stores <code>auto</code>; its displayed number or title can change when a target moves or is renamed.
+          Missing targets remain as source and show a diagnostic. Imported duplicate IDs are ambiguous and never link to the
+          first match; newly pasted collisions receive deterministic suffixes. Deleting a target leaves references intact,
+          and undo restores resolution. Each editor instance uses its own DOM anchor namespace.
+        </p>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          The <strong>Label selected section</strong> toolbar action assigns an ASCII slug to the selected unlabeled heading in
+          one undoable edit. The toolbar and <code>/cross-reference</code> picker search by kind, title, or label. It supports
+          keyboard navigation, Escape cancellation, and focus return; choosing a result inserts one undoable call. Cross-reference IDs require a
+          namespace prefix, so bibliography calls such as <code>[@doe2024]</code> remain CSL citations handled by
+          <code> citationsPlugin</code>, not by the cross-reference resolver. With missing providers, use
+          <code> unknownPluginSyntax="preserve"</code> to retain labels/calls as source and inspect streaming handoff diagnostics.
         </p>
       </DocSection>
       <DocSection title="Isolated imports and styles">

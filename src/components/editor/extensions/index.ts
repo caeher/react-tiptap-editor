@@ -15,6 +15,7 @@ import { DEFAULT_CODE_BLOCK_SHIKI_THEME, DEFAULT_EDITOR_CONFIG } from '../Editor
 import type { EditorPlugin, UnknownPluginSyntax } from '../../../plugins/types';
 import { createPluginComposition, createPluginSlashCommand, decoratePluginExtensions, type PluginComposition } from '../../../plugins/composition';
 import { createOpaquePluginExtensions } from '../../../plugins/markdown-adapter';
+import { extendHeadingWithScientificLabels } from './headingLabels';
 
 export type CreateEditorExtensionsOptions = {
   placeholder?: string;
@@ -45,10 +46,11 @@ export function createEditorExtensionSet(
   });
   const shikiDefaultTheme = codeBlockDefaultTheme ?? DEFAULT_CODE_BLOCK_SHIKI_THEME;
   const features = config.features;
+  const hasCrossReferences = composition.orderedPlugins.some((plugin) => plugin.id === 'cross-references');
   const extensions: AnyExtension[] = [];
 
   // Keep the existing core schema and defaults before opt-in plugin extensions.
-  extensions.push(StarterKit.configure({
+  const starterKit = StarterKit.configure({
     underline: false,
     codeBlock: false,
     heading: features.headings !== false ? { levels: [1, 2, 3, 4] } : false,
@@ -65,7 +67,16 @@ export function createEditorExtensionSet(
     orderedList: features.lists !== false ? {} : false,
     horizontalRule: features.horizontalRule !== false ? {} : false,
     dropcursor: false,
-  }));
+  });
+  extensions.push(hasCrossReferences && features.headings !== false
+    ? starterKit.extend({
+        addExtensions() {
+          return (this.parent?.() ?? []).map((extension) => extension.name === 'heading'
+            ? extendHeadingWithScientificLabels(extension)
+            : extension);
+        },
+      })
+    : starterKit);
 
   if (features.codeBlock !== false) {
     extensions.push(CodeBlockShiki.extend({
@@ -111,7 +122,8 @@ export function createEditorExtensionSet(
   if (composition.markdownCodecs.length || unknownPluginSyntax === 'preserve' || unknownPluginSyntax === 'error') {
     extensions.push(composition.createMarkdownExtension());
   }
-  if (composition.mode === 'editor' && composition.orderedPlugins.some((plugin) => plugin.setup || plugin.targetProviders?.length)) {
+  if (composition.orderedPlugins.some((plugin) => plugin.targetProviders?.length)
+    || (composition.mode === 'editor' && composition.orderedPlugins.some((plugin) => plugin.setup))) {
     extensions.push(composition.createLifecycleExtension());
   }
 

@@ -14,7 +14,7 @@ export interface PluginTarget {
   readonly kind: PluginTargetKind;
   readonly position: number;
   readonly title?: string;
-  readonly number?: number;
+  readonly number?: number | string;
 }
 
 export interface ReadonlyPluginTargetRegistry {

@@ -40,6 +40,9 @@ if (!packedPaths.has('dist/plugins/citations.js') || !packedPaths.has('dist/plug
 if (!packedPaths.has('dist/plugins/footnotes.js') || !packedPaths.has('dist/plugins/footnotes.css') || !packedPaths.has('dist/plugins/footnotes.d.ts')) {
   throw new Error('The footnotes route, style route, or declarations are missing from the tarball.');
 }
+if (!packedPaths.has('dist/plugins/cross-references.js') || !packedPaths.has('dist/plugins/cross-references.css') || !packedPaths.has('dist/plugins/cross-references.d.ts')) {
+  throw new Error('The cross-references route, style route, or declarations are missing from the tarball.');
+}
 if (!readFileSync(join(root, 'dist/plugins/math.css'), 'utf8').includes('.te-math-node')) {
   throw new Error('The packaged math stylesheet is missing its editor styles.');
 }
@@ -48,6 +51,9 @@ if (!readFileSync(join(root, 'dist/plugins/citations.css'), 'utf8').includes('.t
 }
 if (!readFileSync(join(root, 'dist/plugins/footnotes.css'), 'utf8').includes('.te-footnote-reference')) {
   throw new Error('The packaged footnotes stylesheet is missing its editor styles.');
+}
+if (!readFileSync(join(root, 'dist/plugins/cross-references.css'), 'utf8').includes('.te-cross-reference')) {
+  throw new Error('The packaged cross-references stylesheet is missing its editor styles.');
 }
 const katexCssPath = join(root, 'node_modules/katex/dist/katex.min.css');
 if (!existsSync(katexCssPath) || !existsSync(join(root, 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) {
@@ -76,6 +82,9 @@ for (const major of [18, 19]) {
   writeFileSync(join(consumer, 'footnotes-route.mjs'), `import { footnotesPlugin, PLUGIN_ID } from '${manifest.name}/plugins/footnotes';\nconst plugin = footnotesPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
   const footnotesRoute = JSON.parse(run(process.execPath, ['footnotes-route.mjs'], consumer).split('\n').at(-1));
   if (footnotesRoute.plugin !== 'footnotes' || footnotesRoute.route !== 'footnotes') throw new Error('The footnotes package route could not be loaded.');
+  writeFileSync(join(consumer, 'cross-references-route.mjs'), `import { crossReferencesPlugin, PLUGIN_ID } from '${manifest.name}/plugins/cross-references';\nconst plugin = crossReferencesPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const crossReferencesRoute = JSON.parse(run(process.execPath, ['cross-references-route.mjs'], consumer).split('\n').at(-1));
+  if (crossReferencesRoute.plugin !== 'cross-references' || crossReferencesRoute.route !== 'cross-references') throw new Error('The cross-references package route could not be loaded.');
   writeFileSync(join(consumer, 'commonjs.cjs'), readFileSync(join(root, 'scripts', 'package-cjs-consumer.cjs'), 'utf8'));
   const commonJS = JSON.parse(run(process.execPath, ['commonjs.cjs'], consumer).split('\n').at(-1));
   if (!commonJS.commonJS || !commonJS.dynamicImport) throw new Error('CommonJS consumer did not load an ESM-only renderer.');

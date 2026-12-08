@@ -8,7 +8,10 @@ class TargetRegistry implements ReadonlyPluginTargetRegistry {
   private listeners = new Set<() => void>();
 
   getAll() { return this.values; }
-  get(id: string) { return this.values.find((target) => target.id === id); }
+  get(id: string) {
+    const matches = this.values.filter((target) => target.id === id);
+    return matches.length === 1 ? matches[0] : undefined;
+  }
   subscribe(listener: () => void) {
     this.listeners.add(listener);
     let active = true;
@@ -16,14 +19,19 @@ class TargetRegistry implements ReadonlyPluginTargetRegistry {
   }
 
   update(values: readonly PluginTarget[]) {
-    const ids = new Set<string>();
     for (const target of values) {
-      if (!target.id || ids.has(target.id)) throw new Error(`Duplicate plugin target ID "${target.id}".`);
-      ids.add(target.id);
+      if (!target.id) throw new Error('Plugin target IDs must not be empty.');
     }
-    this.values = Object.freeze(values
+    const nextValues = values
       .map((target) => Object.freeze({ ...target }))
-      .sort((left, right) => left.position - right.position));
+      .sort((left, right) => left.position - right.position);
+    const unchanged = nextValues.length === this.values.length && nextValues.every((target, index) => {
+      const current = this.values[index];
+      return current?.id === target.id && current.kind === target.kind && current.position === target.position
+        && current.title === target.title && current.number === target.number;
+    });
+    if (unchanged) return;
+    this.values = Object.freeze(nextValues);
     for (const listener of this.listeners) listener();
   }
 }
@@ -204,7 +212,7 @@ export function createPluginComposition(options: PluginCompositionOptions): Plug
   }
 
   const setup = mode === 'editor' ? orderedPlugins.flatMap((plugin) => plugin.setup ? [plugin.setup] : []) : [];
-  const targetProviders = mode === 'editor' ? providers : [];
+  const targetProviders = providers;
   return {
     orderedPlugins,
     extensions: pluginExtensions,
@@ -221,7 +229,6 @@ export function createPluginComposition(options: PluginCompositionOptions): Plug
     createLifecycleExtension: () => Extension.create({
       name: 'pluginLifecycle',
       onBeforeCreate() {
-        if (mode !== 'editor') return;
         const editor = this.editor;
         const cleanups: Array<() => void> = [];
         let active = true;

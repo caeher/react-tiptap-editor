@@ -200,8 +200,9 @@ engines. The math route includes editable inline/display LaTeX, lazy KaTeX
 rendering, and source fallbacks. The citations route includes local BibTeX/CSL
 import, document-wide CSL formatting, and source fallbacks. The footnotes route
 adds editable endnotes and backlinks without an external renderer. Figures and
-tables add editable wrappers below; other reserved routes retain source until
-their issues implement them. Install an optional peer only when a selected
+tables add editable wrappers below, and cross-references resolve stable labels
+against the installed target providers. Other reserved routes retain source
+until their issues implement them. Install an optional peer only when a selected
 plugin requires it, and keep the source fallback visible if its renderer is
 unavailable.
 
@@ -394,6 +395,66 @@ blocks can serve as figure bodies when their plugin declares the `figureBody`
 capability. Captions accept inline Markdown and inline math/citation nodes when
 their own opt-in plugins are installed.
 
+### Cross-references
+
+Use the isolated `/plugins/cross-references` route and its stylesheet with each
+target provider your document uses. The core provides stable section labels;
+the math and figures plugins add equation, figure, and table targets. A provider
+for a future kind can join through the public target registry without importing
+that plugin into the cross-reference entry.
+
+```tsx
+import { useMemo, useState } from 'react';
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor';
+import { crossReferencesPlugin } from '@caeher/react-tiptap-editor/plugins/cross-references';
+import { mathPlugin } from '@caeher/react-tiptap-editor/plugins/math';
+import { figuresPlugin } from '@caeher/react-tiptap-editor/plugins/figures';
+import '@caeher/react-tiptap-editor/plugins/cross-references/style';
+
+function PaperEditor() {
+  const [markdown, setMarkdown] = useState(initialMarkdown);
+  const plugins = useMemo(() => [crossReferencesPlugin(), mathPlugin(), figuresPlugin()], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+    <ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />
+  </>;
+}
+```
+
+```markdown
+## Methods {#sec:methods}
+
+Compare [@eq:energy] with [@fig:micrograph] and [@tbl:results].
+
+$$ {#eq:energy}
+E=mc^2
+$$
+```
+
+Headings H1–H4 may carry a final `{#sec:id}` label without changing their
+visible title. Use `{#eq:id}` on display equations and `{#fig:id}` / `{#tbl:id}`
+on figure and table directives. Labels are stable ASCII IDs; section, equation,
+figure, and table numbers are derived from document order and are never saved
+into Markdown. References use one target per `[@kind:id]` call. The v1 Markdown
+syntax stores `auto`, which displays a localized kind and current number (or
+title when a provider has no number); displayed values are never serialized.
+Use the toolbar or `/cross-reference` picker to search by target type, title,
+or label. The keyboard picker can be cancelled without consuming the slash text
+and inserts one undoable reference. Select an unlabeled heading and use **Label
+selected section** to assign a stable ASCII slug; collisions receive a numeric
+suffix, and the action is one undoable edit.
+
+Missing labels remain visible as `[@kind:id]`; duplicate imported labels are
+reported as ambiguous and never resolve to the first match. New pasted labels
+that collide with an existing section or equation label receive deterministic
+numeric suffixes. Removing a target leaves its calls in place, and undo restores
+their resolution. The editor and preview share numbering and resolution, while
+each editor instance gets its own namespaced DOM anchors. Cross-reference calls
+are distinct from CSL citations: `[@doe2024]` still belongs to the citations
+plugin and bibliography source. Install the math and figures routes when their
+labels are used; missing plugin syntax can be retained with
+`unknownPluginSyntax="preserve"` and reported by the streaming inspector.
+
 ## Props Reference
 
 ### `<Editor />`
@@ -557,12 +618,14 @@ Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represen
 | Paragraphs, headings H1–H4, bold/italic/strike/inline code, links, lists, task lists, blockquote, rule, tables, images | core | — | supported (when enabled in `features`) |
 | Headings H5–H6 | core | — | text kept, level lost |
 | Fenced code | `code` plugin | `@streamdown/code` | supported (Shiki code block) |
-| Math blocks `$$…$$` | `math` plugin | `@streamdown/math` | kept as text |
-| Inline math `$…$` | `math` plugin | `@streamdown/math` | requires confirmation (`_`/`*` may become marks) |
+| Math blocks `$$…$$` | `math` plugin | `@streamdown/math` | supported with `mathPlugin` and the optional KaTeX peer |
+| Inline math `$…$` | `math` plugin | `@streamdown/math` | supported with `mathPlugin` and the optional KaTeX peer |
 | Mermaid | `mermaid` plugin | `@streamdown/mermaid` | kept as a `mermaid` code block |
 | CJK-adjacent emphasis | `cjk` plugin | `@streamdown/cjk` | markers may stay literal |
 | Figure/table directives | core | — | requires `figuresPlugin`, one body, and a final `caption:` paragraph; image/table bodies need their core features, Mermaid/SMILES bodies need their own `figureBody` plugin |
-| Footnotes, raw HTML | core / not rendered | — | kept as text |
+| Cross-reference labels and calls | core | — | requires `crossReferencesPlugin`; sections are built in, while equation and figure/table targets require `mathPlugin` and `figuresPlugin` |
+| Footnotes | core | — | supported with the opt-in `footnotesPlugin` |
+| Raw HTML | not rendered | — | kept as text |
 
 ### Supported versions and verified limitations
 

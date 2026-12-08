@@ -232,7 +232,11 @@ inspect their presence without importing their renderers:
 | `[@key]`, bibliography fences | `citations` |
 | `[^id]` | `footnotes` |
 | Figure/table directives | `figures` |
-| `{#type:id}` labels | `cross-references` |
+| `[@kind:id]` calls | `cross-references` (plus the target provider) |
+| `{#sec:id}` section labels | `cross-references` |
+| `{#eq:id}` equation labels | `math` |
+| `{#fig:id}` / `{#tbl:id}` labels | `figures` |
+| `{#thm:id}` theorem labels | `callouts` |
 | `toc` fences | `toc` |
 | Callout/theorem/proof directives | `callouts` |
 
@@ -242,10 +246,13 @@ editor; recreating an equivalent array with the same plugin objects keeps the
 current editor and undo history. Math and citations include optional renderers.
 The footnotes route parses editable block definitions, derives call numbers, and
 creates editor-prefixed call/backlink IDs. The figures route parses editable
-captions and derives independent figure/table numbers. Without an opt-in plugin,
-preserve mode keeps the recognized syntax as source and the handoff inspector
-reports the missing capability; other reserved routes expose their contracts
-until their issues add specialized renderers.
+captions and derives independent figure/table numbers. The cross-references route
+resolves section, equation, figure, table, and future provider targets without
+loading those providers itself. The inspector reports missing call/label
+providers and missing or duplicate source targets; code spans and fenced code
+are excluded. With `unknownPluginSyntax="preserve"`, labels and calls that the
+receiving editor cannot model remain as source. Other reserved routes expose
+their contracts until their issues add specialized renderers.
 
 Citation diagnostics require both the citations plugin and a usable reference
 source. An external source is an application-owned sidecar; an embedded source

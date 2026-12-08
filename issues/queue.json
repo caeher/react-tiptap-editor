@@ -4,7 +4,7 @@
   { "id": "003", "file": "003-citas-bibliografia.md", "title": "Citas y bibliografía BibTeX/CSL", "status": "done" },
   { "id": "004", "file": "004-notas-al-pie.md", "title": "Notas al pie con IDs y contenido editable", "status": "done" },
   { "id": "005", "file": "005-figuras-tablas.md", "title": "Figuras y tablas con pies, etiquetas y numeración", "status": "done" },
-  { "id": "006", "file": "006-referencias-cruzadas.md", "title": "Referencias cruzadas y etiquetas estables", "status": "pending" },
+  { "id": "006", "file": "006-referencias-cruzadas.md", "title": "Referencias cruzadas y etiquetas estables", "status": "done" },
   { "id": "007", "file": "007-quimica-smiles.md", "title": "Química: estructuras SMILES 2D y fórmulas mhchem", "status": "pending" },
   { "id": "008", "file": "008-diagramas-mermaid.md", "title": "Diagramas Mermaid con edición y vista previa", "status": "pending" },
   { "id": "009", "file": "009-tabla-contenidos.md", "title": "Tabla de contenidos derivada del documento", "status": "pending" },

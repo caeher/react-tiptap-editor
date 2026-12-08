@@ -318,13 +318,14 @@ function captionText(node: JSONContent | undefined): string {
   return (node.content ?? []).map(captionText).join('');
 }
 
-function wrapperTargets(editor: TiptapEditor, kind: ScientificKind): PluginTarget[] {
+function wrapperTargets(editor: TiptapEditor, kind: ScientificKind, includeDuplicates = false): PluginTarget[] {
   const name = kind === 'figure' ? FIGURE_NODE : TABLE_NODE;
-  const duplicate = duplicateLabels(editor, kind);
+  const duplicates = duplicateLabels(editor, kind);
   const positions: Array<{ id: string; position: number; title: string }> = [];
   editor.state.doc.descendants((node, position) => {
     if (node.type.name !== name || typeof node.attrs.id !== 'string' || !ID_PATTERN.test(node.attrs.id)) return;
-    if (duplicate.has(node.attrs.id) || node.attrs.duplicate || node.attrs.invalidLabel) return;
+    if (node.attrs.invalidLabel) return;
+    if (!includeDuplicates && duplicates.has(node.attrs.id)) return;
     positions.push({ id: node.attrs.id, position, title: captionText(node.childCount > 1 ? node.child(1).toJSON() as JSONContent : undefined) });
   });
   const ordinals = new Map<number, number>();
@@ -647,7 +648,7 @@ function wrapperExtension(kind: ScientificKind, storage: FigureStorage): AnyExte
 function createTargetProvider(kind: ScientificKind) {
   return {
     id: kind,
-    getTargets: (editor: TiptapEditor) => wrapperTargets(editor, kind),
+    getTargets: (editor: TiptapEditor) => wrapperTargets(editor, kind, true),
   };
 }
 

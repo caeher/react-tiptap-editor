@@ -39,9 +39,13 @@ foreach ($requiredPath in @('dist/plugins/citations.js', 'dist/plugins/citations
 foreach ($requiredPath in @('dist/plugins/footnotes.js', 'dist/plugins/footnotes.css', 'dist/plugins/footnotes.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The footnotes tarball is missing $requiredPath." }
 }
+foreach ($requiredPath in @('dist/plugins/cross-references.js', 'dist/plugins/cross-references.css', 'dist/plugins/cross-references.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The cross-references tarball is missing $requiredPath." }
+}
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/cross-references.css')).Contains('.te-cross-reference')) { throw 'The packaged cross-references stylesheet is missing its editor styles.' }
 if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
@@ -90,6 +94,11 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major footnotes route consumer failed: $([string]::Join([Environment]::NewLine, $footnotesRouteOutput))" }
     $footnotesRoute = Read-LastJsonLine $footnotesRouteOutput "React $major footnotes route consumer"
     if ($footnotesRoute.plugin -ne 'footnotes' -or $footnotesRoute.route -ne 'footnotes') { throw "The footnotes route did not load." }
+    Write-Utf8File (Join-Path $consumer 'cross-references-route.mjs') "import { crossReferencesPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/cross-references';`nconst plugin = crossReferencesPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $crossReferencesRouteOutput = & node cross-references-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major cross-references route consumer failed: $([string]::Join([Environment]::NewLine, $crossReferencesRouteOutput))" }
+    $crossReferencesRoute = Read-LastJsonLine $crossReferencesRouteOutput "React $major cross-references route consumer"
+    if ($crossReferencesRoute.plugin -ne 'cross-references' -or $crossReferencesRoute.route -ne 'cross-references') { throw "The cross-references route did not load." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1

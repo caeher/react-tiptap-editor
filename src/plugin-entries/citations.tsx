@@ -197,6 +197,7 @@ export function parseCitationCluster(source: string): readonly CitationItem[] | 
 
 function tokenizeCitation(source: string, offset: number): MarkdownToken | null {
   if (source[offset] !== '[' || source[offset + 1] !== '@' && source.slice(offset + 1, offset + 3) !== '-@' || isEscaped(source, offset)) return null;
+  if (/^\[@[a-z][a-z0-9-]*:[A-Za-z0-9_-]+\]/.test(source.slice(offset))) return null;
   let quoted = false;
   let escaped = false;
   for (let cursor = offset + 1; cursor < source.length; cursor += 1) {

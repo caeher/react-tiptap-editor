@@ -1,3 +1,6 @@
-/** Route marker for the optional cross-reference plugin planned in issue 006. */
-export const PLUGIN_ID = 'cross-references' as const;
-export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext } from '../plugins/types';
+export {
+  crossReferencesPlugin,
+  PLUGIN_ID,
+} from '../plugins/cross-references';
+export type { CrossReferencesPluginOptions } from '../plugins/cross-references';
+export type { EditorPlugin, PluginTarget } from '../plugins/types';

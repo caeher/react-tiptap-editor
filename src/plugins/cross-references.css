@@ -1,0 +1,109 @@
+.te-cross-reference a {
+  color: var(--te-accent, #0891b2);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.te-cross-reference a:focus-visible,
+.te-cross-reference-picker :focus-visible {
+  outline: 2px solid var(--te-ring, #0891b2);
+  outline-offset: 2px;
+}
+
+.te-cross-reference[data-status='missing'] .te-cross-reference-source,
+.te-cross-reference[data-status='ambiguous'] .te-cross-reference-source {
+  color: var(--te-text-muted, #64748b);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+}
+
+.te-cross-reference-diagnostic {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  color: var(--te-text-muted, #64748b);
+  font-size: 0.75em;
+  vertical-align: baseline;
+}
+
+.te-cross-reference-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.te-cross-reference-picker {
+  width: min(32rem, 100%);
+  max-height: min(80vh, 42rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.9rem;
+  background: var(--te-bg-surface, #fff);
+  color: var(--te-text, #0f172a);
+  box-shadow: 0 1.5rem 4rem rgb(15 23 42 / 0.22);
+}
+
+.te-cross-reference-picker h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.te-cross-reference-picker label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--te-text-muted, #64748b);
+  font-size: 0.8rem;
+}
+
+.te-cross-reference-picker input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.55rem;
+  background: var(--te-bg, #fff);
+  color: inherit;
+}
+
+.te-cross-reference-picker [role='listbox'] {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 20rem;
+  overflow: auto;
+  margin-block: 0.65rem;
+}
+
+.te-cross-reference-picker [role='option'] {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.te-cross-reference-picker [role='option']:hover,
+.te-cross-reference-picker [role='option'][aria-selected='true'] {
+  background: var(--te-bg-hover, #f1f5f9);
+}
+
+.te-cross-reference-picker small {
+  color: var(--te-text-muted, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.te-cross-reference-picker > button:last-child {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+}

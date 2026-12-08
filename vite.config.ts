@@ -13,6 +13,8 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
+        '@caeher/react-tiptap-editor/plugins/cross-references/style': resolve(__dirname, 'src/plugins/cross-references.css'),
+        '@caeher/react-tiptap-editor/plugins/cross-references': resolve(__dirname, 'src/plugin-entries/cross-references.ts'),
         '@caeher/react-tiptap-editor': resolve(__dirname, 'src/index.ts'),
       },
     },

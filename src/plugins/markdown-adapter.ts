@@ -218,6 +218,9 @@ export function createPluginMarkdownExtension(
                 if (options.unknownPluginSyntax === 'legacy') return false;
                 const syntax = matchPluginSyntaxAt(state.src, offset, 'inline');
                 if (!syntax) return false;
+                if (syntax.kind === 'target-label'
+                  && /^\{#sec:[A-Za-z0-9_-]+\}$/.test(syntax.source)
+                  && codecs.some((codec) => codec.owner === 'cross-references')) return false;
                 if (options.unknownPluginSyntax === 'error') {
                   throw new PluginMarkdownSyntaxError(syntax.kind, syntax.requiredPlugin, syntax.range.start, syntax.range.end);
                 }

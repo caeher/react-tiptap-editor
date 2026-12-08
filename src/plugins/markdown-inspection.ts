@@ -10,6 +10,8 @@ export interface PluginSyntaxPresence {
 
 interface SyntaxMatch extends PluginMarkdownDiagnostic {
   readonly block: boolean;
+  readonly targetId?: string;
+  readonly targetPlugin?: string;
 }
 
 const KNOWN_FENCES: Readonly<Record<string, string>> = {
@@ -26,6 +28,48 @@ const DIRECTIVES: Readonly<Record<string, string>> = {
   theorem: 'callouts',
   proof: 'callouts',
 };
+
+function targetPluginForId(targetId: string): string | undefined {
+  const prefix = targetId.slice(0, targetId.indexOf(':'));
+  const providers: Readonly<Record<string, string>> = {
+    sec: 'cross-references', eq: 'math', fig: 'figures', tbl: 'figures', thm: 'callouts',
+    math: 'math', figure: 'figures', table: 'figures', theorem: 'callouts', callout: 'callouts', proof: 'callouts',
+  };
+  return providers[prefix];
+}
+
+function sourceTargetCount(source: string, targetId: string): number {
+  const separator = targetId.indexOf(':');
+  if (separator < 0) return 0;
+  const prefix = targetId.slice(0, separator);
+  const id = targetId.slice(separator + 1);
+  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = prefix === 'sec'
+    ? new RegExp(`^ {0,3}#{1,4}\\s+.*\\{#sec:${escapedId}\\}[ \\t]*$`)
+    : prefix === 'eq'
+      ? new RegExp(`^\\$\\$[ \\t]+\\{#eq:${escapedId}\\}[ \\t]*$`)
+      : prefix === 'fig'
+        ? new RegExp(`^ {0,3}:{3,}figure[ \\t]+\\{#fig:${escapedId}\\}[ \\t]*$`)
+        : prefix === 'tbl'
+          ? new RegExp(`^ {0,3}:{3,}table[ \\t]+\\{#tbl:${escapedId}\\}[ \\t]*$`)
+        : prefix === 'thm'
+          ? new RegExp(`^ {0,3}:{3,}(?:theorem|callout)[ \\t]+\\{#thm:${escapedId}\\}[ \\t]*$`)
+          : null;
+  if (!pattern) return 0;
+
+  let count = 0;
+  let fence: { marker: string; length: number } | undefined;
+  for (const line of source.split(/\r?\n/)) {
+    if (fence) {
+      if (new RegExp(`^ {0,3}${fence.marker}{${fence.length},}[ \\t]*$`).test(line)) fence = undefined;
+      continue;
+    }
+    const opening = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (opening) { fence = { marker: opening[1][0], length: opening[1].length }; continue; }
+    if (pattern.test(line)) count += 1;
+  }
+  return count;
+}
 
 function hasPlugin(plugins: readonly PluginSyntaxPresence[], id: string, markdown = ''): boolean {
   const plugin = plugins.find((plugin) => plugin.id === id);
@@ -125,6 +169,9 @@ function inlineMatch(source: string, start: number): Omit<SyntaxMatch, 'block'> 
       requiredPlugin = 'math';
       kind = 'math-inline';
     }
+  } else if ((match = /^\[@([a-z][a-z0-9-]*:[A-Za-z0-9_-]+)\]/.exec(tail))) {
+    requiredPlugin = 'cross-references';
+    kind = 'cross-reference';
   } else if ((match = /^\[(?:-?@)[^\]\n]+\]/.exec(tail))) {
     requiredPlugin = 'citations';
     kind = 'citation';
@@ -139,10 +186,10 @@ function inlineMatch(source: string, start: number): Omit<SyntaxMatch, 'block'> 
     match = [tail.split('\n', 1)[0]] as unknown as RegExpExecArray;
     requiredPlugin = 'footnotes';
     kind = 'footnote';
-  } else if ((match = /^\{#(?:math|figure|table|callout|theorem|proof):[\w.-]+\}/.exec(tail))) {
-    requiredPlugin = 'cross-references';
+  } else if ((match = /^\{#(sec|eq|fig|tbl|thm|math|figure|table|callout|theorem|proof):([A-Za-z0-9_-]+)\}/.exec(tail))) {
+    requiredPlugin = targetPluginForId(`${match[1]}:${match[2]}`) ?? 'cross-references';
     kind = 'target-label';
-  } else if (/^\{#(?:math|figure|table|callout|theorem|proof):/.test(tail) && !tail.includes('}')) {
+  } else if (/^\{#(?:sec|eq|fig|tbl|thm|math|figure|table|callout|theorem|proof):/.test(tail) && !tail.includes('}')) {
     match = [tail.split('\n', 1)[0]] as unknown as RegExpExecArray;
     requiredPlugin = 'cross-references';
     kind = 'target-label';
@@ -153,6 +200,8 @@ function inlineMatch(source: string, start: number): Omit<SyntaxMatch, 'block'> 
   return {
     kind,
     requiredPlugin,
+    ...(kind === 'cross-reference' ? { targetId: match?.[1] } : {}),
+    ...(kind === 'cross-reference' ? { targetPlugin: targetPluginForId(match?.[1] ?? '') } : {}),
     range: { start, end: start + tokenSource.length },
     source: tokenSource,
     message: `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`,
@@ -188,10 +237,25 @@ function scanInline(source: string, from: number, to: number, plugins: readonly 
       continue;
     }
     const match = inlineMatch(source, cursor);
-    if (match && match.range.end <= to && !hasPlugin(plugins, match.requiredPlugin, source)) {
-      result.push({ ...match, message: match.requiredPlugin === 'citations'
-        ? 'Requires the citations plugin and a reference source; the original Markdown source is preserved.'
-        : match.message, block: false });
+    if (match && match.range.end <= to) {
+      let requiredPlugin = match.requiredPlugin;
+      let message: string | undefined;
+      if (!hasPlugin(plugins, requiredPlugin, source)) {
+        message = requiredPlugin === 'citations'
+          ? 'Requires the citations plugin and a reference source; the original Markdown source is preserved.'
+          : `Requires the ${requiredPlugin} plugin; the original Markdown source is preserved.`;
+      } else if (match.targetId) {
+        const targetPlugin = match.targetPlugin;
+        if (targetPlugin && !hasPlugin(plugins, targetPlugin, source)) {
+          requiredPlugin = targetPlugin;
+          message = `Cross-reference ${match.targetId} needs the ${targetPlugin} target provider; its source remains pending.`;
+        } else {
+          const count = sourceTargetCount(source, match.targetId);
+          if (count === 0) message = `Cross-reference target ${match.targetId} is missing; its source remains pending.`;
+          else if (count > 1) message = `Cross-reference target ${match.targetId} is duplicated; its source is ambiguous.`;
+        }
+      }
+      if (message) result.push({ ...match, requiredPlugin, message, block: false });
       cursor = match.range.end;
       continue;
     }
@@ -279,7 +343,7 @@ export function inspectPluginMarkdown(
       continue;
     }
 
-    if (/^\s*\$\$\s*$/.test(line)) {
+    if (/^\s*\$\$(?:[ \t]+\{#eq:[A-Za-z0-9_-]+\})?[ \t]*$/.test(line)) {
       result.push(...scanInline(source, inlineStart, cursor, sourcePlugins));
       let blockEnd = end;
       while (blockEnd < source.length) {
@@ -335,7 +399,7 @@ export function matchPluginSyntaxAt(source: string, offset: number, mode: 'inlin
     const blockEnd = findDirectiveEnd(source, end, directive[1]);
     return { kind: directive[1], requiredPlugin: DIRECTIVES[directive[1]], range: { start: lineStart, end: blockEnd }, source: sourceAt(source, lineStart, blockEnd), message: '' };
   }
-  if (/^\s*\$\$\s*$/.test(line)) {
+  if (/^\s*\$\$(?:[ \t]+\{#eq:[A-Za-z0-9_-]+\})?[ \t]*$/.test(line)) {
     let blockEnd = end;
     while (blockEnd < source.length) {
       const nextEnd = lineEnd(source, blockEnd);

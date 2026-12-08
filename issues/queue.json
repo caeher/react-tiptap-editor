@@ -1,0 +1,12 @@
+[
+  { "id": "001", "file": "001-infraestructura-plugins.md", "title": "Infraestructura pública de plugins y empaquetado", "status": "pending" },
+  { "id": "002", "file": "002-matematicas-latex.md", "title": "Ecuaciones LaTeX inline y en bloque con KaTeX", "status": "pending" },
+  { "id": "003", "file": "003-citas-bibliografia.md", "title": "Citas y bibliografía BibTeX/CSL", "status": "pending" },
+  { "id": "004", "file": "004-notas-al-pie.md", "title": "Notas al pie con IDs y contenido editable", "status": "pending" },
+  { "id": "005", "file": "005-figuras-tablas.md", "title": "Figuras y tablas con pies, etiquetas y numeración", "status": "pending" },
+  { "id": "006", "file": "006-referencias-cruzadas.md", "title": "Referencias cruzadas y etiquetas estables", "status": "pending" },
+  { "id": "007", "file": "007-quimica-smiles.md", "title": "Química: estructuras SMILES 2D y fórmulas mhchem", "status": "pending" },
+  { "id": "008", "file": "008-diagramas-mermaid.md", "title": "Diagramas Mermaid con edición y vista previa", "status": "pending" },
+  { "id": "009", "file": "009-tabla-contenidos.md", "title": "Tabla de contenidos derivada del documento", "status": "pending" },
+  { "id": "010", "file": "010-callouts-teoremas.md", "title": "Callouts, teoremas y demostraciones", "status": "pending" }
+]

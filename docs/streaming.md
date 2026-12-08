@@ -199,6 +199,7 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Footnotes | Core | Supported with `footnotesPlugin`; otherwise `inspectStreamingMarkdown` reports the source for confirmation |
 | Document TOC fences | Core | Supported with `tocPlugin` and `crossReferencesPlugin`; without them, handoff diagnostics report the missing plugin and keep the original fence |
 | Figure/table directives | Core | Requires `figuresPlugin`; each wrapper needs a body and final `caption:` paragraph. Figure images and TableKit tables use their existing features; Mermaid/SMILES bodies also require their own `figureBody` plugin. |
+| Callout/theorem/lemma/proof directives | Core | Requires `calloutsPlugin`; otherwise handoff diagnostics name the required capability and preserve the original directive. The plugin preserves malformed or over-deep directives as opaque source. |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
 
@@ -245,6 +246,14 @@ inspect their presence without importing their renderers:
 | `{#thm:id}` theorem labels | `callouts` |
 | `toc` fences | `toc` |
 | Callout/theorem/proof directives | `callouts` |
+
+Callout directives use balanced colon delimiters; code fences do not close a
+directive. The receiving editor requires the `callouts` capability to edit the
+six structured block kinds. Without it, `inspectStreamingMarkdown` reports the
+required plugin and source range; preserve mode keeps the source opaque through
+handoff. Installing `crossReferencesPlugin` as well lets `[@thm:id]` resolve
+theorem and lemma labels. The streaming entry reads only the capability ID and
+does not load the callouts plugin or any visual engine.
 
 The `mermaid` row describes the receiving editor capability. In a streaming
 preview, the optional `@streamdown/mermaid` plugin renders streamed text; in

@@ -199,7 +199,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     editorFeature: null,
     editorPlugin: 'callouts',
     incompatibility: 'callout',
-    notes: 'Install the callouts EditorPlugin for structured block content and targets.',
+    notes: 'Install calloutsPlugin for six editable block kinds and theorem targets. Without it, inspectStreamingMarkdown reports the required callouts capability and preserves the directive source; malformed or over-deep source also remains opaque when the plugin is enabled.',
   },
   {
     feature: 'Cross-reference calls `[@kind:id]`',

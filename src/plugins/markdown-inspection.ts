@@ -1,4 +1,5 @@
 import type { EditorPlugin, PluginMarkdownDiagnostic } from './types';
+import { scanDirectiveBlock } from './directives';
 
 export interface PluginSyntaxPresence {
   readonly id: string;
@@ -25,7 +26,9 @@ const DIRECTIVES: Readonly<Record<string, string>> = {
   figure: 'figures',
   table: 'figures',
   callout: 'callouts',
+  definition: 'callouts',
   theorem: 'callouts',
+  lemma: 'callouts',
   proof: 'callouts',
 };
 
@@ -49,11 +52,11 @@ function sourceTargetCount(source: string, targetId: string): number {
     : prefix === 'eq'
       ? new RegExp(`^\\$\\$[ \\t]+\\{#eq:${escapedId}\\}[ \\t]*$`)
       : prefix === 'fig'
-        ? new RegExp(`^ {0,3}:{3,}figure[ \\t]+\\{#fig:${escapedId}\\}[ \\t]*$`)
+          ? new RegExp(`^ {0,3}:{3,}figure[ \\t]+\\{#fig:${escapedId}\\}[ \\t]*$`)
         : prefix === 'tbl'
           ? new RegExp(`^ {0,3}:{3,}table[ \\t]+\\{#tbl:${escapedId}\\}[ \\t]*$`)
-        : prefix === 'thm'
-          ? new RegExp(`^ {0,3}:{3,}(?:theorem|callout)[ \\t]+\\{#thm:${escapedId}\\}[ \\t]*$`)
+          : prefix === 'thm'
+          ? new RegExp(`^ {0,3}:{3,}(?:theorem|lemma|callout)(?:[ \\t]+[^\\r\\n]*)?[ \\t]+\\{#thm:${escapedId}\\}[ \\t]*$`)
           : null;
   if (!pattern) return 0;
 
@@ -123,27 +126,8 @@ function findFenceEnd(source: string, opener: RegExpMatchArray, afterOpen: numbe
   return source.length;
 }
 
-function findDirectiveEnd(source: string, afterOpen: number, kind: string): number {
-  let depth = 1;
-  let cursor = afterOpen;
-  while (cursor < source.length) {
-    const end = lineEnd(source, cursor);
-    const line = source.slice(cursor, end).replace(/\r?\n$/, '');
-    const fence = /^ {0,3}(`{3,}|~{3,})/.exec(line);
-    if (fence) {
-      const fenceEnd = findFenceEnd(source, fence, end);
-      cursor = fenceEnd;
-      continue;
-    }
-    if (/^\s*:::\s*$/.test(line)) {
-      depth -= 1;
-      if (depth === 0) return end;
-    } else if (new RegExp(`^\\s*:::${kind}(?:\\s|$)`).test(line)) {
-      depth += 1;
-    }
-    cursor = end;
-  }
-  return source.length;
+function findDirectiveEnd(source: string, start: number): number {
+  return scanDirectiveBlock(source, start)?.end ?? lineEnd(source, start);
 }
 
 function inlineMatch(source: string, start: number): Omit<SyntaxMatch, 'block'> | null {
@@ -302,11 +286,11 @@ export function inspectPluginMarkdown(
       continue;
     }
 
-    const directive = /^ {0,3}:::(figure|table|callout|theorem|proof)(?:\s|$)/.exec(line);
+    const directive = /^ {0,3}:{3,}(figure|table|callout|definition|theorem|lemma|proof)(?:\s|$)/.exec(line);
     if (directive) {
       result.push(...scanInline(source, inlineStart, cursor, sourcePlugins));
       const requiredPlugin = DIRECTIVES[directive[1]];
-      const blockEnd = findDirectiveEnd(source, end, directive[1]);
+      const blockEnd = findDirectiveEnd(source, cursor);
       if (!hasPlugin(sourcePlugins, requiredPlugin, source)) {
         result.push({
           kind: directive[1],
@@ -394,9 +378,9 @@ export function matchPluginSyntaxAt(source: string, offset: number, mode: 'inlin
     const blockEnd = findFenceEnd(source, fence, end);
     return { kind: fence[2].toLowerCase(), requiredPlugin: KNOWN_FENCES[fence[2].toLowerCase()], range: { start: lineStart, end: blockEnd }, source: sourceAt(source, lineStart, blockEnd), message: '' };
   }
-  const directive = /^ {0,3}:::(figure|table|callout|theorem|proof)(?:\s|$)/.exec(line);
+  const directive = /^ {0,3}:{3,}(figure|table|callout|definition|theorem|lemma|proof)(?:\s|$)/.exec(line);
   if (directive) {
-    const blockEnd = findDirectiveEnd(source, end, directive[1]);
+    const blockEnd = findDirectiveEnd(source, lineStart);
     return { kind: directive[1], requiredPlugin: DIRECTIVES[directive[1]], range: { start: lineStart, end: blockEnd }, source: sourceAt(source, lineStart, blockEnd), message: '' };
   }
   if (/^\s*\$\$(?:[ \t]+\{#eq:[A-Za-z0-9_-]+\})?[ \t]*$/.test(line)) {

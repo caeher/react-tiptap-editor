@@ -184,7 +184,7 @@ function createReferenceCodec() {
 }
 
 function kindLabel(kind: string, options: CrossReferencesPluginOptions): string {
-  const type = KNOWN_TARGET_PREFIXES[kind] ?? kind;
+  const type = kind === 'callout' ? 'theorem' : KNOWN_TARGET_PREFIXES[kind] ?? kind;
   const configured = options.labels?.[type as keyof NonNullable<CrossReferencesPluginOptions['labels']>];
   if (configured) return configured;
   const defaults: Record<string, string> = {

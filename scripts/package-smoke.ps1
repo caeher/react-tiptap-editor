@@ -53,6 +53,9 @@ foreach ($requiredPath in @('dist/plugins/cross-references.js', 'dist/plugins/cr
 foreach ($requiredPath in @('dist/plugins/toc.js', 'dist/plugins/toc.cjs', 'dist/plugins/toc.css', 'dist/plugins/toc.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The TOC tarball is missing $requiredPath." }
 }
+foreach ($requiredPath in @('dist/plugins/callouts.js', 'dist/plugins/callouts.cjs', 'dist/plugins/callouts.css', 'dist/plugins/callouts.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The callouts tarball is missing $requiredPath." }
+}
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/chemistry.css')).Contains('.te-chemistry-node')) { throw 'The packaged chemistry stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/diagrams.css')).Contains('.te-diagram-node')) { throw 'The packaged diagrams stylesheet is missing its editor styles.' }
@@ -60,6 +63,7 @@ if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/cross-references.css')).Contains('.te-cross-reference')) { throw 'The packaged cross-references stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/toc.css')).Contains('.te-table-of-contents')) { throw 'The packaged TOC stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/callouts.css')).Contains('.te-callout')) { throw 'The packaged callouts stylesheet is missing its editor styles.' }
 if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
@@ -146,6 +150,16 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major TOC CommonJS route consumer failed: $([string]::Join([Environment]::NewLine, $tocCommonJsOutput))" }
     $tocCommonJsRoute = Read-LastJsonLine $tocCommonJsOutput "React $major TOC CommonJS route consumer"
     if ($tocCommonJsRoute.plugin -ne 'toc' -or $tocCommonJsRoute.route -ne 'toc') { throw "The TOC CommonJS route did not load." }
+    Write-Utf8File (Join-Path $consumer 'callouts-route.mjs') "import { calloutsPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/callouts';`nconst plugin = calloutsPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $calloutsRouteOutput = & node callouts-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major callouts route consumer failed: $([string]::Join([Environment]::NewLine, $calloutsRouteOutput))" }
+    $calloutsRoute = Read-LastJsonLine $calloutsRouteOutput "React $major callouts route consumer"
+    if ($calloutsRoute.plugin -ne 'callouts' -or $calloutsRoute.route -ne 'callouts') { throw "The callouts route did not load." }
+    Write-Utf8File (Join-Path $consumer 'callouts-route.cjs') "const { calloutsPlugin, PLUGIN_ID } = require('$($manifest.name)/plugins/callouts');`nconst plugin = calloutsPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $calloutsCommonJsOutput = & node callouts-route.cjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major callouts CommonJS route consumer failed: $([string]::Join([Environment]::NewLine, $calloutsCommonJsOutput))" }
+    $calloutsCommonJsRoute = Read-LastJsonLine $calloutsCommonJsOutput "React $major callouts CommonJS route consumer"
+    if ($calloutsCommonJsRoute.plugin -ne 'callouts' -or $calloutsCommonJsRoute.route -ne 'callouts') { throw "The callouts CommonJS route did not load." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1
@@ -175,7 +189,7 @@ import { footnotesPlugin as createFootnotesPlugin } from '$packageName/plugins/f
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '$packageName/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '$packageName/plugins/cross-references';
 import { PLUGIN_ID as tocPlugin, tocPlugin as createTocPlugin, type EditorPlugin as TocPlugin } from '$packageName/plugins/toc';
-import { PLUGIN_ID as calloutsPlugin, type EditorPlugin as CalloutsPlugin } from '$packageName/plugins/callouts';
+import { PLUGIN_ID as calloutsPlugin, calloutsPlugin as createCalloutsPlugin, type EditorPlugin as CalloutsPlugin } from '$packageName/plugins/callouts';
 import { StreamingContentPreview, StreamingEditorFlow, createStreamingSession, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX, type StreamingInsertionOptions } from '$packageName/streaming';
 import '$packageName/style';
 import '$packageName/streaming/style';
@@ -198,10 +212,11 @@ const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
 const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
 const tocInstance: TocPlugin = createTocPlugin();
+const calloutsInstance: CalloutsPlugin = createCalloutsPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, chemistryInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, chemistryInstance, citationsInstance, footnotesInstance, calloutsInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 "@
     Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript
@@ -220,6 +235,8 @@ export type {StreamingInsertionOptions};
     $result.diagramsCommonJSRoute = $true
     $result.tocRoute = $true
     $result.tocCommonJSRoute = $true
+    $result.calloutsRoute = $true
+    $result.calloutsCommonJSRoute = $true
     $results += [pscustomobject]$result
     $report = [ordered]@{ generatedAt = [DateTime]::UtcNow.ToString('o'); node = (& node --version); tarball = $packed[0].filename; results = $results }
     Write-Utf8File (Join-Path $output 'package-smoke.json') (($report | ConvertTo-Json -Depth 20) + [Environment]::NewLine)

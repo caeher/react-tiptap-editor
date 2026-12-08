@@ -22,7 +22,9 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@caeher/react-tiptap-editor": ["../src/index.ts"]
+      "@caeher/react-tiptap-editor": ["../src/index.ts"],
+      "@caeher/react-tiptap-editor/plugins/callouts": ["../src/plugin-entries/callouts.ts"],
+      "@caeher/react-tiptap-editor/plugins/callouts/style": ["../src/plugins/callouts.css"]
     }
   },
   "include": ["src"]

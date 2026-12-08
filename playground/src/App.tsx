@@ -11,6 +11,7 @@ import CrossReferencesDemo from './CrossReferencesDemo'
 import TocDemo from './TocDemo'
 import ChemistryDemo from './ChemistryDemo'
 import DiagramsDemo from './DiagramsDemo'
+import CalloutsDemo from './CalloutsDemo'
 
 function App() {
   const [content, setContent] = useState(
@@ -103,6 +104,7 @@ function App() {
         <CitationsDemo theme={isDark ? 'dark' : 'light'} />
         <FootnotesDemo theme={isDark ? 'dark' : 'light'} />
         <FiguresDemo theme={isDark ? 'dark' : 'light'} />
+        <CalloutsDemo theme={isDark ? 'dark' : 'light'} />
         <CrossReferencesDemo theme={isDark ? 'dark' : 'light'} />
         <TocDemo theme={isDark ? 'dark' : 'light'} />
         <ChemistryDemo theme={isDark ? 'dark' : 'light'} />

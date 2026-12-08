@@ -1,3 +1,12 @@
-/** Route marker for the optional callouts plugin planned in issue 010. */
-export const PLUGIN_ID = 'callouts' as const;
-export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext } from '../plugins/types';
+export {
+  calloutsPlugin,
+  convertScientificCallout,
+  editScientificCallout,
+  getScientificCalloutNumber,
+  getScientificCalloutTargets,
+  insertScientificCallout,
+  unwrapScientificCallout,
+  PLUGIN_ID,
+} from '../plugins/callouts';
+export type { CalloutKind, CalloutsPluginOptions } from '../plugins/callouts';
+export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext, PluginTarget } from '../plugins/types';

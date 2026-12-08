@@ -1,0 +1,69 @@
+.te-callout {
+  display: block;
+  margin-block: 1rem;
+  border: 1px solid var(--te-border-muted, #cbd5e1);
+  border-inline-start: 0.25rem solid var(--te-accent, #2563eb);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--te-text, inherit);
+  background: var(--te-bg-surface, transparent);
+}
+
+.te-callout-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-end: 0.5rem;
+  font-weight: 650;
+}
+
+.te-callout-kind {
+  text-transform: capitalize;
+}
+
+.te-callout-warning {
+  border-inline-start-color: var(--te-warning, #b45309);
+}
+
+.te-callout-warning .te-callout-kind::before {
+  content: "⚠";
+  font-size: 1rem;
+  margin-inline-end: 0.35rem;
+}
+
+.te-callout-definition {
+  border-inline-start-color: var(--te-info, #0369a1);
+}
+
+.te-callout-theorem,
+.te-callout-lemma {
+  border-inline-start-color: var(--te-accent, #2563eb);
+}
+
+.te-callout-proof {
+  border-inline-start-color: var(--te-border, #64748b);
+}
+
+.te-callout-content > :first-child {
+  margin-block-start: 0;
+}
+
+.te-callout-content > :last-child {
+  margin-block-end: 0;
+}
+
+.te-callout-qed {
+  display: block;
+  margin-block-start: 0.5rem;
+  text-align: end;
+}
+
+.te-callout-diagnostic {
+  margin: 0 0 0.5rem;
+  color: var(--te-warning, #b45309);
+}
+
+[data-te-callout-source] pre {
+  overflow: auto;
+  white-space: pre-wrap;
+}

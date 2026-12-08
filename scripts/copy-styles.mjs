@@ -32,6 +32,8 @@ for (const name of ['math', 'chemistry', 'diagrams', 'citations', 'footnotes', '
         ? readFileSync('src/plugins/toc.css', 'utf8')
       : name === 'diagrams'
         ? readFileSync('src/plugins/diagrams.css', 'utf8')
+      : name === 'callouts'
+        ? readFileSync('src/plugins/callouts.css', 'utf8')
       : readFileSync('src/plugins/plugin.css', 'utf8');
   writeFileSync(`dist/plugins/${name}.css`, pluginStyles);
   writeFileSync(`dist/plugins/${name}.css.d.ts`, 'export {};\n');

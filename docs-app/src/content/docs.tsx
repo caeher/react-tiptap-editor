@@ -397,6 +397,52 @@ caption: Means of three replicates.
           those plugins are installed. Duplicate labels remain unchanged and produce an ambiguity diagnostic.
         </p>
       </DocSection>
+      <DocSection title="Callouts, theorems, and proofs">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>calloutsPlugin</code> from <code>/plugins/callouts</code> with its <code>/style</code> route. The
+          plugin adds editable <code>note</code>, <code>warning</code>, <code>definition</code>, <code>theorem</code>,
+          <code>lemma</code>, and <code>proof</code> blocks; core blockquotes keep their existing behavior.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo } from "react"
+import { calloutsPlugin } from "@caeher/react-tiptap-editor/plugins/callouts"
+import "@caeher/react-tiptap-editor/plugins/callouts/style"
+
+const plugins = useMemo(() => [calloutsPlugin({ maxDepth: 8 })], [])
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+<ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />`}</CodeBlock>
+        <CodeBlock>{`:::callout note "Sampling note"
+Record the calibration batch before comparing measurements.
+:::
+
+:::callout warning "Sampling limits"
+The sample does not represent the whole population.
+:::
+
+::::theorem "Convergence" {#thm:convergence}
+For this example, $a_n = 1/n$ tends to zero.
+
+:::proof
+For every ε > 0, choose N > 1/ε.
+:::
+::::`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          A <code>callout</code> directive requires <code>note</code> or <code>warning</code>; the other four kinds use
+          their own directive name. An optional title is a JSON string, so quotes and backslashes are escaped with JSON
+          rules. Directives balance by exact colon count; nested openings must be shorter than the outer delimiter, and
+          fenced code does not affect matching. The default nesting limit is 8 and can be set with <code>maxDepth</code>.
+          Incomplete, over-deep, unknown-kind, and invalid-attribute source stays visible in an opaque block with a
+          diagnostic. Theorem and lemma share document-order numbering in editor and preview; the number is never
+          serialized. Labels <code>{'{#thm:id}'}</code> are accepted only on theorem/lemma blocks and publish targets
+          for <code>crossReferencesPlugin</code>; with that plugin, use <code>[@thm:id]</code>.
+        </p>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          The toolbar converts a selected block or changes the selected callout kind, edits its title, and unwraps it
+          without dropping child blocks. Slash commands insert all six kinds. Notes and warnings use semantic
+          <code>aside</code> elements with visible text labels, never <code>role="alert"</code>. The renderer respects
+          application theme variables and <code>unstyled</code>; preview hides editing controls. Inner content uses
+          the active schema, so installed math, citations, footnotes, lists, tables, and code plugins keep their nodes.
+        </p>
+      </DocSection>
       <DocSection title="Cross-references">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Import <code>crossReferencesPlugin</code> from <code>/plugins/cross-references</code> and its <code>/style</code> route,

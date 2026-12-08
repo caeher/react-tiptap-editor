@@ -204,8 +204,8 @@ import, document-wide CSL formatting, and source fallbacks. The footnotes route
 adds editable endnotes and backlinks without an external renderer. Figures and
 tables add editable wrappers below, and cross-references resolve stable labels
 against the installed target providers. Diagrams have an editable Mermaid node
-and lazy SVG renderer. TOC derives H1–H4 navigation without a renderer; callout
-routes retain source until enabled. Install an optional peer only when a
+and lazy SVG renderer. TOC derives document navigation without a renderer; callouts add semantic blocks with derived theorem numbering and
+source-preserving diagnostics. Install an optional peer only when a
 selected plugin requires it, and keep the source fallback visible if its
 renderer is unavailable.
 
@@ -621,6 +621,52 @@ plugin and bibliography source. Install the math and figures routes when their
 labels are used; missing plugin syntax can be retained with
 `unknownPluginSyntax="preserve"` and reported by the streaming inspector.
 
+### Callouts, theorems, and proofs
+
+Import the opt-in `/plugins/callouts` route and its stylesheet. The root entry
+does not import the plugin. It adds six editable block kinds without changing
+ordinary blockquotes:
+
+```tsx
+import { useMemo } from 'react';
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor';
+import { calloutsPlugin } from '@caeher/react-tiptap-editor/plugins/callouts';
+import '@caeher/react-tiptap-editor/plugins/callouts/style';
+
+const plugins = useMemo(() => [calloutsPlugin()], []);
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+<ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />
+```
+
+```markdown
+:::callout note "Sampling note"
+Record the calibration batch before comparing measurements.
+:::
+
+:::callout warning "Sampling limits"
+The sample does not represent the whole population.
+:::
+
+::::theorem "Convergence" {#thm:convergence}
+For this example, $a_n = 1/n$ tends to zero.
+
+:::proof
+For every ε > 0, choose N > 1/ε.
+:::
+::::
+```
+
+The title is an optional JSON string. Nested directives use a shorter colon
+delimiter than their parent; code fences are ignored while finding the matching
+close. The maximum nesting depth defaults to 8 and can be changed with
+`calloutsPlugin({ maxDepth: 12 })`. Incomplete, over-deep, unknown-kind, and
+invalid-attribute source is kept in a visible opaque block with a diagnostic.
+Theorem and lemma share one derived sequence in editor and preview; numbers are
+never stored. `{#thm:id}` is available on theorem/lemma blocks and becomes a
+cross-reference target when `crossReferencesPlugin` is installed. Toolbar and
+slash actions convert, title-edit, and unwrap blocks as undoable edits. Notes
+and warnings use semantic headings and never mount an alert role.
+
 ## Props Reference
 
 ### `<Editor />`
@@ -790,6 +836,7 @@ Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represen
 | SMILES structures | no built-in Streamdown renderer | — | rendered in TipTap with `chemistryPlugin`; streaming preview keeps the fence as source/code |
 | CJK-adjacent emphasis | `cjk` plugin | `@streamdown/cjk` | markers may stay literal |
 | Figure/table directives | core | — | requires `figuresPlugin`, one body, and a final `caption:` paragraph; image/table bodies need their core features, Mermaid/SMILES bodies need their own `figureBody` plugin |
+| Callout/theorem/lemma/proof directives | core | — | requires `calloutsPlugin`; missing support is reported with a source range, and preserve mode retains the directive |
 | Cross-reference labels and calls | core | — | requires `crossReferencesPlugin`; sections are built in, while equation and figure/table targets require `mathPlugin` and `figuresPlugin` |
 | Footnotes | core | — | supported with the opt-in `footnotesPlugin` |
 | Raw HTML | not rendered | — | kept as text |

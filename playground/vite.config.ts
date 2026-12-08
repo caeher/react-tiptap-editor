@@ -24,6 +24,8 @@ export default defineConfig({
       '@caeher/react-tiptap-editor/plugins/cross-references': resolve(__dirname, '../src/plugin-entries/cross-references.ts'),
       '@caeher/react-tiptap-editor/plugins/toc/style': resolve(__dirname, '../src/plugins/toc.css'),
       '@caeher/react-tiptap-editor/plugins/toc': resolve(__dirname, '../src/plugin-entries/toc.ts'),
+      '@caeher/react-tiptap-editor/plugins/callouts/style': resolve(__dirname, '../src/plugins/callouts.css'),
+      '@caeher/react-tiptap-editor/plugins/callouts': resolve(__dirname, '../src/plugin-entries/callouts.ts'),
       '@caeher/react-tiptap-editor': resolve(__dirname, '../src/index.ts'),
     },
   },

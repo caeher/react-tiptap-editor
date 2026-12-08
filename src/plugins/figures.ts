@@ -4,6 +4,7 @@ import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { createElement, useLayoutEffect, useState } from 'react';
 import type { EditorPlugin, MarkdownToken, PluginMarkdownCodec, PluginTarget } from './types';
+import { safeDirectiveDelimiterLength, scanDirectiveBlock } from './directives';
 
 export const PLUGIN_ID = 'figures' as const;
 const FIGURE_NODE = 'scientificFigure';
@@ -13,8 +14,7 @@ const OPAQUE_BODY_NODE = 'scientificFigureOpaqueBody';
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const DIRECTIVE_PATTERN = /^ {0,3}(:{3,})([A-Za-z][\w-]*)(?:[ \t]+(.*))?[ \t]*$/;
 const FENCE_PATTERN = /^ {0,3}(`{3,}|~{3,})/;
-const KNOWN_DIRECTIVES = new Set(['figure', 'table', 'callout', 'theorem', 'proof']);
-
+const NESTED_DIRECTIVES = new Set(['figure', 'table', 'callout', 'definition', 'theorem', 'lemma', 'proof']);
 export type ScientificKind = 'figure' | 'table';
 type WrapperNodeName = typeof FIGURE_NODE | typeof TABLE_NODE;
 
@@ -81,6 +81,8 @@ function readWrapper(source: string, offset: number, kind: ScientificKind): Wrap
   const opening = lineAt(source, offset);
   const openingMatch = /^ {0,3}(:{3,})(figure|table)(?:[ \t]+(\{#[^}]*\}))?[ \t]*$/.exec(opening.text);
   if (!openingMatch || openingMatch[2] !== kind) return null;
+  const balanced = scanDirectiveBlock(source, offset, Number.POSITIVE_INFINITY, NESTED_DIRECTIVES);
+  if (!balanced?.closed || balanced.invalidNesting || balanced.name !== kind) return null;
   const delimiter = openingMatch[1];
   const label = openingLabel(kind, openingMatch[3]);
   const nested: number[] = [];
@@ -128,7 +130,7 @@ function readWrapper(source: string, offset: number, kind: ScientificKind): Wrap
     }
 
     const directive = DIRECTIVE_PATTERN.exec(line.text);
-    if (directive && KNOWN_DIRECTIVES.has(directive[2])) {
+    if (directive && NESTED_DIRECTIVES.has(directive[2])) {
       if (directive[1].length >= (nested.at(-1) ?? delimiter.length)) return null;
       if (captionStart !== undefined) return null;
       nested.push(directive[1].length);
@@ -173,7 +175,7 @@ function hasPriorLabel(source: string, offset: number, kind: ScientificKind, id:
         if (closing && directives.at(-1) === closing[1].length) directives.pop();
         else {
           const directive = DIRECTIVE_PATTERN.exec(line.text);
-          if (directive && KNOWN_DIRECTIVES.has(directive[2])) {
+          if (directive && NESTED_DIRECTIVES.has(directive[2])) {
             if (!directives.length && directive[2] === kind) {
               const previous = /\{#(fig|tbl):([^}\s]+)\}/.exec(directive[3] ?? '');
               if (previous?.[1] === expected && previous[2] === id) return true;
@@ -277,12 +279,7 @@ function tokenCodec(kind: ScientificKind, runtime: FigureRuntime): PluginMarkdow
 }
 
 function safeDirectiveLength(body: string): number {
-  let longest = 2;
-  for (const line of body.split('\n')) {
-    const match = /^ {0,3}(:{3,})[A-Za-z][\w-]*(?:\s|$)/.exec(line);
-    if (match) longest = Math.max(longest, match[1].length);
-  }
-  return longest + 1;
+  return safeDirectiveDelimiterLength(body);
 }
 
 function getStorage(editor: TiptapEditor): FigureStorage | undefined {

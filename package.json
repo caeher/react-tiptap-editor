@@ -1,6 +1,7 @@
 {
   "name": "@caeher/react-tiptap-editor",
   "version": "1.9.1",
+  "packageManager": "pnpm@12.6.0",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

@@ -159,7 +159,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || >=24.15.0"
   },
   "peerDependencies": {
     "@citation-js/core": "^0.9.0",

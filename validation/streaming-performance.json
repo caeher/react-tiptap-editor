@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T19:29:44.322Z",
+  "generatedAt": "2026-12-08T19:40:03.085Z",
   "environment": {
-    "node": "v24.22.1",
+    "node": "v22.23.2",
     "react": "19.2.6",
     "os": "win32 10.0.26300 x64",
-    "cpu": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12800HX",
     "renderer": "jsdom; real Streamdown; fake 2ms arrival / 32ms preview clock"
   },
   "bytes": 58573,
@@ -14,11 +14,11 @@
     "parentCommits": 973,
     "visualMutationBatches": 60,
     "documentTransactions": 1,
-    "durationMs": 986,
+    "durationMs": 585,
     "pendingPreviewTimersAfterUnmount": 0
   },
   "setContentPerDelta": {
     "documentTransactions": 916,
-    "durationMs": 12748
+    "durationMs": 7846
   }
 }

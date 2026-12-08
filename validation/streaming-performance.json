@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:40:03.085Z",
+  "generatedAt": "2026-12-08T19:42:43.253Z",
   "environment": {
     "node": "v22.23.2",
     "react": "19.2.6",
@@ -14,11 +14,11 @@
     "parentCommits": 973,
     "visualMutationBatches": 60,
     "documentTransactions": 1,
-    "durationMs": 585,
+    "durationMs": 581,
     "pendingPreviewTimersAfterUnmount": 0
   },
   "setContentPerDelta": {
     "documentTransactions": 916,
-    "durationMs": 7846
+    "durationMs": 7595
   }
 }

@@ -7,6 +7,8 @@ import { Hash, Link2 } from 'lucide-react';
 import { createElement, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { EditorPlugin, MarkdownToken, PluginContext, PluginTarget, ReadonlyPluginTargetRegistry } from './types';
+import { crossReferenceTargetDomId, getPluginDomNamespace } from './target-anchors';
+import { collectSectionHeadings } from './section-index';
 
 export const PLUGIN_ID = 'cross-references' as const;
 const REFERENCE_NODE = 'scientificCrossReference';
@@ -43,8 +45,6 @@ interface LabelCandidate {
   readonly prefix: 'sec' | 'eq';
   readonly value: string;
 }
-
-let editorDomSequence = 0;
 
 function validTargetId(value: string): boolean {
   const separator = value.indexOf(':');
@@ -103,7 +103,8 @@ function createReferenceDecorations(state: EditorState, registry: ReadonlyPlugin
     const node = state.doc.nodeAt(target.position);
     if (!node) continue;
     decorations.push(Decoration.node(target.position, target.position + node.nodeSize, {
-      id: targetDomId(namespace, target.id),
+      id: crossReferenceTargetDomId(namespace, target.id),
+      tabindex: '-1',
       'data-te-cross-reference-target': target.id,
     }));
   }
@@ -114,11 +115,8 @@ function sectionTargets(editor: TiptapEditor): readonly PluginTarget[] {
   const targets: PluginTarget[] = [];
   const active: NumberedHeading[] = [];
   let rootNumber = 0;
-  editor.state.doc.descendants((node, position) => {
-    if (node.type.name !== 'heading') return;
-    const title = node.textContent.trim();
-    if (!title) return;
-    const level = Number(node.attrs.level) || 1;
+  for (const heading of collectSectionHeadings(editor.state.doc)) {
+    const { title, position, level } = heading;
     while (active.length && active[active.length - 1].level >= level) active.pop();
 
     let number: string;
@@ -126,10 +124,9 @@ function sectionTargets(editor: TiptapEditor): readonly PluginTarget[] {
     else number = `${active[active.length - 1].number}.${++active[active.length - 1].children}`;
     active.push({ level, number, children: 0 });
 
-    const label = node.attrs.scientificLabel;
-    if (typeof label !== 'string' || !LABEL_ID.test(label)) return;
-    targets.push({ id: `sec:${label}`, kind: 'section', position, title, number });
-  });
+    if (!heading.targetId) continue;
+    targets.push({ id: heading.targetId, kind: 'section', position, title, number });
+  }
   return targets;
 }
 
@@ -186,16 +183,6 @@ function createReferenceCodec() {
   };
 }
 
-function createEditorNamespace(): string {
-  const uuid = globalThis.crypto?.randomUUID?.();
-  return uuid?.replaceAll('-', '') ?? `editor-${++editorDomSequence}`;
-}
-
-function targetDomId(namespace: string, targetId: string): string {
-  const encoded = Array.from(targetId, (character) => (character.codePointAt(0) ?? 0).toString(16)).join('-');
-  return `te-cross-reference-${namespace}-${encoded}`;
-}
-
 function kindLabel(kind: string, options: CrossReferencesPluginOptions): string {
   const type = KNOWN_TARGET_PREFIXES[kind] ?? kind;
   const configured = options.labels?.[type as keyof NonNullable<CrossReferencesPluginOptions['labels']>];
@@ -243,7 +230,7 @@ function CrossReferenceView(props: NodeViewProps & {
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     if (!target || editor.isDestroyed) return;
-    const element = editor.view.dom.ownerDocument.getElementById(targetDomId(namespace, targetId));
+    const element = editor.view.dom.ownerDocument.getElementById(crossReferenceTargetDomId(namespace, targetId));
     element?.scrollIntoView?.({ block: 'center' });
     if (!editor.isEditable) return;
     const position = Math.min(target.position + 1, editor.state.doc.content.size);
@@ -255,7 +242,7 @@ function CrossReferenceView(props: NodeViewProps & {
   return (
     <NodeViewWrapper as="span" className="te-cross-reference" data-target-id={targetId} data-status={status ? matches.length > 1 ? 'ambiguous' : 'missing' : 'resolved'}>
       {target ? (
-        <a href={`#${targetDomId(namespace, targetId)}`} aria-label={`Cross-reference to ${display}`} onClick={navigate}>
+        <a href={`#${crossReferenceTargetDomId(namespace, targetId)}`} aria-label={`Cross-reference to ${display}`} onClick={navigate}>
           {display}
         </a>
       ) : <span className="te-cross-reference-source">{display}</span>}
@@ -564,16 +551,10 @@ function createCrossReferenceRuntime(
 /** Adds stable, derived references to section, equation, figure, table and future targets. */
 export function crossReferencesPlugin(options: CrossReferencesPluginOptions = {}): EditorPlugin {
   const keys = new WeakMap<PluginContext, PluginKey<PickerRequest | null>>();
-  const namespaceByContext = new WeakMap<PluginContext, string>();
   const getKey = (context: PluginContext) => {
     let key = keys.get(context);
     if (!key) { key = createPickerKey(); keys.set(context, key); }
     return key;
-  };
-  const getNamespace = (context: PluginContext) => {
-    let namespace = namespaceByContext.get(context);
-    if (!namespace) { namespace = createEditorNamespace(); namespaceByContext.set(context, namespace); }
-    return namespace;
   };
   const codec = createReferenceCodec();
   return {
@@ -581,7 +562,7 @@ export function crossReferencesPlugin(options: CrossReferencesPluginOptions = {}
     id: PLUGIN_ID,
     extensions(context) {
       const key = getKey(context);
-      const namespace = getNamespace(context);
+      const namespace = getPluginDomNamespace(context);
       return [
         createReferenceNode(context, namespace, options),
         createCrossReferenceRuntime(context, key, namespace, options),

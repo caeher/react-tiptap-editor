@@ -12,11 +12,13 @@ export default defineConfig(() => {
       tailwindcss(),
     ],
     resolve: {
-      alias: {
-        '@caeher/react-tiptap-editor/plugins/cross-references/style': resolve(__dirname, 'src/plugins/cross-references.css'),
-        '@caeher/react-tiptap-editor/plugins/cross-references': resolve(__dirname, 'src/plugin-entries/cross-references.ts'),
-        '@caeher/react-tiptap-editor': resolve(__dirname, 'src/index.ts'),
-      },
+      alias: [
+        { find: /^@caeher\/react-tiptap-editor\/plugins\/cross-references\/style$/, replacement: resolve(__dirname, 'src/plugins/cross-references.css') },
+        { find: /^@caeher\/react-tiptap-editor\/plugins\/cross-references$/, replacement: resolve(__dirname, 'src/plugin-entries/cross-references.ts') },
+        { find: /^@caeher\/react-tiptap-editor\/plugins\/toc\/style$/, replacement: resolve(__dirname, 'src/plugins/toc.css') },
+        { find: /^@caeher\/react-tiptap-editor\/plugins\/toc$/, replacement: resolve(__dirname, 'src/plugin-entries/toc.ts') },
+        { find: /^@caeher\/react-tiptap-editor$/, replacement: resolve(__dirname, 'src/index.ts') },
+      ],
     },
     build: {
       outDir: '../dist-playground',

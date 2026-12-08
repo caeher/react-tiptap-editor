@@ -1,3 +1,14 @@
-/** Route marker for the optional table of contents plugin planned in issue 009. */
-export const PLUGIN_ID = 'toc' as const;
-export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext } from '../plugins/types';
+export {
+  tocPlugin,
+  PLUGIN_ID,
+  DEFAULT_TABLE_OF_CONTENTS_OPTIONS,
+  MAX_TABLE_OF_CONTENTS_TITLE_LENGTH,
+  buildTableOfContentsSnapshot,
+} from '../plugins/toc';
+export type {
+  EditorPlugin,
+  TableOfContentsEntry,
+  TableOfContentsOptions,
+  TableOfContentsSnapshot,
+  TableOfContentsTreeEntry,
+} from '../plugins/toc';

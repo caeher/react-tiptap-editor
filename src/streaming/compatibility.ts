@@ -249,7 +249,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     editorFeature: null,
     editorPlugin: 'toc',
     incompatibility: 'toc',
-    notes: 'Install the toc EditorPlugin to render a derived table of contents.',
+    notes: 'Install tocPlugin and crossReferencesPlugin to parse the intent fence and derive H1–H4 navigation. Without tocPlugin, handoff diagnostics report the original fence and its required plugin ID.',
   },
   {
     feature: 'Raw HTML',

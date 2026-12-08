@@ -7,6 +7,6 @@
   { "id": "006", "file": "006-referencias-cruzadas.md", "title": "Referencias cruzadas y etiquetas estables", "status": "done" },
   { "id": "007", "file": "007-quimica-smiles.md", "title": "Química: estructuras SMILES 2D y fórmulas mhchem", "status": "done" },
   { "id": "008", "file": "008-diagramas-mermaid.md", "title": "Diagramas Mermaid con edición y vista previa", "status": "done" },
-  { "id": "009", "file": "009-tabla-contenidos.md", "title": "Tabla de contenidos derivada del documento", "status": "pending" },
+  { "id": "009", "file": "009-tabla-contenidos.md", "title": "Tabla de contenidos derivada del documento", "status": "done" },
   { "id": "010", "file": "010-callouts-teoremas.md", "title": "Callouts, teoremas y demostraciones", "status": "pending" }
 ]

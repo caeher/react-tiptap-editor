@@ -8,6 +8,7 @@ import CitationsDemo from './CitationsDemo'
 import FootnotesDemo from './FootnotesDemo'
 import FiguresDemo from './FiguresDemo'
 import CrossReferencesDemo from './CrossReferencesDemo'
+import TocDemo from './TocDemo'
 import ChemistryDemo from './ChemistryDemo'
 import DiagramsDemo from './DiagramsDemo'
 
@@ -103,6 +104,7 @@ function App() {
         <FootnotesDemo theme={isDark ? 'dark' : 'light'} />
         <FiguresDemo theme={isDark ? 'dark' : 'light'} />
         <CrossReferencesDemo theme={isDark ? 'dark' : 'light'} />
+        <TocDemo theme={isDark ? 'dark' : 'light'} />
         <ChemistryDemo theme={isDark ? 'dark' : 'light'} />
         <DiagramsDemo />
       </main>

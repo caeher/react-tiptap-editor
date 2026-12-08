@@ -1,6 +1,6 @@
 # Plan de plugins científicos
 
-Estado de implementación: 001–007 implementados; 008–010 pendientes. Fecha de investigación: **2026-12-07**.
+Estado de implementación: 001–009 implementados; 010 pendiente. Fecha de investigación: **2026-12-07**.
 Este índice conserva el diseño y el orden de trabajo; los estados por issue se reflejan en [queue.json](queue.json).
 
 ## Base revisada

@@ -50,12 +50,16 @@ foreach ($requiredPath in @('dist/plugins/footnotes.js', 'dist/plugins/footnotes
 foreach ($requiredPath in @('dist/plugins/cross-references.js', 'dist/plugins/cross-references.css', 'dist/plugins/cross-references.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The cross-references tarball is missing $requiredPath." }
 }
+foreach ($requiredPath in @('dist/plugins/toc.js', 'dist/plugins/toc.cjs', 'dist/plugins/toc.css', 'dist/plugins/toc.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The TOC tarball is missing $requiredPath." }
+}
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/chemistry.css')).Contains('.te-chemistry-node')) { throw 'The packaged chemistry stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/diagrams.css')).Contains('.te-diagram-node')) { throw 'The packaged diagrams stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/cross-references.css')).Contains('.te-cross-reference')) { throw 'The packaged cross-references stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/toc.css')).Contains('.te-table-of-contents')) { throw 'The packaged TOC stylesheet is missing its editor styles.' }
 if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
@@ -132,6 +136,16 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major cross-references route consumer failed: $([string]::Join([Environment]::NewLine, $crossReferencesRouteOutput))" }
     $crossReferencesRoute = Read-LastJsonLine $crossReferencesRouteOutput "React $major cross-references route consumer"
     if ($crossReferencesRoute.plugin -ne 'cross-references' -or $crossReferencesRoute.route -ne 'cross-references') { throw "The cross-references route did not load." }
+    Write-Utf8File (Join-Path $consumer 'toc-route.mjs') "import { tocPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/toc';`nconst plugin = tocPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID, requires: plugin.requires }));`n"
+    $tocRouteOutput = & node toc-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major TOC route consumer failed: $([string]::Join([Environment]::NewLine, $tocRouteOutput))" }
+    $tocRoute = Read-LastJsonLine $tocRouteOutput "React $major TOC route consumer"
+    if ($tocRoute.plugin -ne 'toc' -or $tocRoute.route -ne 'toc' -or $tocRoute.requires[0] -ne 'cross-references') { throw "The TOC route did not load or declare its cross-reference dependency." }
+    Write-Utf8File (Join-Path $consumer 'toc-route.cjs') "const { tocPlugin, PLUGIN_ID } = require('$($manifest.name)/plugins/toc');`nconst plugin = tocPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $tocCommonJsOutput = & node toc-route.cjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major TOC CommonJS route consumer failed: $([string]::Join([Environment]::NewLine, $tocCommonJsOutput))" }
+    $tocCommonJsRoute = Read-LastJsonLine $tocCommonJsOutput "React $major TOC CommonJS route consumer"
+    if ($tocCommonJsRoute.plugin -ne 'toc' -or $tocCommonJsRoute.route -ne 'toc') { throw "The TOC CommonJS route did not load." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1
@@ -160,7 +174,7 @@ import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } fr
 import { footnotesPlugin as createFootnotesPlugin } from '$packageName/plugins/footnotes';
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '$packageName/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '$packageName/plugins/cross-references';
-import { PLUGIN_ID as tocPlugin, type EditorPlugin as TocPlugin } from '$packageName/plugins/toc';
+import { PLUGIN_ID as tocPlugin, tocPlugin as createTocPlugin, type EditorPlugin as TocPlugin } from '$packageName/plugins/toc';
 import { PLUGIN_ID as calloutsPlugin, type EditorPlugin as CalloutsPlugin } from '$packageName/plugins/callouts';
 import { StreamingContentPreview, StreamingEditorFlow, createStreamingSession, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX, type StreamingInsertionOptions } from '$packageName/streaming';
 import '$packageName/style';
@@ -183,6 +197,7 @@ const chemistryInstance: ChemistryPlugin = createChemistryPlugin(chemistryOption
 const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
 const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
+const tocInstance: TocPlugin = createTocPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
@@ -203,6 +218,8 @@ export type {StreamingInsertionOptions};
     $result.publicStyles = $true
     $result.diagramsRoute = $true
     $result.diagramsCommonJSRoute = $true
+    $result.tocRoute = $true
+    $result.tocCommonJSRoute = $true
     $results += [pscustomobject]$result
     $report = [ordered]@{ generatedAt = [DateTime]::UtcNow.ToString('o'); node = (& node --version); tarball = $packed[0].filename; results = $results }
     Write-Utf8File (Join-Path $output 'package-smoke.json') (($report | ConvertTo-Json -Depth 20) + [Environment]::NewLine)

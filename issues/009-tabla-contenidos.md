@@ -1,6 +1,6 @@
 # 009 — Tabla de contenidos derivada del documento
 
-Prioridad: P2. Estado: pending. Dependencias entre issues: 001, 006.
+Prioridad: P2. Estado: done. Dependencias entre issues: 001, 006.
 
 ## Contexto
 
@@ -36,11 +36,11 @@ JSON acotado a esas tres claves, niveles enteros 1–4 y min<=max, título de te
 
 ## Criterios de aceptación verificables
 
-- [ ] Editar/mover/eliminar headings actualiza TOC y navegación, sin modificar Markdown ni generar undo por el cálculo.
-- [ ] Duplicados, labels explícitos, saltos de nivel, títulos con math/citas y headings vacíos siguen política documentada.
-- [ ] Rango de niveles/título sobrevive round-trip; opciones inválidas preservan fuente.
-- [ ] Preview, teclado, reduced-motion y dos instancias funcionan; headings deshabilitados no producen enlaces rotos.
-- [ ] Importar raíz sin plugin no añade TOC ni sus listeners; no hay renderer pesado en su subruta.
+- [x] Editar/mover/eliminar headings actualiza TOC y navegación, sin modificar Markdown ni generar undo por el cálculo.
+- [x] Duplicados, labels explícitos, saltos de nivel, títulos con math/citas y headings vacíos siguen política documentada.
+- [x] Rango de niveles/título sobrevive round-trip; opciones inválidas preservan fuente.
+- [x] Preview, teclado, reduced-motion y dos instancias funcionan; headings deshabilitados no producen enlaces rotos.
+- [x] Importar raíz sin plugin no añade TOC ni sus listeners; no hay renderer pesado en su subruta.
 
 ## Pruebas requeridas (Vitest)
 

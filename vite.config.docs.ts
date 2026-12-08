@@ -111,7 +111,7 @@ export default defineConfig({
       ...['math', 'chemistry', 'diagrams', 'citations', 'footnotes', 'figures', 'cross-references', 'toc', 'callouts'].flatMap((plugin) => [
         {
           find: `@caeher/react-tiptap-editor/plugins/${plugin}/style`,
-          replacement: resolve(projectRoot, plugin === 'math' ? 'src/plugins/math.css' : plugin === 'citations' ? 'src/plugins/citations.css' : plugin === 'footnotes' ? 'src/plugins/footnotes.css' : 'src/plugins/plugin.css'),
+          replacement: resolve(projectRoot, plugin === 'math' ? 'src/plugins/math.css' : plugin === 'citations' ? 'src/plugins/citations.css' : plugin === 'footnotes' ? 'src/plugins/footnotes.css' : plugin === 'toc' ? 'src/plugins/toc.css' : 'src/plugins/plugin.css'),
         },
         {
           find: `@caeher/react-tiptap-editor/plugins/${plugin}`,

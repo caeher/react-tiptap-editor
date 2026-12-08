@@ -197,6 +197,7 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
 | Footnotes | Core | Supported with `footnotesPlugin`; otherwise `inspectStreamingMarkdown` reports the source for confirmation |
+| Document TOC fences | Core | Supported with `tocPlugin` and `crossReferencesPlugin`; without them, handoff diagnostics report the missing plugin and keep the original fence |
 | Figure/table directives | Core | Requires `figuresPlugin`; each wrapper needs a body and final `caption:` paragraph. Figure images and TableKit tables use their existing features; Mermaid/SMILES bodies also require their own `figureBody` plugin. |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |

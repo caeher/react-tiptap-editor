@@ -197,17 +197,49 @@ The package publishes isolated routes and `/style` subroutes for `math`,
 `chemistry`, `diagrams`, `citations`, `footnotes`, `figures`,
 `cross-references`, `toc`, and `callouts`. The root entry does not import plugin
 engines. The math route includes editable inline/display LaTeX, lazy KaTeX
-rendering, and source fallbacks. The chemistry route includes editable SMILES
+rendering and source fallbacks; the chemistry route includes editable SMILES
 molecules/reactions with a lazy SmilesDrawer renderer and optional mhchem
 contributions to the math route. The citations route includes local BibTeX/CSL
 import, document-wide CSL formatting, and source fallbacks. The footnotes route
 adds editable endnotes and backlinks without an external renderer. Figures and
 tables add editable wrappers below, and cross-references resolve stable labels
 against the installed target providers. Diagrams have an editable Mermaid node
-and lazy SVG renderer; TOC and callout routes retain source until their issues
-implement them. Install an optional peer only when a
+and lazy SVG renderer. TOC derives H1–H4 navigation without a renderer; callout
+routes retain source until enabled. Install an optional peer only when a
 selected plugin requires it, and keep the source fallback visible if its
 renderer is unavailable.
+
+### Document table of contents
+
+`tocPlugin` adds an opt-in Markdown block whose entries are derived from the
+current document headings. Import it from the isolated route and include its
+stylesheet; section labels use the same anchors as `crossReferencesPlugin`.
+It supports non-empty H1–H4 headings, omits empty headings, and gives unlabeled
+headings document-local anchors that may change when headings are renamed or
+reordered. Add `{#sec:id}` labels when links need stable identity across edits.
+The root entry does not import the TOC plugin.
+
+```tsx
+import { useMemo } from 'react';
+import { tocPlugin } from '@caeher/react-tiptap-editor/plugins/toc';
+import { crossReferencesPlugin } from '@caeher/react-tiptap-editor/plugins/cross-references';
+import '@caeher/react-tiptap-editor/plugins/toc/style';
+import '@caeher/react-tiptap-editor/plugins/cross-references/style';
+
+const plugins = useMemo(() => [crossReferencesPlugin(), tocPlugin()], []);
+```
+
+The persisted fence stores only options. An empty fence uses H1–H4 and the
+title `Contenido`; JSON may set `minLevel`, `maxLevel`, and `title` (up to 200
+characters). Unknown keys, malformed JSON, and invalid level ranges remain
+visible with a diagnostic. The list itself is derived and never written to
+Markdown.
+
+````markdown
+```toc
+{"minLevel":1,"maxLevel":2,"title":"Resumen"}
+```
+````
 
 ### LaTeX equations
 

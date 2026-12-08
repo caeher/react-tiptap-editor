@@ -15,7 +15,7 @@ export const PLUGIN_CAPABILITY_MATRIX: readonly PluginCapabilityEntry[] = Object
   { id: 'footnotes', entrypoint: '@caeher/react-tiptap-editor/plugins/footnotes', syntax: '[^id] and [^id]: definitions', infrastructure: ['editable inline references', 'editable block definitions', 'Markdown codecs', 'toolbar', 'slash', 'backlinks'], renderer: 'Editable endnotes (no external renderer)' },
   { id: 'figures', entrypoint: '@caeher/react-tiptap-editor/plugins/figures', syntax: 'figure/table directives', infrastructure: ['semantic wrappers', 'editable captions', 'derived numbering', 'Markdown codecs', 'toolbar', 'targets'], renderer: 'none in this release' },
   { id: 'cross-references', entrypoint: '@caeher/react-tiptap-editor/plugins/cross-references', syntax: '[@kind:id] calls and {#sec:id} labels', infrastructure: ['inline schema', 'Markdown codecs', 'section numbering', 'target resolution', 'toolbar picker', 'slash picker', 'keyboard navigation', 'missing/ambiguous diagnostics', 'namespaced anchors'], renderer: 'none in this release' },
-  { id: 'toc', entrypoint: '@caeher/react-tiptap-editor/plugins/toc', syntax: 'toc fences', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
+  { id: 'toc', entrypoint: '@caeher/react-tiptap-editor/plugins/toc', syntax: '```toc JSON options fence', infrastructure: ['derived section index', 'H1–H4 navigation', 'Markdown codec', 'toolbar', 'slash', 'preview'], renderer: 'none in this release' },
   { id: 'callouts', entrypoint: '@caeher/react-tiptap-editor/plugins/callouts', syntax: 'callout/theorem/proof directives', infrastructure: ['schema', 'Markdown codecs', 'toolbar', 'slash', 'setup', 'targets'], renderer: 'none in this release' },
 ]);
 

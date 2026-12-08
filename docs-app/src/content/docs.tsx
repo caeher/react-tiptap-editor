@@ -260,7 +260,7 @@ const extensions = createEditorExtensions({ plugins, config })`
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
           Math, chemistry, diagrams, and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
-          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. TOC and callout routes retain their source until their issues add specialized renderers.
+          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. The TOC derives navigation from document headings without a renderer dependency.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -470,6 +470,46 @@ caption: Means of three replicates.
           namespace prefix, so bibliography calls such as <code>[@doe2024]</code> remain CSL citations handled by
           <code> citationsPlugin</code>, not by the cross-reference resolver. With missing providers, use
           <code> unknownPluginSyntax="preserve"</code> to retain labels/calls as source and inspect streaming handoff diagnostics.
+        </p>
+      </DocSection>
+      <DocSection title="Document table of contents">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>tocPlugin</code> from <code>/plugins/toc</code> and its <code>/style</code> route, together with
+          <code> crossReferencesPlugin</code> for the shared section index and labeled anchors. This inserts a TOC inside
+          the user document; it is separate from the documentation site's page-navigation sidebar.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo } from "react"
+import { Editor, ContentEditorPreview } from "@caeher/react-tiptap-editor"
+import { crossReferencesPlugin } from "@caeher/react-tiptap-editor/plugins/cross-references"
+import { tocPlugin } from "@caeher/react-tiptap-editor/plugins/toc"
+import "@caeher/react-tiptap-editor/plugins/cross-references/style"
+import "@caeher/react-tiptap-editor/plugins/toc/style"
+
+const plugins = useMemo(() => [crossReferencesPlugin(), tocPlugin()], [])
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+<ContentEditorPreview content={markdown} plugins={plugins} />`}</CodeBlock>
+        <CodeBlock>{`\`\`\`toc
+{"minLevel":1,"maxLevel":2,"title":"Summary"}
+\`\`\`
+
+# Results {#sec:results}
+
+\`\`\`toc
+{"minLevel":2,"maxLevel":4,"title":"Details"}
+\`\`\`
+
+## Methods {#sec:methods}
+### Sample collection
+#### Preparation
+## Findings`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Each fence stores intent and options only: <code>minLevel</code> and <code>maxLevel</code> accept integers 1–4,
+          and <code>title</code> accepts up to 200 characters. Invalid JSON, unknown keys, and invalid ranges stay visible
+          with a diagnostic. The TOC derives links from non-empty headings, folds skipped heading levels into the list
+          hierarchy, and omits empty titles. Explicit <code>{'{#sec:id}'}</code> labels use the cross-reference anchor;
+          unlabeled headings get document-local anchors with deterministic suffixes for duplicate titles. Those unlabeled
+          anchors are not promised to remain stable after a rename or reorder. If headings are disabled, the TOC explains
+          why it is empty. Streaming handoff reports a missing <code>toc</code> plugin while preserving the fence source.
         </p>
       </DocSection>
       <DocSection title="Isolated imports and styles">

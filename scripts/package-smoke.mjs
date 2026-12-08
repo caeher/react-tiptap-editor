@@ -49,6 +49,9 @@ if (!packedPaths.has('dist/plugins/footnotes.js') || !packedPaths.has('dist/plug
 if (!packedPaths.has('dist/plugins/cross-references.js') || !packedPaths.has('dist/plugins/cross-references.css') || !packedPaths.has('dist/plugins/cross-references.d.ts')) {
   throw new Error('The cross-references route, style route, or declarations are missing from the tarball.');
 }
+if (!packedPaths.has('dist/plugins/toc.js') || !packedPaths.has('dist/plugins/toc.cjs') || !packedPaths.has('dist/plugins/toc.css') || !packedPaths.has('dist/plugins/toc.d.ts')) {
+  throw new Error('The TOC route, style route, or declarations are missing from the tarball.');
+}
 if (!readFileSync(join(root, 'dist/plugins/math.css'), 'utf8').includes('.te-math-node')) {
   throw new Error('The packaged math stylesheet is missing its editor styles.');
 }
@@ -63,6 +66,9 @@ if (!readFileSync(join(root, 'dist/plugins/footnotes.css'), 'utf8').includes('.t
 }
 if (!readFileSync(join(root, 'dist/plugins/cross-references.css'), 'utf8').includes('.te-cross-reference')) {
   throw new Error('The packaged cross-references stylesheet is missing its editor styles.');
+}
+if (!readFileSync(join(root, 'dist/plugins/toc.css'), 'utf8').includes('.te-table-of-contents')) {
+  throw new Error('The packaged TOC stylesheet is missing its editor styles.');
 }
 const katexCssPath = join(root, 'node_modules/katex/dist/katex.min.css');
 if (!existsSync(katexCssPath) || !existsSync(join(root, 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) {
@@ -107,6 +113,12 @@ for (const major of [18, 19]) {
   writeFileSync(join(consumer, 'cross-references-route.mjs'), `import { crossReferencesPlugin, PLUGIN_ID } from '${manifest.name}/plugins/cross-references';\nconst plugin = crossReferencesPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
   const crossReferencesRoute = JSON.parse(run(process.execPath, ['cross-references-route.mjs'], consumer).split('\n').at(-1));
   if (crossReferencesRoute.plugin !== 'cross-references' || crossReferencesRoute.route !== 'cross-references') throw new Error('The cross-references package route could not be loaded.');
+  writeFileSync(join(consumer, 'toc-route.mjs'), `import { tocPlugin, PLUGIN_ID } from '${manifest.name}/plugins/toc';\nconst plugin = tocPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const tocRoute = JSON.parse(run(process.execPath, ['toc-route.mjs'], consumer).split('\n').at(-1));
+  if (tocRoute.plugin !== 'toc' || tocRoute.route !== 'toc' || tocRoute.requires?.[0] !== 'cross-references') throw new Error('The TOC package route could not load or did not declare its cross-reference dependency.');
+  writeFileSync(join(consumer, 'toc-route.cjs'), `const { tocPlugin, PLUGIN_ID } = require('${manifest.name}/plugins/toc');\nconst plugin = tocPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const tocCommonJSRoute = JSON.parse(run(process.execPath, ['toc-route.cjs'], consumer).split('\n').at(-1));
+  if (tocCommonJSRoute.plugin !== 'toc' || tocCommonJSRoute.route !== 'toc') throw new Error('The TOC CommonJS route could not be loaded.');
   writeFileSync(join(consumer, 'commonjs.cjs'), readFileSync(join(root, 'scripts', 'package-cjs-consumer.cjs'), 'utf8'));
   const commonJS = JSON.parse(run(process.execPath, ['commonjs.cjs'], consumer).split('\n').at(-1));
   if (!commonJS.commonJS || !commonJS.dynamicImport || !commonJS.chemistryRoute) throw new Error('CommonJS consumer did not load its isolated chemistry route or an ESM-only renderer.');
@@ -124,7 +136,7 @@ import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } fr
 import { footnotesPlugin as createFootnotesPlugin } from '${manifest.name}/plugins/footnotes';
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '${manifest.name}/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '${manifest.name}/plugins/cross-references';
-import { PLUGIN_ID as tocPlugin, type EditorPlugin as TocPlugin } from '${manifest.name}/plugins/toc';
+import { PLUGIN_ID as tocPlugin, tocPlugin as createTocPlugin, type EditorPlugin as TocPlugin } from '${manifest.name}/plugins/toc';
 import { PLUGIN_ID as calloutsPlugin, type EditorPlugin as CalloutsPlugin } from '${manifest.name}/plugins/callouts';
 import { StreamingContentPreview, StreamingEditorFlow, createStreamingSession, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX, type StreamingInsertionOptions } from '${manifest.name}/streaming';
 import '${manifest.name}/style';
@@ -147,15 +159,16 @@ const chemistryInstance: ChemistryPlugin = createChemistryPlugin(chemistryOption
 const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
 const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
+const tocInstance: TocPlugin = createTocPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, chemistryInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, chemistryInstance, citationsInstance, footnotesInstance, tocInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 `);
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2023', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['consumer.tsx'] }));
   run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit'], consumer);
-  results.push({ ...traditional, ...commonJS, ...streaming, diagramsRoute: true, diagramsCommonJSRoute: true, types: true, publicStyles: true });
+  results.push({ ...traditional, ...commonJS, ...streaming, diagramsRoute: true, diagramsCommonJSRoute: true, tocRoute: true, tocCommonJSRoute: true, types: true, publicStyles: true });
   writeFileSync(join(output, 'package-smoke.json'), JSON.stringify({ generatedAt: new Date().toISOString(), node: process.version, tarball: packed[0].filename, results }, null, 2) + '\n');
   console.log(`React ${major}: traditional ESM import/mount, streaming SSR/hydration, types and styles passed.`);
   if (!traditional.commonJS) console.warn(`Known traditional CommonJS limitation: ${traditional.commonJSError}`);

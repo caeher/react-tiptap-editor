@@ -196,6 +196,7 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
 | Footnotes | Core | Supported with `footnotesPlugin`; otherwise `inspectStreamingMarkdown` reports the source for confirmation |
+| Figure/table directives | Core | Requires `figuresPlugin`; each wrapper needs a body and final `caption:` paragraph. Figure images and TableKit tables use their existing features; Mermaid/SMILES bodies also require their own `figureBody` plugin. |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
 
@@ -240,10 +241,11 @@ Schema, codec, or plugin ID changes require saving Markdown and remounting the
 editor; recreating an equivalent array with the same plugin objects keeps the
 current editor and undo history. Math and citations include optional renderers.
 The footnotes route parses editable block definitions, derives call numbers, and
-creates editor-prefixed call/backlink IDs. Without it, preserve mode keeps the
-recognized syntax as source and the handoff inspector reports the missing
-capability; the remaining reserved routes expose their contracts until their
-issues add specialized renderers.
+creates editor-prefixed call/backlink IDs. The figures route parses editable
+captions and derives independent figure/table numbers. Without an opt-in plugin,
+preserve mode keeps the recognized syntax as source and the handoff inspector
+reports the missing capability; other reserved routes expose their contracts
+until their issues add specialized renderers.
 
 Citation diagnostics require both the citations plugin and a usable reference
 source. An external source is an application-owned sidecar; an embedded source

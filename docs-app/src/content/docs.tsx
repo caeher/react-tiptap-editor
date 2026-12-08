@@ -260,7 +260,7 @@ const extensions = createEditorExtensions({ plugins, config })`
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
           Math and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
-          the remaining specialized routes retain source until their issues implement them.
+          figures/tables provide editable wrappers and derived numbering. Other specialized routes retain source until their issues implement them.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -304,6 +304,45 @@ const plugins = useMemo(() => [footnotesPlugin()], [])
           numbering, and automatic orphan cleanup are outside this version. With no plugin, use
           <code> unknownPluginSyntax="preserve"</code> to retain the source; streaming handoff diagnostics flag notes
           when the receiving editor has no footnote schema.
+        </p>
+      </DocSection>
+      <DocSection title="Scientific figures and tables">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>figuresPlugin</code> from <code>/plugins/figures</code> and its <code>/style</code> route. A figure
+          uses an existing image or a block from a plugin that declares the <code>figureBody</code> capability; a table
+          wrapper contains the existing TableKit table. The image <code>alt</code> describes the visual content, while
+          the editable caption explains its context. The table receives an accessible description pointing to its caption.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo } from "react"
+import { figuresPlugin } from "@caeher/react-tiptap-editor/plugins/figures"
+import "@caeher/react-tiptap-editor/plugins/figures/style"
+
+const plugins = useMemo(() => [figuresPlugin({
+  labels: { figure: "Figure", table: "Table" },
+})], [])
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+<ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />`}</CodeBlock>
+        <CodeBlock>{`:::figure {#fig:micrograph}
+![Cells seen at 40x](./images/cells.png)
+
+caption: Micrograph of the sample, **scale 10 µm**.
+:::
+
+:::table {#tbl:results}
+| Group | Mean |
+| --- | --- |
+| A | 3.2 |
+
+caption: Means of three replicates.
+:::`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Labels use stable ASCII IDs with the matching <code>fig:</code> or <code>tbl:</code> prefix. Figure and table
+          numbers are derived independently from document order and never saved in Markdown; moving or deleting a wrapper
+          recalculates them without a numbering transaction. The toolbar can add a caption around a selected image/table
+          and remove it while preserving the body. Ordinary images and GFM tables remain unwrapped and unnumbered. With
+          core image/table features disabled, imported body source stays visible and the caption remains editable. Missing
+          diagram/chemistry bodies stay opaque in preserve mode; captions can still contain inline math or citations when
+          those plugins are installed. Duplicate labels remain unchanged and produce an ambiguity diagnostic.
         </p>
       </DocSection>
       <DocSection title="Isolated imports and styles">

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Normalized signal response over time</title>
+  <desc id="desc">The measured response rises steadily across three time points.</desc>
+  <rect width="720" height="360" rx="24" fill="#f8fafc"/>
+  <g stroke="#cbd5e1" stroke-width="2"><path d="M90 54v240h570M90 234h570M90 174h570M90 114h570"/></g>
+  <path d="M130 258C230 243 267 213 355 190S500 125 610 76" fill="none" stroke="#0891b2" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#0e7490" stroke="#ecfeff" stroke-width="5"><circle cx="130" cy="258" r="12"/><circle cx="355" cy="190" r="12"/><circle cx="610" cy="76" r="12"/></g>
+  <g fill="#334155" font-family="system-ui,sans-serif" font-size="17"><text x="88" y="326">0 min</text><text x="326" y="326">5 min</text><text x="575" y="326">10 min</text><text x="28" y="61">0.8</text><text x="28" y="181">0.4</text><text x="28" y="301">0.0</text><text x="274" y="35" font-size="20" font-weight="600">Normalized intensity</text></g>
+</svg>

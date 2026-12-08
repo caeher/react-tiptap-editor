@@ -189,7 +189,7 @@ export const STREAMING_COMPATIBILITY_MATRIX: readonly StreamingCompatibilityEntr
     editorFeature: null,
     editorPlugin: 'figures',
     incompatibility: 'figure',
-    notes: 'Install the figures EditorPlugin for structured directives and targets.',
+    notes: 'Install figuresPlugin for editable wrappers and targets. Each wrapper needs one body plus a final caption: an existing image for figures or a TableKit table for tables. Mermaid/SMILES bodies also need their own figureBody-capable plugin; disabled core bodies remain source in preserve mode.',
   },
   {
     feature: 'Callout, theorem, and proof directives',

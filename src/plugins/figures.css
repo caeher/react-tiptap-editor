@@ -1,0 +1,53 @@
+.te-scientific-node-shell {
+  display: block;
+  margin-block: 1.5rem;
+  min-width: 0;
+}
+
+.te-scientific-content {
+  margin: 0;
+  min-width: 0;
+}
+
+.te-scientific-number {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--te-text-muted, #64748b);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.te-scientific-content figcaption {
+  margin-top: 0.5rem;
+  color: var(--te-text-muted, #64748b);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.te-scientific-content figcaption:empty::after {
+  content: "Add a caption…";
+  color: var(--te-text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+.te-scientific-table table {
+  margin-block: 0;
+}
+
+.te-scientific-source {
+  overflow: auto;
+  border: 1px solid var(--te-border, #cbd5e1);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.te-scientific-node-shell[data-body-source] .te-scientific-content > :first-child {
+  display: none;
+}
+
+.te-scientific-diagnostic {
+  margin-block: 0 0.5rem;
+  color: var(--te-warning, #b45309);
+  font-size: 0.8125rem;
+}

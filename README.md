@@ -199,10 +199,11 @@ The package publishes isolated routes and `/style` subroutes for `math`,
 engines. The math route includes editable inline/display LaTeX, lazy KaTeX
 rendering, and source fallbacks. The citations route includes local BibTeX/CSL
 import, document-wide CSL formatting, and source fallbacks. The footnotes route
-adds editable endnotes and backlinks without an external renderer. Remaining
-routes are implemented by their respective issues. Install an optional peer
-only when a selected plugin requires it, and keep the source fallback visible
-if its renderer is unavailable.
+adds editable endnotes and backlinks without an external renderer. Figures and
+tables add editable wrappers below; other reserved routes retain source until
+their issues implement them. Install an optional peer only when a selected
+plugin requires it, and keep the source fallback visible if its renderer is
+unavailable.
 
 ### LaTeX equations
 
@@ -335,6 +336,63 @@ definition. Nested notes and manual numbering are not supported. With the plugin
 omitted, `unknownPluginSyntax="preserve"` keeps note syntax as accessible source,
 and streaming diagnostics identify it before handoff to an editor schema without
 the plugin.
+
+### Scientific figures and tables
+
+Use the isolated `/plugins/figures` route for semantic figure/table wrappers,
+editable captions, optional labels, and numbering derived from document order.
+The root entry does not import the plugin. No additional renderer or runtime
+peer is needed:
+
+```tsx
+import { useMemo, useState } from 'react';
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor';
+import { figuresPlugin } from '@caeher/react-tiptap-editor/plugins/figures';
+import '@caeher/react-tiptap-editor/plugins/figures/style';
+
+function ResultsEditor() {
+  const [markdown, setMarkdown] = useState(initialMarkdown);
+  const plugins = useMemo(() => [figuresPlugin()], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} unknownPluginSyntax="preserve" />
+    <ContentEditorPreview content={markdown} plugins={plugins} unknownPluginSyntax="preserve" />
+  </>;
+}
+```
+
+```markdown
+:::figure {#fig:micrograph}
+![Cells seen at 40x](./images/cells.png)
+
+caption: Micrograph of the sample, **scale 10 µm**.
+:::
+
+:::table {#tbl:results}
+| Group | Mean |
+| --- | --- |
+| A | 3.2 |
+
+caption: Means of three replicates.
+:::
+```
+
+The image `alt` text describes what the image contains; the editable caption
+gives its context. A table wrapper keeps the existing TableKit table, editing
+commands, cell attributes, and resize support, and links its accessible
+description to the caption. `Figure 1` and `Table 1` are shown in the UI and preview, but are
+not written into Markdown. Figure and table sequences are independent and
+update when blocks move or are deleted. Pass localized prefixes with
+`figuresPlugin({ labels: { figure: 'Lámina', table: 'Cuadro' } })`.
+
+Use `{#fig:id}` or `{#tbl:id}` for stable ASCII labels; duplicate imported labels
+remain unchanged and show an ambiguity diagnostic. The toolbar's Add caption
+and Remove caption actions wrap or unwrap a selected image/table in one undoable
+edit. Ordinary images and GFM tables stay ordinary and unnumbered. Disabled
+image/table features are not re-enabled by wrappers; with `preserve`, their
+source stays visible while captions remain editable. Diagram or chemistry
+blocks can serve as figure bodies when their plugin declares the `figureBody`
+capability. Captions accept inline Markdown and inline math/citation nodes when
+their own opt-in plugins are installed.
 
 ## Props Reference
 
@@ -503,6 +561,7 @@ Exported as `STREAMING_COMPATIBILITY_MATRIX`. Content the editor cannot represen
 | Inline math `$…$` | `math` plugin | `@streamdown/math` | requires confirmation (`_`/`*` may become marks) |
 | Mermaid | `mermaid` plugin | `@streamdown/mermaid` | kept as a `mermaid` code block |
 | CJK-adjacent emphasis | `cjk` plugin | `@streamdown/cjk` | markers may stay literal |
+| Figure/table directives | core | — | requires `figuresPlugin`, one body, and a final `caption:` paragraph; image/table bodies need their core features, Mermaid/SMILES bodies need their own `figureBody` plugin |
 | Footnotes, raw HTML | core / not rendered | — | kept as text |
 
 ### Supported versions and verified limitations

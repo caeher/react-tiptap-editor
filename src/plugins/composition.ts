@@ -125,7 +125,7 @@ export function createPluginComposition(options: PluginCompositionOptions): Plug
     get: (id: string) => targets.get(id),
     subscribe: (listener: () => void) => targets.subscribe(listener),
   });
-  const capabilities = createReadonlySet(orderedPlugins.map((plugin) => plugin.id));
+  const capabilities = createReadonlySet(orderedPlugins.flatMap((plugin) => [plugin.id, ...(plugin.capabilities ?? [])]));
   const contexts = new Map<string, PluginContext>();
   const markdown = new PluginMarkdownRegistry(mode);
   const pluginExtensions: AnyExtension[] = [];
@@ -145,8 +145,8 @@ export function createPluginComposition(options: PluginCompositionOptions): Plug
   }
 
   for (const plugin of orderedPlugins) {
-    markdown.withOwner(plugin.id, () => plugin.markdown?.(markdown));
     const pluginContext = contexts.get(plugin.id)!;
+    markdown.withOwner(plugin.id, () => plugin.markdown?.(markdown, pluginContext));
     const contributedExtensions = plugin.extensions?.(pluginContext) ?? [];
     for (const extension of contributedExtensions) {
       const name = extension?.name;

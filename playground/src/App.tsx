@@ -6,6 +6,7 @@ import PluginDemo from './PluginDemo'
 import MathDemo from './MathDemo'
 import CitationsDemo from './CitationsDemo'
 import FootnotesDemo from './FootnotesDemo'
+import FiguresDemo from './FiguresDemo'
 
 function App() {
   const [content, setContent] = useState(
@@ -97,6 +98,7 @@ function App() {
         <MathDemo theme={isDark ? 'dark' : 'light'} />
         <CitationsDemo theme={isDark ? 'dark' : 'light'} />
         <FootnotesDemo theme={isDark ? 'dark' : 'light'} />
+        <FiguresDemo theme={isDark ? 'dark' : 'light'} />
       </main>
 
       <footer className="py-12 border-t border-slate-200 dark:border-slate-800 mt-12">

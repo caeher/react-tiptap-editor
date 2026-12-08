@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Microscope field of stained cells</title>
+  <desc id="desc">Magenta and violet cell shapes against a dark blue field.</desc>
+  <defs>
+    <radialGradient id="field"><stop stop-color="#263d70"/><stop offset="1" stop-color="#10182e"/></radialGradient>
+    <radialGradient id="cell"><stop stop-color="#ffd5ea"/><stop offset=".42" stop-color="#e779bd"/><stop offset="1" stop-color="#7d438d"/></radialGradient>
+  </defs>
+  <rect width="720" height="360" rx="24" fill="url(#field)"/>
+  <g fill="url(#cell)" stroke="#f8b8db" stroke-opacity=".65" stroke-width="3">
+    <ellipse cx="116" cy="106" rx="56" ry="34" transform="rotate(-24 116 106)"/><ellipse cx="279" cy="87" rx="44" ry="32" transform="rotate(18 279 87)"/>
+    <ellipse cx="461" cy="121" rx="61" ry="37" transform="rotate(-12 461 121)"/><ellipse cx="625" cy="79" rx="43" ry="31" transform="rotate(26 625 79)"/>
+    <ellipse cx="190" cy="245" rx="63" ry="37" transform="rotate(17 190 245)"/><ellipse cx="379" cy="253" rx="47" ry="33" transform="rotate(-20 379 253)"/>
+    <ellipse cx="560" cy="246" rx="67" ry="39" transform="rotate(11 560 246)"/>
+  </g>
+  <g fill="#51275f" opacity=".8"><ellipse cx="116" cy="106" rx="14" ry="10"/><ellipse cx="279" cy="87" rx="12" ry="9"/><ellipse cx="461" cy="121" rx="16" ry="11"/><ellipse cx="625" cy="79" rx="11" ry="8"/><ellipse cx="190" cy="245" rx="16" ry="11"/><ellipse cx="379" cy="253" rx="12" ry="9"/><ellipse cx="560" cy="246" rx="17" ry="12"/></g>
+</svg>

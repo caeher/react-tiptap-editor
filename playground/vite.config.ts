@@ -14,6 +14,8 @@ export default defineConfig({
       '@caeher/react-tiptap-editor/plugins/citations': resolve(__dirname, '../src/plugin-entries/citations.tsx'),
       '@caeher/react-tiptap-editor/plugins/footnotes/style': resolve(__dirname, '../src/plugins/footnotes.css'),
       '@caeher/react-tiptap-editor/plugins/footnotes': resolve(__dirname, '../src/plugin-entries/footnotes.ts'),
+      '@caeher/react-tiptap-editor/plugins/figures/style': resolve(__dirname, '../src/plugins/figures.css'),
+      '@caeher/react-tiptap-editor/plugins/figures': resolve(__dirname, '../src/plugin-entries/figures.ts'),
       '@caeher/react-tiptap-editor': resolve(__dirname, '../src/index.ts'),
     },
   },

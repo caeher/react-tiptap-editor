@@ -102,10 +102,12 @@ export interface EditorPlugin {
   readonly apiVersion: typeof PLUGIN_API_VERSION;
   readonly id: string;
   readonly requires?: readonly string[];
+  /** Lightweight capabilities contributed by this plugin (for example `figureBody`). */
+  readonly capabilities?: readonly string[];
   readonly extensions?: (context: PluginContext) => readonly AnyExtension[];
   readonly slashItems?: (context: PluginContext) => readonly PluginSlashItem[];
   readonly toolbarItems?: (context: PluginContext) => readonly PluginToolbarItem[];
-  readonly markdown?: (registry: MarkdownRegistry) => void;
+  readonly markdown?: (registry: MarkdownRegistry, context: PluginContext) => void;
   readonly targetProviders?: readonly PluginTargetProvider[];
   readonly styles?: readonly string[];
   readonly citationSource?: CitationSourceCapability;

@@ -1,3 +1,20 @@
-/** Route marker for the optional diagram plugin planned in issue 008. */
-export const PLUGIN_ID = 'diagrams' as const;
-export type { EditorPlugin, PluginContext, PluginMarkdownCodec, PluginMarkdownContext } from '../plugins/types';
+export {
+  diagramsPlugin,
+  DIAGRAM_RENDER_DEBOUNCE_MS,
+  getSupportedDiagramKind,
+  inspectDiagramSource,
+  renderMermaidDiagram,
+  sanitizeMermaidSvg,
+  enqueueDiagramRender,
+  PLUGIN_ID,
+} from '../plugins/diagrams';
+export type {
+  DiagramsPluginOptions,
+  DiagramDiagnostic,
+  DiagramTheme,
+  SupportedDiagramKind,
+  EditorPlugin,
+  PluginMarkdownCodec,
+  PluginMarkdownContext,
+} from '../plugins/diagrams';
+export type { PluginContext } from '../plugins/types';

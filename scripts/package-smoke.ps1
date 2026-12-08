@@ -27,6 +27,8 @@ $packed = ([string]::Join([Environment]::NewLine, $packLines)) | ConvertFrom-Jso
 $tarball = Join-Path $workspace $packed[0].filename
 $rootBundle = [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.js')) + [System.IO.File]::ReadAllText((Join-Path $root 'dist/index.cjs'))
 if ([regex]::IsMatch($rootBundle, '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:katex|smiles-drawer)(?:/[^"'']*)?["'']')) { throw 'The package root statically imports KaTeX or SmilesDrawer.' }
+$diagramEnginePattern = '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:mermaid|dompurify)(?:/[^"'']*)?["'']'
+if ([regex]::IsMatch($rootBundle, $diagramEnginePattern)) { throw 'The package root statically imports Mermaid or DOMPurify.' }
 $citationEnginePattern = '(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["''](?:@citation-js/[^"'']+|citeproc)(?:/[^"'']*)?["'']'
 if ([regex]::IsMatch($rootBundle, $citationEnginePattern)) { throw 'The package root statically imports Citation.js or citeproc.' }
 $packedPaths = @($packed[0].files | ForEach-Object { $_.path })
@@ -35,6 +37,9 @@ foreach ($requiredPath in @('dist/plugins/math.js', 'dist/plugins/math.css', 'di
 }
 foreach ($requiredPath in @('dist/plugins/chemistry.js', 'dist/plugins/chemistry.css', 'dist/plugins/chemistry.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The chemistry tarball is missing $requiredPath." }
+}
+foreach ($requiredPath in @('dist/plugins/diagrams.js', 'dist/plugins/diagrams.cjs', 'dist/plugins/diagrams.css', 'dist/plugins/diagrams.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The diagrams tarball is missing $requiredPath." }
 }
 foreach ($requiredPath in @('dist/plugins/citations.js', 'dist/plugins/citations.css', 'dist/plugins/citations.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The citations tarball is missing $requiredPath." }
@@ -47,6 +52,7 @@ foreach ($requiredPath in @('dist/plugins/cross-references.js', 'dist/plugins/cr
 }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/chemistry.css')).Contains('.te-chemistry-node')) { throw 'The packaged chemistry stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/diagrams.css')).Contains('.te-diagram-node')) { throw 'The packaged diagrams stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/cross-references.css')).Contains('.te-cross-reference')) { throw 'The packaged cross-references stylesheet is missing its editor styles.' }
@@ -93,6 +99,24 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major chemistry route consumer failed without the optional peer: $([string]::Join([Environment]::NewLine, $chemistryRouteOutput))" }
     $chemistryRoute = Read-LastJsonLine $chemistryRouteOutput "React $major chemistry route consumer"
     if ($chemistryRoute.plugin -ne 'chemistry' -or $chemistryRoute.route -ne 'chemistry') { throw "The chemistry route did not load without SmilesDrawer." }
+    Write-Utf8File (Join-Path $consumer 'diagrams-route.mjs') "import { diagramsPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/diagrams';`nconst plugin = diagramsPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $diagramsRouteOutput = & node diagrams-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major diagrams ESM route failed without its optional renderer peers: $([string]::Join([Environment]::NewLine, $diagramsRouteOutput))" }
+    $diagramsRoute = Read-LastJsonLine $diagramsRouteOutput "React $major diagrams ESM route consumer"
+    if ($diagramsRoute.plugin -ne 'diagrams' -or $diagramsRoute.route -ne 'diagrams') { throw "The diagrams ESM route did not load without Mermaid or DOMPurify." }
+    Write-Utf8File (Join-Path $consumer 'diagrams-route.cjs') "const { diagramsPlugin, PLUGIN_ID } = require('$($manifest.name)/plugins/diagrams');`nconst plugin = diagramsPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $diagramsCommonJsOutput = & node diagrams-route.cjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major diagrams CommonJS route failed without its optional renderer peers: $([string]::Join([Environment]::NewLine, $diagramsCommonJsOutput))" }
+    $diagramsCommonJsRoute = Read-LastJsonLine $diagramsCommonJsOutput "React $major diagrams CommonJS route consumer"
+    if ($diagramsCommonJsRoute.plugin -ne 'diagrams' -or $diagramsCommonJsRoute.route -ne 'diagrams') { throw "The diagrams CommonJS route did not load without Mermaid or DOMPurify." }
+    $diagramsEsm = [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/diagrams.js'))
+    $diagramsCjs = [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/diagrams.cjs'))
+    foreach ($engine in @('mermaid', 'dompurify')) {
+      $lazyImportPattern = 'import\(\s*["'']__ENGINE__["'']\s*\)'.Replace('__ENGINE__', [regex]::Escape($engine))
+      if (-not [regex]::IsMatch($diagramsEsm, $lazyImportPattern) -or -not [regex]::IsMatch($diagramsCjs, $lazyImportPattern)) {
+        throw "The diagrams ESM and CommonJS routes must keep $engine as a lazy import."
+      }
+    }
     Write-Utf8File (Join-Path $consumer 'citations-route.mjs') "import { citationsPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/citations';`nconst plugin = citationsPlugin({source:'embedded'});`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
     $citationsRouteOutput = & node citations-route.mjs 2>&1
     if ($LASTEXITCODE -ne 0) { throw "React $major citations route consumer failed without optional peers: $([string]::Join([Environment]::NewLine, $citationsRouteOutput))" }
@@ -177,6 +201,8 @@ export type {StreamingInsertionOptions};
     }
     $result.types = $true
     $result.publicStyles = $true
+    $result.diagramsRoute = $true
+    $result.diagramsCommonJSRoute = $true
     $results += [pscustomobject]$result
     $report = [ordered]@{ generatedAt = [DateTime]::UtcNow.ToString('o'); node = (& node --version); tarball = $packed[0].filename; results = $results }
     Write-Utf8File (Join-Path $output 'package-smoke.json') (($report | ConvertTo-Json -Depth 20) + [Environment]::NewLine)

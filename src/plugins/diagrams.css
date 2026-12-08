@@ -1,0 +1,152 @@
+.te-diagram-node {
+  --te-diagram-border: color-mix(in srgb, currentColor 18%, transparent);
+  --te-diagram-panel: color-mix(in srgb, currentColor 4%, transparent);
+  --te-diagram-muted: color-mix(in srgb, currentColor 68%, transparent);
+  display: block;
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--te-diagram-border);
+  border-radius: 0.65rem;
+  color: inherit;
+}
+
+.te-diagram-tabs,
+.te-diagram-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--te-diagram-border);
+  background: var(--te-diagram-panel);
+}
+
+.te-diagram-tabs button,
+.te-diagram-actions button {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.te-diagram-tabs button[aria-selected='true'] {
+  border-color: var(--te-diagram-border);
+  background: var(--te-diagram-panel);
+  font-weight: 600;
+}
+
+.te-diagram-tabs button:focus-visible,
+.te-diagram-actions button:focus-visible,
+.te-diagram-source-panel textarea:focus-visible,
+.te-diagram-accessible-source summary:focus-visible {
+  outline: 2px solid var(--te-focus-ring, #0891b2);
+  outline-offset: 2px;
+}
+
+.te-diagram-source-panel,
+.te-diagram-preview-panel {
+  padding: 0.75rem;
+}
+
+.te-diagram-source-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 9rem;
+  resize: vertical;
+  border: 1px solid var(--te-diagram-border);
+  border-radius: 0.45rem;
+  padding: 0.75rem;
+  background: var(--te-diagram-panel);
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.te-diagram-actions {
+  justify-content: flex-end;
+  margin: 0.5rem -0.75rem -0.75rem;
+  border-top: 1px solid var(--te-diagram-border);
+  border-bottom: 0;
+}
+
+.te-diagram-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.te-diagram-render-target {
+  display: grid;
+  min-height: 4rem;
+  place-items: center;
+  overflow-x: auto;
+}
+
+.te-diagram-render-target > svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 32rem;
+}
+
+.te-diagram-status {
+  margin: 0.5rem 0 0;
+  color: var(--te-diagram-muted);
+  font-size: 0.8rem;
+}
+
+.te-diagram-status:empty {
+  display: none;
+}
+
+.te-diagram-status[role='alert'] {
+  color: var(--te-danger, #b91c1c);
+}
+
+.te-diagram-accessible-source {
+  margin-top: 0.65rem;
+  color: var(--te-diagram-muted);
+  font-size: 0.8rem;
+}
+
+.te-diagram-accessible-source summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.te-diagram-accessible-source pre,
+.te-diagram-source-panel pre {
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.65rem;
+  border: 1px solid var(--te-diagram-border);
+  border-radius: 0.4rem;
+  background: var(--te-diagram-panel);
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.te-diagram-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.te-diagram-node--dark {
+  color-scheme: dark;
+}

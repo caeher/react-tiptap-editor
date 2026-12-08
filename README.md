@@ -24,7 +24,7 @@ Install the package in your React application:
 npm install @caeher/react-tiptap-editor
 ```
 
-Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application. KaTeX is an optional peer for the math plugin; SmilesDrawer is an optional peer for chemistry structures.
+Tiptap, Markdown support, Shiki syntax highlighting, Streamdown, and its code, math, Mermaid, and CJK plugins are installed automatically as runtime dependencies. React 18 or 19 and React DOM remain peer dependencies supplied by your application. KaTeX is an optional peer for the math plugin, SmilesDrawer for chemistry structures, and Mermaid plus DOMPurify for the isolated diagrams plugin.
 
 No additional packages are needed for the core editor or streaming functionality. Install KaTeX or SmilesDrawer only when enabling their respective scientific plugins. Keep the stylesheet imports and Tailwind setup described below.
 
@@ -203,8 +203,9 @@ contributions to the math route. The citations route includes local BibTeX/CSL
 import, document-wide CSL formatting, and source fallbacks. The footnotes route
 adds editable endnotes and backlinks without an external renderer. Figures and
 tables add editable wrappers below, and cross-references resolve stable labels
-against the installed target providers. Diagram, TOC, and callout routes retain
-source until their issues implement them. Install an optional peer only when a
+against the installed target providers. Diagrams have an editable Mermaid node
+and lazy SVG renderer; TOC and callout routes retain source until their issues
+implement them. Install an optional peer only when a
 selected plugin requires it, and keep the source fallback visible if its
 renderer is unavailable.
 
@@ -312,6 +313,64 @@ SMILES engine is npm `smiles-drawer` 2.4.2 (MIT); its project site still names
 2.2.1. The README examples use the npm tarball version. SMILES describes
 connectivity, while mhchem formats formulas and reaction notation; neither
 validates chemical feasibility or balance.
+
+### Mermaid diagrams
+
+Install the optional Mermaid renderer and SVG sanitizer, then import the
+isolated diagrams route and stylesheet. Mermaid and DOMPurify are optional
+peers; neither is imported from the root editor entry. Mermaid 12.4.1 targets
+Node 22.12+, ES2024-capable browsers, and Safari 17.4+.
+
+```bash
+pnpm add mermaid@^12.4.1 dompurify@^3.5.1
+```
+
+```tsx
+import { useMemo, useState } from 'react';
+import { ContentEditorPreview, Editor } from '@caeher/react-tiptap-editor';
+import { diagramsPlugin } from '@caeher/react-tiptap-editor/plugins/diagrams';
+import '@caeher/react-tiptap-editor/plugins/diagrams/style';
+
+function MethodsNotes() {
+  const [markdown, setMarkdown] = useState('```mermaid\nflowchart LR\n  Collect --> Review\n```');
+  const plugins = useMemo(() => [diagramsPlugin()], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+The codec claims only `mermaid` fences; every other language remains on its
+existing Shiki path. Supported diagrams are flowchart (`flowchart` or `graph`),
+sequence, state, and ER. The node is also a `figureBody`, so `figuresPlugin()`
+can wrap it with a caption without adding a diagrams-to-figures import. With no
+diagrams plugin, fences keep the current code-block behavior; use
+`unknownPluginSyntax="preserve"` when a document must keep unsupported diagram
+source opaque.
+
+The Source and Preview tabs are keyboard accessible. Edit in Source, then Save
+for one undoable change; Cancel or Escape discards the draft. Invalid source can
+be saved and remains visible with a local diagnostic. Read-only previews keep
+the source available without edit controls. Rendering follows the editor theme
+and is debounced by 250 ms. The default pre-render limits are 20,000 source
+characters and 500 edge tokens, configurable with `maxInputLength` and
+`maxEdges`.
+
+Mermaid is initialized with strict security, automatic DOM scanning disabled,
+and HTML labels disabled. Mermaid directives and frontmatter configuration are
+rejected; links and actions are disabled. Rendered SVG passes through DOMPurify,
+external resources and active SVG content are removed, and SVG IDs are scoped to
+each node render. A renderer error never replaces the saved Mermaid source.
+Streaming's `@streamdown/mermaid` renderer is a separate plugin contract: it
+renders streamed text in a preview, while `/plugins/diagrams` adds editable
+TipTap nodes and a Markdown codec.
+
+Measured from the 2026-12-08 build of this checkout: the diagrams ESM route is
+13,365 bytes (5,506 gzip), its CommonJS route is 14,206 bytes (5,773 gzip), and
+the root ESM bundle is 277,373 bytes (91,981 gzip). The compressed
+`npm pack --ignore-scripts` tarball is 974,679 bytes. Mermaid and DOMPurify stay
+external to these bundles and are requested only when a diagram renders.
 
 ### Citations and bibliography
 

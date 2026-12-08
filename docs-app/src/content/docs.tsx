@@ -259,8 +259,8 @@ const extensions = createEditorExtensions({ plugins, config })`
           </table>
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
-          Math, chemistry, and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
-          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. Diagram, TOC, and callout routes retain source until their issues implement them.
+          Math, chemistry, diagrams, and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
+          figures/tables provide editable wrappers and derived numbering; cross-references resolve stable labels from the enabled providers. TOC and callout routes retain their source until their issues add specialized renderers.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -304,6 +304,58 @@ const plugins = useMemo(() => [footnotesPlugin()], [])
           numbering, and automatic orphan cleanup are outside this version. With no plugin, use
           <code> unknownPluginSyntax="preserve"</code> to retain the source; streaming handoff diagnostics flag notes
           when the receiving editor has no footnote schema.
+        </p>
+      </DocSection>
+      <DocSection title="Mermaid diagrams">
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Install the optional <code>mermaid</code> and <code>dompurify</code> peers, then import <code>diagramsPlugin</code>
+          from <code>/plugins/diagrams</code> and <code>/plugins/diagrams/style</code>. The main package entry does not load
+          either renderer. Mermaid 12.4.1 requires Node 22.12 or newer, an ES2024-capable browser, and Safari 17.4 or newer.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo, useState } from "react"
+import { Editor, ContentEditorPreview } from "@caeher/react-tiptap-editor"
+import { diagramsPlugin } from "@caeher/react-tiptap-editor/plugins/diagrams"
+import "@caeher/react-tiptap-editor/plugins/diagrams/style"
+
+function MermaidNotes() {
+  const [markdown, setMarkdown] = useState(\`\`\`mermaid
+flowchart LR
+  Collect --> Review
+\`\`\`)
+  const plugins = useMemo(() => [diagramsPlugin()], [])
+  return <>
+    <Editor content={markdown} plugins={plugins} onChange={setMarkdown} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>
+}`}</CodeBlock>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Mermaid is used because it renders the same text-fence syntax as the saved Markdown and supports the four required
+          diagram families. Viz.js/Graphviz is suited to DOT graphs but does not provide the same sequence, state, and ER
+          vocabulary. PlantUML has broad UML notation but often adds a Java/Graphviz runtime to local workflows.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-xs">
+            <thead><tr className="border-b text-muted-foreground"><th className="py-2 pr-3">Engine</th><th className="py-2 pr-3">Fit</th><th className="py-2">Tradeoff</th></tr></thead>
+            <tbody>
+              <tr className="border-b align-top"><td className="py-2 pr-3">Mermaid</td><td className="py-2 pr-3">Markdown fences, flowchart, sequence, state, ER, local SVG</td><td className="py-2">Large optional runtime; v12.4.1 target is Node 22.12+, ES2024, Safari 17.4+</td></tr>
+              <tr className="border-b align-top"><td className="py-2 pr-3">Viz.js / Graphviz</td><td className="py-2 pr-3">DOT graphs with several layout engines</td><td className="py-2">Different grammar; lacks the same semantic diagram range</td></tr>
+              <tr className="border-b align-top"><td className="py-2 pr-3">PlantUML</td><td className="py-2 pr-3">Broad UML notation</td><td className="py-2">Local use may require Java and Graphviz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          The editor supports <code>flowchart</code>/<code>graph</code>, <code>sequenceDiagram</code>,
+          <code> stateDiagram</code>/<code>stateDiagram-v2</code>, and <code>erDiagram</code>. The Source and Preview tabs
+          work with keyboard focus. Save commits one undoable Markdown change; Cancel and Escape discard the draft. Invalid
+          or unsupported source stays editable, and the preview reports its local error without replacing the saved text.
+          Read-only previews keep the source available and hide save controls.
+        </p>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Rendering is debounced by 250 ms and limited to 20,000 characters and 500 edge tokens by default; both limits can
+          be lowered per plugin. Mermaid runs with strict security, no automatic DOM scan, and HTML labels disabled. The
+          source cannot set Mermaid directives or frontmatter configuration; links/actions are disabled. DOMPurify removes
+          active SVG content, and the plugin removes external resources and rewrites SVG IDs per render. A render failure
+          never changes the Markdown source.
         </p>
       </DocSection>
       <DocSection title="Scientific figures and tables">

@@ -135,7 +135,7 @@
     "dev:docs": "vite --config vite.config.docs.ts",
     "build:docs": "vite build --config vite.config.docs.ts",
     "preview:docs": "vite preview --config vite.config.docs.ts",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=esm --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:mermaid --external:dompurify --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/index.ts src/plugin-entries/math.tsx src/plugin-entries/chemistry.ts src/plugin-entries/diagrams.ts src/plugin-entries/citations.tsx src/plugin-entries/footnotes.ts src/plugin-entries/figures.ts src/plugin-entries/cross-references.ts src/plugin-entries/toc.ts src/plugin-entries/callouts.ts --bundle --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outdir=dist --outbase=src --entry-names=[dir]/[name] --format=cjs --out-extension:.js=.cjs --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:mermaid --external:dompurify --external:streamdown --external:@streamdown/* --external:@citation-js/* --external:citeproc && esbuild src/streaming/index.ts --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --legal-comments=inline --outfile=dist/streaming.js --external:react --external:react-dom --external:@tiptap/* --external:shiki --external:tiptap-extension-code-block-shiki --external:lucide-react --external:katex --external:smiles-drawer --external:mermaid --external:dompurify --external:streamdown --external:@streamdown/* && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "build:playground": "vite build playground",
     "preview": "vite preview playground",
     "lint": "eslint .",
@@ -162,17 +162,25 @@
     "node": ">=22"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
-    "katex": "^0.19.1",
     "@citation-js/core": "^0.9.0",
     "@citation-js/plugin-bibtex": "^0.9.0",
     "@citation-js/plugin-csl": "^0.9.0",
     "citeproc": "^2.5.0",
+    "dompurify": "^3.5.1",
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.1",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
     "smiles-drawer": "^2.4.2"
   },
   "peerDependenciesMeta": {
+    "dompurify": {
+      "optional": true
+    },
     "katex": {
+      "optional": true
+    },
+    "mermaid": {
       "optional": true
     },
     "@citation-js/core": {
@@ -193,19 +201,20 @@
   },
   "devDependencies": {
     "@caeher/ui": "^0.3.1",
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-bibtex": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/cli": "^4.3.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
     "@types/node": "^25.6.2",
-    "@citation-js/core": "^0.9.0",
-    "@citation-js/plugin-bibtex": "^0.9.0",
-    "@citation-js/plugin-csl": "^0.9.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "citeproc": "^2.5.0",
     "clsx": "^2.1.1",
+    "dompurify": "3.5.1",
     "esbuild": "0.28.2",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -213,6 +222,7 @@
     "globals": "^17.5.0",
     "jsdom": "^31.0.1",
     "katex": "^0.19.1",
+    "mermaid": "12.4.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router": "^7.6.3",

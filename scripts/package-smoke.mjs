@@ -27,6 +27,9 @@ const rootImportsMath = /(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*['"](?:kat
 );
 if (rootImportsMath) throw new Error('The package root statically imports KaTeX or SmilesDrawer.');
 const rootBundle = readFileSync(join(root, 'dist/index.js'), 'utf8') + readFileSync(join(root, 'dist/index.cjs'), 'utf8');
+if (/(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*['"](?:mermaid|dompurify)(?:\/[^'"]*)?['"]/.test(rootBundle)) {
+  throw new Error('The package root statically imports Mermaid or DOMPurify.');
+}
 if (/(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*['"](?:@citation-js\/[^'"]+|citeproc)(?:\/[^'"]*)?['"]/.test(rootBundle)) {
   throw new Error('The package root statically imports Citation.js or citeproc.');
 }
@@ -85,6 +88,16 @@ for (const major of [18, 19]) {
   writeFileSync(join(consumer, 'chemistry-route.mjs'), `import { chemistryPlugin, PLUGIN_ID } from '${manifest.name}/plugins/chemistry';\nconst plugin = chemistryPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID, renderer: plugin.id }));\n`);
   const chemistryRoute = JSON.parse(run(process.execPath, ['chemistry-route.mjs'], consumer).split('\n').at(-1));
   if (chemistryRoute.plugin !== 'chemistry' || chemistryRoute.route !== 'chemistry') throw new Error('The chemistry route could not be loaded without its optional renderer peer.');
+  writeFileSync(join(consumer, 'diagrams-route.mjs'), `import { diagramsPlugin, PLUGIN_ID } from '${manifest.name}/plugins/diagrams';\nconst plugin = diagramsPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const diagramsRoute = JSON.parse(run(process.execPath, ['diagrams-route.mjs'], consumer).split('\n').at(-1));
+  if (diagramsRoute.plugin !== 'diagrams' || diagramsRoute.route !== 'diagrams') throw new Error('The diagrams route could not load without optional renderer peers.');
+  writeFileSync(join(consumer, 'diagrams-route.cjs'), `const { diagramsPlugin, PLUGIN_ID } = require('${manifest.name}/plugins/diagrams');\nconst plugin = diagramsPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const diagramsCommonJSRoute = JSON.parse(run(process.execPath, ['diagrams-route.cjs'], consumer).split('\n').at(-1));
+  if (diagramsCommonJSRoute.plugin !== 'diagrams' || diagramsCommonJSRoute.route !== 'diagrams') throw new Error('The diagrams CommonJS route could not load without optional renderer peers.');
+  const diagramsCjs = readFileSync(join(root, 'dist/plugins/diagrams.cjs'), 'utf8');
+  if (!/import\(["']mermaid["']\)/.test(diagramsCjs) || !/import\(["']dompurify["']\)/.test(diagramsCjs)) {
+    throw new Error('The CommonJS diagrams route must keep Mermaid and DOMPurify as lazy ESM imports.');
+  }
   writeFileSync(join(consumer, 'citations-route.mjs'), `import { citationsPlugin, PLUGIN_ID } from '${manifest.name}/plugins/citations';\nconst plugin = citationsPlugin({source:'embedded'});\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
   const citationsRoute = JSON.parse(run(process.execPath, ['citations-route.mjs'], consumer).split('\n').at(-1));
   if (citationsRoute.plugin !== 'citations' || citationsRoute.route !== 'citations') throw new Error('The citations route could not load without its optional peers.');
@@ -142,7 +155,7 @@ export type {StreamingInsertionOptions};
 `);
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2023', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['consumer.tsx'] }));
   run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit'], consumer);
-  results.push({ ...traditional, ...commonJS, ...streaming, types: true, publicStyles: true });
+  results.push({ ...traditional, ...commonJS, ...streaming, diagramsRoute: true, diagramsCommonJSRoute: true, types: true, publicStyles: true });
   writeFileSync(join(output, 'package-smoke.json'), JSON.stringify({ generatedAt: new Date().toISOString(), node: process.version, tarball: packed[0].filename, results }, null, 2) + '\n');
   console.log(`React ${major}: traditional ESM import/mount, streaming SSR/hydration, types and styles passed.`);
   if (!traditional.commonJS) console.warn(`Known traditional CommonJS limitation: ${traditional.commonJSError}`);

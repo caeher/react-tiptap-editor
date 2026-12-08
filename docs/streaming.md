@@ -192,7 +192,7 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Links / images | Core | Supported; preview allows absolute HTTP(S)/mailto links, HTTPS images |
 | Blockquote / rule | Core | Supported |
 | Fenced code | Core, optional highlighting plugin | Supported with codeBlock feature |
-| Mermaid | Mermaid plugin | Source retained as code; review required |
+| Mermaid | `@streamdown/mermaid` | The streamed preview renders Mermaid; the original fence stays source and the receiving TipTap editor needs `diagramsPlugin` |
 | SMILES structures | No built-in Streamdown renderer | TipTap supports the opt-in chemistry plugin; the streaming preview keeps the fence as source/code |
 | Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
@@ -244,6 +244,17 @@ inspect their presence without importing their renderers:
 | `{#thm:id}` theorem labels | `callouts` |
 | `toc` fences | `toc` |
 | Callout/theorem/proof directives | `callouts` |
+
+The `mermaid` row describes the receiving editor capability. In a streaming
+preview, the optional `@streamdown/mermaid` plugin renders streamed text; in
+TipTap, `@caeher/react-tiptap-editor/plugins/diagrams` loads Mermaid and
+DOMPurify lazily, owns the editable `scientificDiagram` node, and serializes the
+source fence. They are separate plugin APIs and cannot be passed to each
+other's `plugins` prop. They share Mermaid source syntax and strict security
+defaults, but the Streamdown renderer does not enable TipTap editing. Before
+handoff, keep the original Markdown and let the receiving editor's
+`inspectPluginMarkdown` report missing diagram support; do not convert a
+preview SVG into saved content.
 
 Use `Editor` and `ContentEditorPreview` with the same memoized plugin list.
 Schema, codec, or plugin ID changes require saving Markdown and remounting the

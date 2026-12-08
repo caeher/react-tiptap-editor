@@ -14,6 +14,7 @@ dist-ssr
 docs-dist
 docs-app/dist
 *.local
+.task-package-temp-*/
 
 # Editor directories and files
 .vscode/*

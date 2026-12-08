@@ -37,11 +37,17 @@ if (!packedPaths.has('dist/plugins/math.js') || !packedPaths.has('dist/plugins/m
 if (!packedPaths.has('dist/plugins/citations.js') || !packedPaths.has('dist/plugins/citations.css') || !packedPaths.has('dist/plugins/citations.d.ts')) {
   throw new Error('The citations route, style route, or declarations are missing from the tarball.');
 }
+if (!packedPaths.has('dist/plugins/footnotes.js') || !packedPaths.has('dist/plugins/footnotes.css') || !packedPaths.has('dist/plugins/footnotes.d.ts')) {
+  throw new Error('The footnotes route, style route, or declarations are missing from the tarball.');
+}
 if (!readFileSync(join(root, 'dist/plugins/math.css'), 'utf8').includes('.te-math-node')) {
   throw new Error('The packaged math stylesheet is missing its editor styles.');
 }
 if (!readFileSync(join(root, 'dist/plugins/citations.css'), 'utf8').includes('.te-citation-node')) {
   throw new Error('The packaged citations stylesheet is missing its editor styles.');
+}
+if (!readFileSync(join(root, 'dist/plugins/footnotes.css'), 'utf8').includes('.te-footnote-reference')) {
+  throw new Error('The packaged footnotes stylesheet is missing its editor styles.');
 }
 const katexCssPath = join(root, 'node_modules/katex/dist/katex.min.css');
 if (!existsSync(katexCssPath) || !existsSync(join(root, 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) {
@@ -67,6 +73,9 @@ for (const major of [18, 19]) {
   writeFileSync(join(consumer, 'citations-route.mjs'), `import { citationsPlugin, PLUGIN_ID } from '${manifest.name}/plugins/citations';\nconst plugin = citationsPlugin({source:'embedded'});\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
   const citationsRoute = JSON.parse(run(process.execPath, ['citations-route.mjs'], consumer).split('\n').at(-1));
   if (citationsRoute.plugin !== 'citations' || citationsRoute.route !== 'citations') throw new Error('The citations route could not load without its optional peers.');
+  writeFileSync(join(consumer, 'footnotes-route.mjs'), `import { footnotesPlugin, PLUGIN_ID } from '${manifest.name}/plugins/footnotes';\nconst plugin = footnotesPlugin();\nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));\n`);
+  const footnotesRoute = JSON.parse(run(process.execPath, ['footnotes-route.mjs'], consumer).split('\n').at(-1));
+  if (footnotesRoute.plugin !== 'footnotes' || footnotesRoute.route !== 'footnotes') throw new Error('The footnotes package route could not be loaded.');
   writeFileSync(join(consumer, 'commonjs.cjs'), readFileSync(join(root, 'scripts', 'package-cjs-consumer.cjs'), 'utf8'));
   const commonJS = JSON.parse(run(process.execPath, ['commonjs.cjs'], consumer).split('\n').at(-1));
   if (!commonJS.commonJS || !commonJS.dynamicImport) throw new Error('CommonJS consumer did not load an ESM-only renderer.');
@@ -81,6 +90,7 @@ import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '${manifest.name}/plugins/citations';
 import { citationsPlugin as createCitationsPlugin, type CitationPluginOptions } from '${manifest.name}/plugins/citations';
 import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } from '${manifest.name}/plugins/footnotes';
+import { footnotesPlugin as createFootnotesPlugin } from '${manifest.name}/plugins/footnotes';
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '${manifest.name}/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '${manifest.name}/plugins/cross-references';
 import { PLUGIN_ID as tocPlugin, type EditorPlugin as TocPlugin } from '${manifest.name}/plugins/toc';
@@ -103,10 +113,11 @@ const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
 const mathInstance: MathPlugin = createMathPlugin(mathOptions);
 const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
+const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, citationsInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 `);
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2023', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['consumer.tsx'] }));

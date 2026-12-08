@@ -259,8 +259,8 @@ const extensions = createEditorExtensions({ plugins, config })`
           </table>
         </div>
         <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
-          Math and citations have opt-in renderers. The remaining specialized routes are reserved for their corresponding
-          issues and retain their source until those renderers are implemented.
+          Math and citations have opt-in renderers. Footnotes provide editable endnotes without an external renderer;
+          the remaining specialized routes retain source until their issues implement them.
         </p>
       </DocSection>
       <DocSection title="Source preservation and remounts">
@@ -273,6 +273,38 @@ const extensions = createEditorExtensions({ plugins, config })`
         </p>
         <CodeBlock lang="tsx">{`const plugins = useMemo(() => [myPlugin], [])
 <Editor key={documentSchemaVersion} plugins={plugins} onEditorReady={setEditor} />`}</CodeBlock>
+      </DocSection>
+      <DocSection title="Footnotes">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Import <code>footnotesPlugin</code> from <code>/plugins/footnotes</code> and its <code>/style</code> route.
+          Calls keep stable ASCII IDs and receive a derived number from first appearance. A definition may contain
+          multiple paragraphs and any block supported by the active editor schema; indent every continuation line by
+          four spaces. Definitions serialize after the document in call order, with orphan definitions after them.
+        </p>
+        <CodeBlock lang="tsx">{`import { useMemo } from "react"
+import { footnotesPlugin } from "@caeher/react-tiptap-editor/plugins/footnotes"
+import "@caeher/react-tiptap-editor/plugins/footnotes/style"
+
+const plugins = useMemo(() => [footnotesPlugin()], [])
+<Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+<ContentEditorPreview content={markdown} plugins={plugins} />`}</CodeBlock>
+        <CodeBlock>{`A result[^method] and a repeat[^method].
+
+[^method]: First paragraph.
+
+    A second paragraph with **formatting**.
+
+    - One condition
+    - Another condition`}</CodeBlock>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Use the toolbar action or <code>/footnote</code> to add a call and definition in one undo step. Edit note
+          blocks directly; call and backlink anchors support keyboard navigation and do not change Markdown. Missing
+          definitions stay pending, orphan definitions stay editable, and removing a call does not remove its note.
+          Duplicate or invalid IDs and nested calls remain visible as source with a diagnostic. Nested notes, manual
+          numbering, and automatic orphan cleanup are outside this version. With no plugin, use
+          <code> unknownPluginSyntax="preserve"</code> to retain the source; streaming handoff diagnostics flag notes
+          when the receiving editor has no footnote schema.
+        </p>
       </DocSection>
       <DocSection title="Isolated imports and styles">
         <p className="max-w-2xl text-sm text-muted-foreground">

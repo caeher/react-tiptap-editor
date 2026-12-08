@@ -20,6 +20,8 @@ for (const name of ['math', 'chemistry', 'diagrams', 'citations', 'footnotes', '
     ? readFileSync('src/plugins/math.css', 'utf8')
     : name === 'citations'
       ? readFileSync('src/plugins/citations.css', 'utf8')
+      : name === 'footnotes'
+        ? readFileSync('src/plugins/footnotes.css', 'utf8')
       : readFileSync('src/plugins/plugin.css', 'utf8');
   writeFileSync(`dist/plugins/${name}.css`, pluginStyles);
   writeFileSync(`dist/plugins/${name}.css.d.ts`, 'export {};\n');

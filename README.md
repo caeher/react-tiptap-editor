@@ -198,10 +198,11 @@ The package publishes isolated routes and `/style` subroutes for `math`,
 `cross-references`, `toc`, and `callouts`. The root entry does not import plugin
 engines. The math route includes editable inline/display LaTeX, lazy KaTeX
 rendering, and source fallbacks. The citations route includes local BibTeX/CSL
-import, document-wide CSL formatting, and source fallbacks. Other routes are
-implemented by their respective issues. Install an optional peer only when a
-selected plugin requires it, and keep the source fallback visible if its
-renderer is unavailable.
+import, document-wide CSL formatting, and source fallbacks. The footnotes route
+adds editable endnotes and backlinks without an external renderer. Remaining
+routes are implemented by their respective issues. Install an optional peer
+only when a selected plugin requires it, and keep the source fallback visible
+if its renderer is unavailable.
 
 ### LaTeX equations
 
@@ -294,6 +295,46 @@ to HTTP(S), and are never fetched. Citation.js modules are MIT licensed;
 Frank Bennett) is licensed `CPAL-1.0 OR AGPL-1.0`. Review the selected license
 and preserve its attribution when distributing the processor. The root package
 entry does not import any citation engine.
+
+### Footnotes
+
+Footnotes use the isolated `/plugins/footnotes` route and no external runtime
+peer. Import its stylesheet and pass one memoized plugin instance to the editor
+and read-only preview:
+
+```tsx
+import { useMemo, useState } from 'react';
+import { Editor, ContentEditorPreview } from '@caeher/react-tiptap-editor';
+import { footnotesPlugin } from '@caeher/react-tiptap-editor/plugins/footnotes';
+import '@caeher/react-tiptap-editor/plugins/footnotes/style';
+
+function ResearchNotes() {
+  const [markdown, setMarkdown] = useState('A result[^method].\n\n[^method]: Details.');
+  const plugins = useMemo(() => [footnotesPlugin()], []);
+  return <>
+    <Editor content={markdown} onChange={setMarkdown} plugins={plugins} />
+    <ContentEditorPreview content={markdown} plugins={plugins} />
+  </>;
+}
+```
+
+Inline calls use `[^id]`; definitions use `[^id]:` followed by the first
+paragraph and any continued blocks indented by four spaces. Blank lines,
+paragraphs, lists, tables, code blocks, and other schema-supported blocks can
+appear inside a definition. Calls number by first appearance. Repeated calls
+share a definition and receive separate backlinks; orphan definitions remain
+editable at the end. The Insert footnote toolbar action and `/footnote` command
+create a call and definition in one undo step. Edit definition blocks directly
+in the document; follow a call or backlink with the keyboard to navigate without
+changing Markdown.
+
+IDs accept ASCII letters, digits, `_`, and `-`. Duplicate or invalid IDs and
+calls nested inside definitions remain visible as source with a diagnostic.
+Calls without definitions stay pending; deleting a call never deletes its
+definition. Nested notes and manual numbering are not supported. With the plugin
+omitted, `unknownPluginSyntax="preserve"` keeps note syntax as accessible source,
+and streaming diagnostics identify it before handoff to an editor schema without
+the plugin.
 
 ## Props Reference
 

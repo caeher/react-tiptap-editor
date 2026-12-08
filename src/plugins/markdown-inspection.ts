@@ -42,6 +42,24 @@ function lineEnd(source: string, from: number): number {
   return index < 0 ? source.length : index + 1;
 }
 
+function footnoteDefinitionEnd(source: string, start: number): number {
+  const openingEnd = lineEnd(source, start);
+  let cursor = openingEnd;
+  let lastContinuationEnd = openingEnd;
+  while (cursor < source.length) {
+    const end = lineEnd(source, cursor);
+    const line = source.slice(cursor, end).replace(/\r?\n$/, '');
+    if (/^[ \t]*$/.test(line)) {
+      cursor = end;
+      continue;
+    }
+    if (!(line.startsWith('\t') || /^ {4}/.test(line))) break;
+    lastContinuationEnd = end;
+    cursor = end;
+  }
+  return Math.max(openingEnd, lastContinuationEnd);
+}
+
 function sourceAt(source: string, from: number, to: number): string {
   return source.slice(from, to);
 }
@@ -242,6 +260,25 @@ export function inspectPluginMarkdown(
       continue;
     }
 
+    const footnoteDefinition = /^ {0,3}\[\^([^\]\r\n]+)\]:/.exec(line);
+    if (footnoteDefinition) {
+      result.push(...scanInline(source, inlineStart, cursor, sourcePlugins));
+      const blockEnd = footnoteDefinitionEnd(source, cursor);
+      if (!hasPlugin(sourcePlugins, 'footnotes')) {
+        result.push({
+          kind: 'footnote',
+          requiredPlugin: 'footnotes',
+          range: { start: cursor, end: blockEnd },
+          source: sourceAt(source, cursor, blockEnd),
+          message: 'Requires the footnotes plugin; the original definition source is preserved.',
+          block: true,
+        });
+      }
+      cursor = blockEnd;
+      inlineStart = cursor;
+      continue;
+    }
+
     if (/^\s*\$\$\s*$/.test(line)) {
       result.push(...scanInline(source, inlineStart, cursor, sourcePlugins));
       let blockEnd = end;
@@ -309,6 +346,10 @@ export function matchPluginSyntaxAt(source: string, offset: number, mode: 'inlin
       blockEnd = nextEnd;
     }
     return { kind: 'math-block', requiredPlugin: 'math', range: { start: lineStart, end: blockEnd }, source: sourceAt(source, lineStart, blockEnd), message: '' };
+  }
+  if (/^ {0,3}\[\^[^\]\r\n]+\]:/.test(line)) {
+    const blockEnd = footnoteDefinitionEnd(source, lineStart);
+    return { kind: 'footnote', requiredPlugin: 'footnotes', range: { start: lineStart, end: blockEnd }, source: sourceAt(source, lineStart, blockEnd), message: '' };
   }
   return null;
 }

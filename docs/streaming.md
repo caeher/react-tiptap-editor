@@ -195,7 +195,7 @@ additional diagnostics using `inspectStreamingMarkdown(source, disabledFeatures)
 | Mermaid | Mermaid plugin | Source retained as code; review required |
 | Block / inline mathematics | Streamdown math plugin | Supported when the opt-in `mathPlugin` EditorPlugin and KaTeX peer are installed |
 | CJK-adjacent emphasis | CJK plugin | May become literal markers; review required |
-| Footnotes | Core | No footnote node; review required |
+| Footnotes | Core | Supported with `footnotesPlugin`; otherwise `inspectStreamingMarkdown` reports the source for confirmation |
 | Raw HTML | Skipped | Not interpreted as HTML; review required |
 | Disabled editor features | Depends on construct | Pass disabled feature names to the inspector; review required |
 
@@ -238,8 +238,11 @@ inspect their presence without importing their renderers:
 Use `Editor` and `ContentEditorPreview` with the same memoized plugin list.
 Schema, codec, or plugin ID changes require saving Markdown and remounting the
 editor; recreating an equivalent array with the same plugin objects keeps the
-current editor and undo history. Math and citations include optional renderers;
-the remaining reserved routes expose the contract until their corresponding
+current editor and undo history. Math and citations include optional renderers.
+The footnotes route parses editable block definitions, derives call numbers, and
+creates editor-prefixed call/backlink IDs. Without it, preserve mode keeps the
+recognized syntax as source and the handoff inspector reports the missing
+capability; the remaining reserved routes expose their contracts until their
 issues add specialized renderers.
 
 Citation diagnostics require both the citations plugin and a usable reference

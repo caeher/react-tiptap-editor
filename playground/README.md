@@ -9,4 +9,4 @@ The Plugin fixture demonstrates the infrastructure from issue 001 without instal
 - Toggle **Simulate import error** and load the renderer to see source retained during both loading and failure. Turn the toggle off and retry to load the ESM-only renderer dynamically.
 - The sample uses `unknownPluginSyntax="preserve"`, so known syntax with a missing plugin remains visible as source.
 
-The demo plugin and renderer are local fixtures. The published `plugins/*` routes in this release expose the stable plugin contract; scientific renderers arrive in their dependent issues.
+The demo plugin and renderer are local fixtures. The Math, citations, and footnotes demos import only their isolated plugin routes. The footnotes example shares one multiline definition across multiple calls and lets you compare editable content with the read-only preview.

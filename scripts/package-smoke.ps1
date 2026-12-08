@@ -36,8 +36,12 @@ foreach ($requiredPath in @('dist/plugins/math.js', 'dist/plugins/math.css', 'di
 foreach ($requiredPath in @('dist/plugins/citations.js', 'dist/plugins/citations.css', 'dist/plugins/citations.d.ts')) {
   if ($packedPaths -notcontains $requiredPath) { throw "The citations tarball is missing $requiredPath." }
 }
+foreach ($requiredPath in @('dist/plugins/footnotes.js', 'dist/plugins/footnotes.css', 'dist/plugins/footnotes.d.ts')) {
+  if ($packedPaths -notcontains $requiredPath) { throw "The footnotes tarball is missing $requiredPath." }
+}
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/math.css')).Contains('.te-math-node')) { throw 'The packaged math stylesheet is missing its editor styles.' }
 if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/citations.css')).Contains('.te-citation-node')) { throw 'The packaged citations stylesheet is missing its editor styles.' }
+if (-not [System.IO.File]::ReadAllText((Join-Path $root 'dist/plugins/footnotes.css')).Contains('.te-footnote-reference')) { throw 'The packaged footnotes stylesheet is missing its editor styles.' }
 if (-not (Test-Path (Join-Path $root 'node_modules/katex/dist/katex.min.css')) -or -not (Test-Path (Join-Path $root 'node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2'))) { throw 'The explicit KaTeX stylesheet or its font assets cannot be resolved.' }
 $results = @()
 
@@ -81,6 +85,11 @@ foreach ($major in @(18, 19)) {
     if ($LASTEXITCODE -ne 0) { throw "React $major citations route consumer failed without optional peers: $([string]::Join([Environment]::NewLine, $citationsRouteOutput))" }
     $citationsRoute = Read-LastJsonLine $citationsRouteOutput "React $major citations route consumer"
     if ($citationsRoute.plugin -ne 'citations' -or $citationsRoute.route -ne 'citations') { throw "The citations route did not load without optional peers." }
+    Write-Utf8File (Join-Path $consumer 'footnotes-route.mjs') "import { footnotesPlugin, PLUGIN_ID } from '$($manifest.name)/plugins/footnotes';`nconst plugin = footnotesPlugin();`nconsole.log(JSON.stringify({ plugin: plugin.id, route: PLUGIN_ID }));`n"
+    $footnotesRouteOutput = & node footnotes-route.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "React $major footnotes route consumer failed: $([string]::Join([Environment]::NewLine, $footnotesRouteOutput))" }
+    $footnotesRoute = Read-LastJsonLine $footnotesRouteOutput "React $major footnotes route consumer"
+    if ($footnotesRoute.plugin -ne 'footnotes' -or $footnotesRoute.route -ne 'footnotes') { throw "The footnotes route did not load." }
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $commonJsOutput = & node commonjs.cjs 2>&1
@@ -106,6 +115,7 @@ import { PLUGIN_ID as diagramsPlugin, type EditorPlugin as DiagramsPlugin } from
 import { PLUGIN_ID as citationsPlugin, type EditorPlugin as CitationsPlugin } from '$packageName/plugins/citations';
 import { citationsPlugin as createCitationsPlugin, type CitationPluginOptions } from '$packageName/plugins/citations';
 import { PLUGIN_ID as footnotesPlugin, type EditorPlugin as FootnotesPlugin } from '$packageName/plugins/footnotes';
+import { footnotesPlugin as createFootnotesPlugin } from '$packageName/plugins/footnotes';
 import { PLUGIN_ID as figuresPlugin, type EditorPlugin as FiguresPlugin } from '$packageName/plugins/figures';
 import { PLUGIN_ID as crossReferencesPlugin, type EditorPlugin as CrossReferencesPlugin } from '$packageName/plugins/cross-references';
 import { PLUGIN_ID as tocPlugin, type EditorPlugin as TocPlugin } from '$packageName/plugins/toc';
@@ -128,10 +138,11 @@ const mathOptions: MathPluginOptions = { macros: { '\\RR': '\\mathbb{R}' } };
 const mathInstance: MathPlugin = createMathPlugin(mathOptions);
 const citationsOptions: CitationPluginOptions = { source: 'embedded' };
 const citationsInstance: CitationsPlugin = createCitationsPlugin(citationsOptions);
+const footnotesInstance: FootnotesPlugin = createFootnotesPlugin();
 const routeIds = [mathPlugin, chemistryPlugin, diagramsPlugin, citationsPlugin, footnotesPlugin, figuresPlugin, crossReferencesPlugin, tocPlugin, calloutsPlugin];
 const controller = createStreamingSession();
 const element = <><Editor {...props}/><ContentEditorPreview content="hello"/><StreamingContentPreview session={controller.getState()}/></>;
-export {element, pluginContracts, routeIds, mathInstance, citationsInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
+export {element, pluginContracts, routeIds, mathInstance, citationsInstance, footnotesInstance, StreamingEditorFlow, createStreamingInsertion, useStreamingSession, useStreamingHandoff, inspectStreamingMarkdown, STREAMING_COMPATIBILITY_MATRIX};
 export type {StreamingInsertionOptions};
 "@
     Write-Utf8File (Join-Path $consumer 'consumer.tsx') $consumerTypeScript
